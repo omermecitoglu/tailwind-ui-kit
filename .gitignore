@@ -2,3 +2,5 @@
 /coverage
 /dist
 /.vite
+/storybook-static
+*storybook.log
