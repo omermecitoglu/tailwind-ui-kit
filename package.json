@@ -68,7 +68,7 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest --coverage",
     "dev": "storybook dev -p 3000",
-    "build": "tsup",
+    "build": "tsdown",
     "build-storybook": "storybook build"
   },
   "dependencies": {
@@ -93,13 +93,12 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "esbuild-fix-imports-plugin": "^1.0.23",
     "eslint": "^9.37.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
     "semantic-release": "^26.0.1",
     "storybook": "^10.6.9",
-    "tsup": "^8.5.1",
+    "tsdown": "^0.23.7",
     "typescript": "^5",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

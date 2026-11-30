@@ -315,7 +315,7 @@ import { cn } from "cn";
 npm run dev     # Storybook on http://localhost:3000
 npm test        # Vitest with coverage
 npm run lint
-npm run build   # tsup → dist/
+npm run build   # tsdown → dist/
 ```
 
 Contributor and agent guidelines live in [`AGENTS.md`](./AGENTS.md) and [`ai/`](./ai).

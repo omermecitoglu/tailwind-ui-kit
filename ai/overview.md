@@ -117,7 +117,7 @@ Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so 
 | Task | Command |
 |------|---------|
 | Storybook (dev, port 3000) | `npm run dev` |
-| Build (`tsup`, unbundled ESM + `.d.ts` into `dist/`) | `npm run build` |
+| Build (`tsdown`, unbundled ESM + `.d.ts` into `dist/`) | `npm run build` |
 | Tests (Vitest + coverage) | `npm test` |
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
