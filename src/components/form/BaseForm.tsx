@@ -1,6 +1,6 @@
 "use client";
 import { Form } from "@base-ui/react/form";
-import { type ComponentProps, type ComponentPropsWithoutRef, startTransition, useActionState, useEffect, useRef } from "react";
+import { type ComponentProps, type ComponentPropsWithoutRef, startTransition, useActionState, useRef } from "react";
 import { getDirtyFormData } from "../../utils/dirty-form";
 import JustDiv from "../elements/JustDiv";
 import { FormContext, type MessageFormatter } from "./FormContext";
@@ -12,7 +12,7 @@ type BaseFormProps<Data> = Omit<ComponentPropsWithoutRef<"form">, "action"> & {
   defaultValues?: Record<string, unknown>,
   onlyDirty?: boolean,
   renderMessages?: ComponentProps<typeof JustDiv>["render"],
-  onStateChange?: (state: FormActionState<Data>) => void,
+  onResult?: (result: FormActionState<Data>) => void,
 };
 
 type DisplayedMessage = {
@@ -31,17 +31,19 @@ const BaseForm = <Data,>({
   defaultValues = {},
   onlyDirty = false,
   renderMessages,
-  onStateChange,
+  onResult,
   onSubmit,
   children,
   ...otherProps
 }: BaseFormProps<Data>) => {
-  const [state, formAction, pending] = useActionState(action, { status: "idle" });
+  // `onResult` is called here, not from an effect, so it runs once per completed submission
+  // (even when two results are identical) and never on mount.
+  const [state, formAction, pending] = useActionState<FormActionState<Data>, FormData>(async (previousState, formData) => {
+    const result = await action(previousState, formData);
+    onResult?.(result);
+    return result;
+  }, { status: "idle" });
   const fieldsRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    onStateChange?.(state);
-  }, [state]);
 
   const registerField = (fieldName: string) => {
     fieldsRef.current.add(fieldName);
