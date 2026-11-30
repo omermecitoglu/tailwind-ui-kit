@@ -13,7 +13,8 @@ Read these before using or changing any component.
 3. **Style states with data attributes.** Base UI sets attributes such as `data-disabled`, `data-checked` and `data-starting-style`. Target them with Tailwind variants (`data-disabled:opacity-50`).
 4. **Naming.** `Base*` components are meant to be wrapped and themed. `Just*` components are bare elements that only add a `render` prop. Unprefixed components are layout and composition helpers.
 5. **Client components.** All components are client components.
-6. **Never import Base UI in apps.** Base UI is an implementation detail and may be replaced someday. Apps use the kit's components only. If something you need isn't covered yet, add it to the kit instead of importing `@base-ui/react` (progress is tracked in #56).
+6. **Short for the common case, without losing power.** Each component is designed on its own: parts that always go together are combined, and Base UI's full capabilities stay available through props or optional parts.
+7. **Never import Base UI in apps.** Base UI is an implementation detail and may be replaced someday. Apps use the kit's components only. If something you need isn't covered yet, add it to the kit instead of importing `@base-ui/react` (progress is tracked in #56).
 
 ## Installation
 
