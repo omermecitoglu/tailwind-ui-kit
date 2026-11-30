@@ -1,0 +1,82 @@
+# Overview
+
+`@omer-x/tailwind-ui-kit` is the shared UI foundation for every one of our projects that has a UI. It is built with React 19, Tailwind CSS v4 and [Base UI](https://base-ui.com).
+
+The library is not in its final shape. Components are added when a project needs them, and the API may change. Known problems are tracked as GitHub issues, not in this file.
+
+The consumer-facing guide is [`README.md`](../README.md). It ships with the npm package and is the only document agents in consumer projects will see, so keep it in sync with every API change.
+
+## Core principle: colorless bases
+
+Components provide **structure and behavior only**: layout, sizing, spacing, focus rings, transitions, loading states and form wiring. They do **not** decide colors, borders or the visual theme. Each project gives them its own look by wrapping them (e.g. an app-level `Button` built on `BaseButton`), using `className` and `render` props.
+
+Rules that follow from this:
+
+- Never add colors, background colors, border colors or theme-specific styling to a component. The exceptions are neutral, theme-agnostic effects, such as the black backdrop overlay or `bg-current` ripples.
+- Every visual part a consumer may need to style must be reachable, either through `className` or through a `render` prop.
+- Style states with data attributes from Base UI (`data-disabled`, `data-checked`, `data-starting-style`, …) so consumers can target them with Tailwind variants.
+
+## Naming
+
+| Prefix | Meaning | Examples |
+|--------|---------|----------|
+| `Base*` | Colorless component meant to be wrapped and themed by the consumer | `BaseButton`, `BaseInput`, `BaseForm` |
+| `Just*` | A bare HTML element whose only addition is Base UI's `render` prop | `JustDiv`, `JustInput` |
+| (none) | Layout or composition helpers | `Container`, `Pagination`, `Tdx`, `AnimatedPopup` |
+
+## Conventions
+
+- **Base UI first.** Build on Base UI primitives (`@base-ui/react/*`) instead of writing behavior from scratch. For simple elements, use `useRender` + `mergeProps` so the component accepts a `render` prop.
+- **Render props** for customizable sub-parts are named `render<Part>` (`renderLabel`, `renderErrors`, `renderThumb`, `renderLink`, …). They accept anything Base UI's `render` accepts: an element or a function.
+- **Class merging** goes through `cn` from the `cn` package (`import { cn } from "cn"`), with the consumer's `className` passed last so it wins. `src/utils/cn.ts` is a deprecated wrapper kept only for backward compatibility. Don't use it internally.
+- **Sizes** are `"lg" | "md" | "sm" | "xs"`, defaulting to `"md"`.
+- **Client components.** Every exported component is a client component and its file starts with `"use client"`.
+- **One component per file**, exported as the default export, named after the file.
+
+## Structure
+
+```
+src/
+  components/<category>/   one folder per subpath export
+    Component.tsx
+    Component.stories.tsx  Storybook stories
+    index.ts               named re-exports for the category
+  components/elements/     Just* primitives (internal for now)
+  hooks/                   e.g. useRipples
+  styles/                  CSS (ripple animation)
+  utils/                   cn (deprecated), dirty-form helpers
+```
+
+Categories map 1:1 to `package.json` `exports`: `layout`, `button`, `dialog`, `form`, `table`, `page`, `utils`. There is no root entry. Consumers import from subpaths, e.g. `@omer-x/tailwind-ui-kit/button`.
+
+## Adding a component
+
+1. Create `src/components/<category>/<Name>.tsx` following the rules above.
+2. Re-export it from that category's `index.ts`.
+3. For a new category, add a matching entry to `exports` in `package.json` (`types` + `import`, pointing to `dist/components/<category>/index.*`).
+4. Add stories in `<Name>.stories.tsx`. Stories show a **dressed** version of the component (a neutral, Bootstrap-like look applied through `className`/`render`) to show how consumers theme it.
+5. Document it in `README.md`.
+
+## Form system
+
+`BaseForm` wraps Base UI's `Form` and React's `useActionState`. It is designed for server actions, but works with any async action.
+
+- The action returns `Record<string, string>`. A key that matches the `name` of a mounted `BaseFormField` becomes that field's error. Every other key becomes a form-level message. Fields register themselves through `FormContext` (`FieldRoot`).
+- A form message key written as `[type]` sets `data-message-type="type"` on the rendered message, so consumers can style success, warning and other messages differently. Other keys get `default`.
+- Message values may be translation keys. They are resolved through the `messages` prop: field-level `messages` first, then form-level, then the raw value.
+- `onlyDirty` submits only fields that differ from `defaultValues` (`src/utils/dirty-form.ts`).
+- `BaseFormField` takes a Zod schema and derives native HTML constraints from it (`@omer-x/zod-to-form-constraints`). Browser validity states are mapped to messages through `clientSideErrors`.
+- `PulseButton` reads `useFormStatus` and disables itself while its form is submitting.
+
+## Tooling
+
+| Task | Command |
+|------|---------|
+| Storybook (dev, port 3000) | `npm run dev` |
+| Build (`tsup`, unbundled ESM + `.d.ts` into `dist/`) | `npm run build` |
+| Tests (Vitest + coverage) | `npm test` |
+| Lint (`@omer-x/eslint-config`) | `npm run lint` |
+
+- The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
+- Storybook's `.storybook/preview.css` defines the `dark` variant as `[data-theme=dark]`. Consumer apps define their own.
+- Releases are automated with semantic-release from Conventional Commits. `main` publishes stable versions, and `alpha` / `beta` publish prereleases.
