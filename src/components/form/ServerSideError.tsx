@@ -5,23 +5,20 @@ import { FormContext } from "./FormContext";
 
 type ServerSideErrorProps = {
   name: string,
-  messages?: Partial<Record<string, string>>,
   render?: ComponentProps<typeof Field.Error>["render"],
 };
 
 const ServerSideError = ({
   name,
-  messages: fieldMessages = {},
   render,
 }: ServerSideErrorProps) => {
-  const { getFieldMessage, messageTranslations: formMessages } = use(FormContext);
-  const message = getFieldMessage(name);
-  if (!message) return null;
-  return (
-    <Field.Error match render={render}>
-      {fieldMessages[message] || formMessages[message] || message}
+  const { fieldErrors, formatMessage } = use(FormContext);
+  const errors = Object.hasOwn(fieldErrors, name) ? fieldErrors[name] : [];
+  return errors.map((error, index) => (
+    <Field.Error key={`${index}:${error.code}`} match render={render}>
+      {formatMessage(error.code, error.params)}
     </Field.Error>
-  );
+  ));
 };
 
 export default ServerSideError;

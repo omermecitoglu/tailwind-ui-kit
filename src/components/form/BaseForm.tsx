@@ -3,42 +3,45 @@ import { Form } from "@base-ui/react/form";
 import { type ComponentProps, type ComponentPropsWithoutRef, startTransition, useActionState, useEffect, useRef } from "react";
 import { getDirtyFormData } from "../../utils/dirty-form";
 import JustDiv from "../elements/JustDiv";
-import { FormContext } from "./FormContext";
+import { FormContext, type MessageFormatter } from "./FormContext";
+import type { FieldError, FormAction, FormActionState, FormMessage } from "@omer-x/next-form-actions";
 
-type BaseFormProps = Omit<ComponentPropsWithoutRef<"form">, "action"> & {
-  action: (initialState: unknown, formData: FormData) => Promise<Record<string, string>>,
+type BaseFormProps<Data> = Omit<ComponentPropsWithoutRef<"form">, "action"> & {
+  action: FormAction<Data>,
+  formatMessage?: MessageFormatter,
   defaultValues?: Record<string, unknown>,
   onlyDirty?: boolean,
-  messages?: Partial<Record<string, string>>,
   renderMessages?: ComponentProps<typeof JustDiv>["render"],
-  onStateChange?: (state: Record<string, string>) => void,
+  onStateChange?: (state: FormActionState<Data>) => void,
 };
 
-const BaseForm = ({
+type DisplayedMessage = {
+  key: string,
+  type: FormMessage["type"],
+  text: string,
+};
+
+const NO_FIELD_ERRORS: Record<string, FieldError[]> = {};
+
+const formatAsIs: MessageFormatter = code => code;
+
+const BaseForm = <Data,>({
   action,
+  formatMessage = formatAsIs,
   defaultValues = {},
   onlyDirty = false,
-  messages: messageTranslations = {},
   renderMessages,
   onStateChange,
   onSubmit,
   children,
   ...otherProps
-}: BaseFormProps) => {
-  const [state, formAction, pending] = useActionState(action, {});
+}: BaseFormProps<Data>) => {
+  const [state, formAction, pending] = useActionState(action, { status: "idle" });
   const fieldsRef = useRef<Set<string>>(new Set());
-  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     onStateChange?.(state);
   }, [state]);
-
-  const getFieldMessage = (fieldName: string) => {
-    if (fieldName in state) {
-      return state[fieldName];
-    }
-    return null;
-  };
 
   const registerField = (fieldName: string) => {
     fieldsRef.current.add(fieldName);
@@ -48,21 +51,33 @@ const BaseForm = ({
     fieldsRef.current.delete(fieldName);
   };
 
-  const { formMessages, fieldMessages } = Object.keys(state).reduce((bundle, key) => {
-    if (fieldsRef.current.has(key)) {
-      return { ...bundle, fieldMessages: { ...bundle.fieldMessages, [key]: state[key] } };
+  const fieldErrors = state.status === "failure" ? state.fieldErrors : NO_FIELD_ERRORS;
+
+  // Errors of mounted fields go to Base UI, which marks those fields invalid.
+  const mountedFieldErrors: Record<string, string[]> = {};
+  // Errors with no mounted field (a schema field missing from the form, or an object-level
+  // refine without a path under the "" key) are shown as form-level messages instead.
+  const messages: DisplayedMessage[] = [];
+
+  if (state.status === "failure" && state.message) {
+    messages.push({ key: "message", type: state.message.type, text: formatMessage(state.message.text) });
+  }
+
+  for (const [fieldName, errors] of Object.entries(fieldErrors)) {
+    const texts = errors.map(error => formatMessage(error.code, error.params));
+    if (fieldsRef.current.has(fieldName)) {
+      mountedFieldErrors[fieldName] = texts;
+    } else {
+      texts.forEach((text, index) => {
+        messages.push({ key: `field:${fieldName}:${index}`, type: "error", text });
+      });
     }
-    return { ...bundle, formMessages: { ...bundle.formMessages, [key]: state[key] } };
-  }, {
-    formMessages: {} as Record<string, string>,
-    fieldMessages: {} as Record<string, string>,
-  });
+  }
 
   return (
     <Form
       {...otherProps}
-      ref={formRef}
-      errors={fieldMessages}
+      errors={mountedFieldErrors}
       onSubmit={e => {
         e.stopPropagation(); // fixes nested forms
         onSubmit?.(e);
@@ -77,16 +92,12 @@ const BaseForm = ({
         startTransition(() => formAction(formData));
       }}
     >
-      {Object.entries(formMessages).map(([messageKey, message]) => (
-        <JustDiv
-          key={messageKey}
-          data-message-type={messageKey.startsWith("[") ? messageKey.replace(/^\[|\]$/g, "") : "default"}
-          render={renderMessages}
-        >
-          {messageTranslations[message] || message}
+      {messages.map(message => (
+        <JustDiv key={message.key} data-message-type={message.type} render={renderMessages}>
+          {message.text}
         </JustDiv>
       ))}
-      <FormContext value={{ getFieldMessage, messageTranslations, pending, registerField, unregisterField }}>
+      <FormContext value={{ fieldErrors, formatMessage, pending, registerField, unregisterField }}>
         {children}
       </FormContext>
     </Form>
