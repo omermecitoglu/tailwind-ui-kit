@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { z } from "zod";
-import PulseButton from "../button/PulseButton";
+import BaseButton from "../button/BaseButton";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
 import useFormMessages from "./useFormMessages";
@@ -91,9 +91,9 @@ const ProfileForm = ({ resetOnSuccess }: ProfileFormProps) => {
             <option value="editor">Editor</option>
           </select>
         </label>
-        <PulseButton type="submit" className="rounded bg-neutral-200 px-3 py-1 data-submitting:opacity-50">
+        <BaseButton type="submit" className="bg-neutral-200 data-submitting:opacity-50">
           Save
-        </PulseButton>
+        </BaseButton>
       </BaseForm>
       <ol className="text-sm text-neutral-500" aria-label="onResult calls">
         {log.map((entry, index) => <li key={index}>{entry}</li>)}
