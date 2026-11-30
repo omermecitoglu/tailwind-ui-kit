@@ -1,0 +1,126 @@
+# Overview
+
+`@omer-x/tailwind-ui-kit` is the shared UI foundation for every one of our projects that has a UI. It is built with React 19, Tailwind CSS v4 and [Base UI](https://base-ui.com).
+
+The library is not in its final shape. Components are added when a project needs them, and the API may change. Known problems are tracked as GitHub issues, not in this file.
+
+The consumer-facing guide is [`README.md`](../README.md). It ships with the npm package and is the only document agents in consumer projects will see, so keep it in sync with every API change.
+
+## Core principle: colorless bases
+
+Components provide **structure and behavior only**: layout, sizing, spacing, focus rings, transitions, loading states and form wiring. They do **not** decide colors, borders or the visual theme. Each project gives them its own look by wrapping them (e.g. an app-level `Button` built on `BaseButton`), using `className` and `render` props.
+
+Rules that follow from this:
+
+- Never add colors, background colors, border colors or theme-specific styling to a component. The exceptions are neutral, theme-agnostic effects, such as the black backdrop overlay or `bg-current` ripples.
+- Every visual part a consumer may need to style must be reachable, either through `className` or through a `render` prop.
+- Style states with data attributes from Base UI (`data-disabled`, `data-checked`, `data-starting-style`, …) so consumers can target them with Tailwind variants.
+
+## Core principle: the kit is the only UI layer
+
+Apps use the kit's components only and never import `@base-ui/react` directly. Base UI is an implementation detail that we may replace someday, and that replacement must not touch the apps.
+
+- Every Base UI component and utility an app needs gets a kit wrapper. Coverage is tracked in issue #56.
+- The public API names no Base UI types (decided in #55; existing components are being migrated there):
+  - Props are native element props (`ComponentProps<"button">`, …) plus the kit's own props. Base UI behavior props the kit offers are listed by name, not inherited through `ComponentProps<typeof SomeBaseUIPart>`.
+  - `render` and `render*` props use the kit's `RenderProp<Tag>` type.
+  - Event handlers use React's event types, not `BaseUIEvent`.
+  - Documented data attributes (`data-disabled`, `data-checked`, …) are part of the kit's contract and must survive a Base UI replacement.
+
+## Core principle: a middle ground for each component
+
+Base UI's part-per-element API is too verbose for everyday use. A simple dialog needs Root, Trigger, Portal, Backdrop, Popup, Title and Close. But an all-in-one component limits what Base UI can actually do. Neither extreme is the goal.
+
+- Design each component's API on its own. Make the common case short (combine parts that always go together, e.g. a dialog popup that brings its portal and backdrop).
+- Keep Base UI's real capabilities reachable (focus control, nesting, controlled state, custom containers, …) through props or optional parts.
+- No component is just a copy of Base UI's anatomy, and none hides what Base UI can do. Every combined part stays styleable through `className` / `render*` props.
+
+## Naming
+
+| Prefix | Meaning | Examples |
+|--------|---------|----------|
+| `Base*` | Colorless component meant to be wrapped and themed by the consumer | `BaseButton`, `BaseInput`, `BaseForm` |
+| `Just*` | A bare HTML element whose only addition is Base UI's `render` prop | `JustDiv`, `JustInput` |
+| (none) | Layout or composition helpers | `Container`, `Pagination`, `Tdx`, `AnimatedPopup` |
+
+## Conventions
+
+- **Base UI first.** Build on Base UI primitives (`@base-ui/react/*`) instead of writing behavior from scratch. For simple elements, use `useRender` + `mergeProps` so the component accepts a `render` prop.
+- **Render props** for customizable sub-parts are named `render<Part>` (`renderLabel`, `renderErrors`, `renderThumb`, `renderLink`, …). They accept anything Base UI's `render` accepts: an element or a function.
+- **Class merging** goes through `cn` from the `cn` package (`import { cn } from "cn"`), with the consumer's `className` passed last so it wins. `src/utils/cn.ts` is a deprecated wrapper kept only for backward compatibility. Don't use it internally.
+- **Sizes** are `"lg" | "md" | "sm" | "xs"`, defaulting to `"md"`.
+- **Icons** are never bundled. Every icon slot is an optional `ReactNode` prop (e.g. `spinner`) that consumers provide, usually in their themed wrapper. When one is missing, nothing is rendered, and the state stays visible through a data attribute (`data-pending`, `data-checked`, …). The kit has no icon library dependency.
+- **No variants.** The kit doesn't define variant names (`primary`, `danger`, …). Apps define variants in their wrappers.
+- **Client components.** Every exported component is a client component and its file starts with `"use client"`.
+- **One component per file**, exported as the default export, named after the file.
+- **Breaking changes update `MIGRATION.md` in the same PR**, with a before/after section and a short reason. The guide ships with the package (see #60).
+
+## Structure
+
+```
+src/
+  components/<category>/   one folder per subpath export
+    Component.tsx
+    Component.stories.tsx  Storybook stories
+    index.ts               named re-exports for the category
+  components/elements/     Just* primitives (internal for now)
+  hooks/                   e.g. useRipples
+  styles/                  CSS (ripple animation)
+  utils/                   cn (deprecated), dirty-form helpers
+```
+
+Categories map 1:1 to `package.json` `exports`. There is no root entry. Consumers import from subpaths, e.g. `@omer-x/tailwind-ui-kit/button`.
+
+Components are grouped by purpose. Put a new component in its category, and create the category (folder + `exports` entry) if it doesn't exist yet:
+
+| Entry point | Contents |
+|-------------|----------|
+| `button` | Buttons and toggles (BaseButton, Toggle, Toggle Group) |
+| `form` | Form, fields and every input control (Input, Switch, Checkbox, Radio Group, Select, Combobox, Autocomplete, Number Field, OTP Field, Slider, Fieldset) |
+| `dialog` | Modal surfaces (Dialog, Alert Dialog, Drawer) |
+| `overlay` | Anchored popups (Popover, Tooltip, Preview Card) |
+| `menu` | Menu, Context Menu, Menubar |
+| `navigation` | Navigation Menu, Tabs |
+| `disclosure` | Accordion, Collapsible |
+| `display` | Avatar, Meter, Progress |
+| `feedback` | Toast |
+| `layout` | Container, Separator, Scroll Area, Toolbar |
+| `page` | Pagination |
+| `table` | Table helpers (Tdx) |
+| `providers` | App-wide providers (direction, CSP, toast, tooltip) |
+| `utils` | Composition helpers and kit-owned types |
+
+Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so far.
+
+## Adding a component
+
+1. Create `src/components/<category>/<Name>.tsx` following the rules above.
+2. Re-export it from that category's `index.ts`.
+3. For a new category, add a matching entry to `exports` in `package.json` (`types` + `import`, pointing to `dist/components/<category>/index.*`).
+4. Add stories in `<Name>.stories.tsx`. Stories show a **dressed** version of the component (a neutral, Bootstrap-like look applied through `className`/`render`) to show how consumers theme it.
+5. Document it in `README.md`.
+
+## Form system
+
+`BaseForm` wraps Base UI's `Form` and React's `useActionState`. It is designed for server actions, but works with any async action.
+
+- **The result shape is owned by [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions)**, which apps use to define their actions. The current flat shape is being replaced by a typed result (omermecitoglu/next-form-actions#2). Any issue or change in this repo that touches the action result must be marked as blocked by that issue. Don't design the contract separately here.
+- The action returns `Record<string, string>`. A key that matches the `name` of a mounted `BaseFormField` becomes that field's error. Every other key becomes a form-level message. Fields register themselves through `FormContext` (`FieldRoot`).
+- A form message key written as `[type]` sets `data-message-type="type"` on the rendered message, so consumers can style success, warning and other messages differently. Other keys get `default`.
+- Message values may be translation keys. They are resolved through the `messages` prop: field-level `messages` first, then form-level, then the raw value.
+- `onlyDirty` submits only fields that differ from `defaultValues` (`src/utils/dirty-form.ts`).
+- `BaseFormField` takes a Zod schema and derives native HTML constraints from it (`@omer-x/zod-to-form-constraints`). Browser validity states are mapped to messages through `clientSideErrors`.
+- `PulseButton` reads `useFormStatus` and disables itself while its form is submitting.
+
+## Tooling
+
+| Task | Command |
+|------|---------|
+| Storybook (dev, port 3000) | `npm run dev` |
+| Build (`tsdown`, unbundled ESM + `.d.ts` into `dist/`) | `npm run build` |
+| Tests (Vitest + coverage) | `npm test` |
+| Lint (`@omer-x/eslint-config`) | `npm run lint` |
+
+- The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
+- Storybook's `.storybook/preview.css` defines the `dark` variant as `[data-theme=dark]`. Consumer apps define their own.
+- Releases are automated with semantic-release from Conventional Commits. Only pushes to `alpha` trigger a release (`release.yml`), which publishes a prerelease. `merge.yml` merges `alpha` into `main` every night, but `main` does not publish.

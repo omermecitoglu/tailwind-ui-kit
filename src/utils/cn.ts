@@ -1,6 +1,9 @@
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { cn as baseCn } from "cn";
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+/**
+ * @deprecated Use `cn` from the `cn` package directly instead:
+ * `import { cn } from "cn";`
+ */
+export function cn(...inputs: Parameters<typeof baseCn>) {
+  return baseCn(...inputs);
 }
