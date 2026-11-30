@@ -1,6 +1,6 @@
 import { Field } from "@base-ui/react/field";
 import { getErrorMessagePayload, getFieldConstraints } from "@omer-x/zod-to-form-constraints";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import JustInput from "../elements/JustInput";
 import FieldRoot from "./FieldRoot";
 import ServerSideError from "./ServerSideError";

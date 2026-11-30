@@ -1,6 +1,6 @@
+import { cn } from "cn";
 import { useState } from "react";
 import styles from "../styles/ripple.module.css";
-import { cn } from "../utils/cn";
 
 export function useRipples() {
   const [ripples, setRipples] = useState<{ x: number, y: number, size: number, id: number }[]>([]);

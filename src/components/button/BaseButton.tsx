@@ -1,7 +1,7 @@
 import { faSpinner } from "@fortawesome/free-solid-svg-icons/faSpinner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { cn } from "cn";
 import { type ComponentProps } from "react";
-import { cn } from "../../utils/cn";
 import PulseButton from "./PulseButton";
 
 type BaseButtonProps = ComponentProps<typeof PulseButton> & {
