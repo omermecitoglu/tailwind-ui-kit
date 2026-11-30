@@ -72,17 +72,16 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@omer-x/zod-to-form-constraints": "^1.1.2"
+    "@omer-x/zod-to-form-constraints": "^1.1.2",
+    "cn": "^0.5.2"
   },
   "peerDependencies": {
     "@base-ui/react": "^1",
     "@fortawesome/free-brands-svg-icons": "^7",
     "@fortawesome/free-solid-svg-icons": "^7",
     "@fortawesome/react-fontawesome": "^3",
-    "clsx": "^2",
     "react": "^19",
     "react-dom": "^19",
-    "tailwind-merge": "^3",
     "tailwindcss": "^4"
   },
   "devDependencies": {

@@ -17,8 +17,7 @@ export default defineConfig({
   bundle: false, // this causes import .js extension problem (https://github.com/egoist/tsup/issues/953)
   clean: true,
   external: [
-    "clsx",
-    "tailwind-merge",
+    "cn",
   ],
   esbuildPlugins: [
     fixImportsPlugin(), // this fixes the problem that was mentioned above (import .js extension)
