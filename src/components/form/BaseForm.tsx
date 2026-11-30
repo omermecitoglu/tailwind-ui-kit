@@ -1,6 +1,6 @@
 "use client";
 import { Form } from "@base-ui/react/form";
-import { type ComponentPropsWithoutRef, startTransition, useActionState, useRef } from "react";
+import { type ComponentPropsWithoutRef, Fragment, startTransition, useActionState, useRef } from "react";
 import { getDirtyFormData } from "../../utils/dirty-form";
 import { type DisplayedFormMessage, FormContext, type MessageFormatter } from "./FormContext";
 import type { FieldError, FormAction, FormActionState } from "@omer-x/next-form-actions";
@@ -10,15 +10,17 @@ type BaseFormProps<Data> = Omit<ComponentPropsWithoutRef<"form">, "action"> & {
   formatMessage?: MessageFormatter,
   defaultValues?: Record<string, unknown>,
   onlyDirty?: boolean,
+  resetOnSuccess?: boolean,
   onResult?: (result: FormActionState<Data>) => void,
 };
 
 type SubmissionState<Data> = {
   result: FormActionState<Data>,
   submissionId: number,
+  resetCount: number,
 };
 
-const INITIAL_STATE: SubmissionState<never> = { result: { status: "idle" }, submissionId: 0 };
+const INITIAL_STATE: SubmissionState<never> = { result: { status: "idle" }, submissionId: 0, resetCount: 0 };
 
 const NO_FIELD_ERRORS: Record<string, FieldError[]> = {};
 
@@ -29,6 +31,7 @@ const BaseForm = <Data,>({
   formatMessage = formatAsIs,
   defaultValues = {},
   onlyDirty = false,
+  resetOnSuccess = false,
   onResult,
   onSubmit,
   children,
@@ -39,9 +42,13 @@ const BaseForm = <Data,>({
   const submit = async (previous: SubmissionState<Data>, formData: FormData): Promise<SubmissionState<Data>> => {
     const result = await action(previous.result, formData);
     onResult?.(result);
-    return { result, submissionId: previous.submissionId + 1 };
+    return {
+      result,
+      submissionId: previous.submissionId + 1,
+      resetCount: resetOnSuccess && result.status === "success" ? previous.resetCount + 1 : previous.resetCount,
+    };
   };
-  const [{ result: state, submissionId }, formAction, pending] = useActionState(submit, INITIAL_STATE);
+  const [{ result: state, submissionId, resetCount }, formAction, pending] = useActionState(submit, INITIAL_STATE);
   const fieldsRef = useRef<Set<string>>(new Set());
 
   const registerField = (fieldName: string) => {
@@ -94,7 +101,10 @@ const BaseForm = <Data,>({
       }}
     >
       <FormContext value={{ fieldErrors, messages, submissionId, formatMessage, pending, registerField, unregisterField }}>
-        {children}
+        {/* Remounting resets every field, including the state of controlled components inside the form */}
+        <Fragment key={resetCount}>
+          {children}
+        </Fragment>
       </FormContext>
     </Form>
   );
