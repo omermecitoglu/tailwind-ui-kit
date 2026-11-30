@@ -16,6 +16,13 @@ Rules that follow from this:
 - Every visual part a consumer may need to style must be reachable, either through `className` or through a `render` prop.
 - Style states with data attributes from Base UI (`data-disabled`, `data-checked`, `data-starting-style`, …) so consumers can target them with Tailwind variants.
 
+## Core principle: the kit is the only UI layer
+
+Apps use the kit's components only and never import `@base-ui/react` directly. Base UI is an implementation detail that we may replace someday, and that replacement must not touch the apps.
+
+- Every Base UI component and utility an app needs gets a kit wrapper. Coverage is tracked in issue #56.
+- Prefer kit-owned prop types over exposing Base UI types in the public API (#55).
+
 ## Naming
 
 | Prefix | Meaning | Examples |

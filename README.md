@@ -13,6 +13,7 @@ Read these before using or changing any component.
 3. **Style states with data attributes.** Base UI sets attributes such as `data-disabled`, `data-checked` and `data-starting-style`. Target them with Tailwind variants (`data-disabled:opacity-50`).
 4. **Naming.** `Base*` components are meant to be wrapped and themed. `Just*` components are bare elements that only add a `render` prop. Unprefixed components are layout and composition helpers.
 5. **Client components.** All components are client components.
+6. **Never import Base UI in apps.** Base UI is an implementation detail and may be replaced someday. Apps use the kit's components only. If something you need isn't covered yet, add it to the kit instead of importing `@base-ui/react` (progress is tracked in #56).
 
 ## Installation
 
@@ -226,6 +227,8 @@ A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label,
 ### `@omer-x/tailwind-ui-kit/dialog`
 
 Styling pieces for Base UI's [`Dialog`](https://base-ui.com/react/components/dialog). Pass them to its parts through `render`.
+
+> For now this is the one place where an app has to import Base UI directly. Wrapping all dialog parts is tracked in #52.
 
 | Component | Use with | What it provides |
 |-----------|----------|------------------|
