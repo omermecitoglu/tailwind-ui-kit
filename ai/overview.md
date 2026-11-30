@@ -21,7 +21,11 @@ Rules that follow from this:
 Apps use the kit's components only and never import `@base-ui/react` directly. Base UI is an implementation detail that we may replace someday, and that replacement must not touch the apps.
 
 - Every Base UI component and utility an app needs gets a kit wrapper. Coverage is tracked in issue #56.
-- Prefer kit-owned prop types over exposing Base UI types in the public API (#55).
+- The public API names no Base UI types (decided in #55; existing components are being migrated there):
+  - Props are native element props (`ComponentProps<"button">`, …) plus the kit's own props. Base UI behavior props the kit offers are listed by name, not inherited through `ComponentProps<typeof SomeBaseUIPart>`.
+  - `render` and `render*` props use the kit's `RenderProp<Tag>` type.
+  - Event handlers use React's event types, not `BaseUIEvent`.
+  - Documented data attributes (`data-disabled`, `data-checked`, …) are part of the kit's contract and must survive a Base UI replacement.
 
 ## Naming
 
@@ -54,7 +58,28 @@ src/
   utils/                   cn (deprecated), dirty-form helpers
 ```
 
-Categories map 1:1 to `package.json` `exports`: `layout`, `button`, `dialog`, `form`, `table`, `page`, `utils`. There is no root entry. Consumers import from subpaths, e.g. `@omer-x/tailwind-ui-kit/button`.
+Categories map 1:1 to `package.json` `exports`. There is no root entry. Consumers import from subpaths, e.g. `@omer-x/tailwind-ui-kit/button`.
+
+Components are grouped by purpose. Put a new component in its category, and create the category (folder + `exports` entry) if it doesn't exist yet:
+
+| Entry point | Contents |
+|-------------|----------|
+| `button` | Buttons and toggles (BaseButton, Toggle, Toggle Group) |
+| `form` | Form, fields and every input control (Input, Switch, Checkbox, Radio Group, Select, Combobox, Autocomplete, Number Field, OTP Field, Slider, Fieldset) |
+| `dialog` | Modal surfaces (Dialog, Alert Dialog, Drawer) |
+| `overlay` | Anchored popups (Popover, Tooltip, Preview Card) |
+| `menu` | Menu, Context Menu, Menubar |
+| `navigation` | Navigation Menu, Tabs |
+| `disclosure` | Accordion, Collapsible |
+| `display` | Avatar, Meter, Progress |
+| `feedback` | Toast |
+| `layout` | Container, Separator, Scroll Area, Toolbar |
+| `page` | Pagination |
+| `table` | Table helpers (Tdx) |
+| `providers` | App-wide providers (direction, CSP, toast, tooltip) |
+| `utils` | Composition helpers and kit-owned types |
+
+Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so far.
 
 ## Adding a component
 
