@@ -79,4 +79,4 @@ Categories map 1:1 to `package.json` `exports`: `layout`, `button`, `dialog`, `f
 
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
 - Storybook's `.storybook/preview.css` defines the `dark` variant as `[data-theme=dark]`. Consumer apps define their own.
-- Releases are automated with semantic-release from Conventional Commits. `main` publishes stable versions, and `alpha` / `beta` publish prereleases.
+- Releases are automated with semantic-release from Conventional Commits. Only pushes to `alpha` trigger a release (`release.yml`), which publishes a prerelease. `merge.yml` merges `alpha` into `main` every night, but `main` does not publish.
