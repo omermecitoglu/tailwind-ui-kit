@@ -1,6 +1,6 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 
 const DialogTitle = ({ render, ...otherProps }: useRender.ComponentProps<"h2">) => useRender({
   defaultTagName: "h2",

@@ -1,5 +1,5 @@
+import { cn } from "cn";
 import { type ComponentProps, type ReactNode } from "react";
-import { cn } from "../../utils/cn";
 
 type ContainerProps = ComponentProps<"div"> & {
   className?: string,

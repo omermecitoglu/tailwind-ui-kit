@@ -1,6 +1,6 @@
 import { Switch } from "@base-ui/react/switch";
+import { cn } from "cn";
 import { type ComponentProps, type ReactNode } from "react";
-import { cn } from "../../utils/cn";
 
 type BaseSwitchProps = ComponentProps<typeof Switch.Root> & {
   label: ReactNode,

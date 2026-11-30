@@ -1,6 +1,6 @@
 import { faThumbsUp } from "@fortawesome/free-solid-svg-icons/faThumbsUp";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import BaseButton from "./BaseButton";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 

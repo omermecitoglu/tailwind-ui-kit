@@ -1,5 +1,5 @@
+import { cn } from "cn";
 import { type ComponentProps } from "react";
-import { cn } from "../../utils/cn";
 import JustInput from "../elements/JustInput";
 
 type BaseInputProps = Omit<ComponentProps<typeof JustInput>, "size"> & {
