@@ -104,13 +104,16 @@ Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so 
 
 `BaseForm` wraps Base UI's `Form` and React's `useActionState`. It is designed for server actions, but works with any async action.
 
-- **The result shape is owned by [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions)**, which apps use to define their actions. The current flat shape is being replaced by a typed result (omermecitoglu/next-form-actions#2). Any issue or change in this repo that touches the action result must be marked as blocked by that issue. Don't design the contract separately here.
-- The action returns `Record<string, string>`. A key that matches the `name` of a mounted `BaseFormField` becomes that field's error. Every other key becomes a form-level message. Fields register themselves through `FormContext` (`FieldRoot`).
-- A form message key written as `[type]` sets `data-message-type="type"` on the rendered message, so consumers can style success, warning and other messages differently. Other keys get `default`.
-- Message values may be translation keys. They are resolved through the `messages` prop: field-level `messages` first, then form-level, then the raw value.
+- **The result shape is owned by [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions)** (a peer dependency, v2). `BaseForm<Data>` takes a `FormAction<Data>` and uses its `FormActionState<Data>` types. Don't design result types separately here. Changes to the shape start in that repo.
+- `BaseForm` submits through `onSubmit` + `startTransition`, not `<form action>`, so React never resets the form (#4). Because of that, `useFormStatus` doesn't see the pending state: submit buttons read `pending` from `FormContext` instead.
+- `fieldErrors[name]` go to the mounted `BaseFormField` with that `name` (several per field). Fields register themselves through `FormContext` (`FieldRoot`). Errors with no mounted field, plus `message`, are form-level messages.
+- `BaseForm` renders no form-level messages. Consumers read them with `useFormMessages()` (`messages`, `submissionId`).
+- **All texts go through one `formatMessage(code, params)` prop** on `BaseForm` (decided in #10): server error codes, browser validity states (`valueMissing`, `tooShort` + `{ minimum }`, …) and form message texts. It is a function, so apps set it in their themed client wrapper, not from server components. There are no lookup maps.
+- `onResult` is called from the action wrapper when the action returns: once per submission, never on mount.
+- `resetOnSuccess` remounts the children (a `key` that changes on success).
 - `onlyDirty` submits only fields that differ from `defaultValues` (`src/utils/dirty-form.ts`).
-- `BaseFormField` takes a Zod schema and derives native HTML constraints from it (`@omer-x/zod-to-form-constraints`). Browser validity states are mapped to messages through `clientSideErrors`.
-- `PulseButton` reads `useFormStatus` and disables itself while its form is submitting.
+- `BaseFormField` takes a Zod schema and derives native HTML constraints from it (`@omer-x/zod-to-form-constraints`).
+- `PulseButton` reads `useFormStatus` and `FormContext` and disables itself while its form is submitting.
 
 ## Tooling
 
