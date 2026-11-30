@@ -41,6 +41,8 @@ Apps use the kit's components only and never import `@base-ui/react` directly. B
 - **Render props** for customizable sub-parts are named `render<Part>` (`renderLabel`, `renderErrors`, `renderThumb`, `renderLink`, …). They accept anything Base UI's `render` accepts: an element or a function.
 - **Class merging** goes through `cn` from the `cn` package (`import { cn } from "cn"`), with the consumer's `className` passed last so it wins. `src/utils/cn.ts` is a deprecated wrapper kept only for backward compatibility. Don't use it internally.
 - **Sizes** are `"lg" | "md" | "sm" | "xs"`, defaulting to `"md"`.
+- **Icons** are never bundled. Every icon slot is an optional `ReactNode` prop (e.g. `spinner`) that consumers provide, usually in their themed wrapper. When one is missing, nothing is rendered, and the state stays visible through a data attribute (`data-pending`, `data-checked`, …). The kit has no icon library dependency.
+- **No variants.** The kit doesn't define variant names (`primary`, `danger`, …). Apps define variants in their wrappers.
 - **Client components.** Every exported component is a client component and its file starts with `"use client"`.
 - **One component per file**, exported as the default export, named after the file.
 
