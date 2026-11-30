@@ -1,6 +1,6 @@
 "use client";
 import { Form } from "@base-ui/react/form";
-import { type ComponentProps, type ComponentPropsWithoutRef, useActionState, useEffect, useRef } from "react";
+import { type ComponentProps, type ComponentPropsWithoutRef, startTransition, useActionState, useEffect, useRef } from "react";
 import { getDirtyFormData } from "../../utils/dirty-form";
 import JustDiv from "../elements/JustDiv";
 import { FormContext } from "./FormContext";
@@ -25,7 +25,7 @@ const BaseForm = ({
   children,
   ...otherProps
 }: BaseFormProps) => {
-  const [state, formAction, _loading] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(action, {});
   const fieldsRef = useRef<Set<string>>(new Set());
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -58,22 +58,23 @@ const BaseForm = ({
     fieldMessages: {} as Record<string, string>,
   });
 
-  const alteredAction = async (fd: FormData) => {
-    if (!onlyDirty) return formAction(fd);
-    const form = formRef.current;
-    if (!form) return formAction(fd);
-    return formAction(getDirtyFormData(form, defaultValues));
-  };
-
   return (
     <Form
       {...otherProps}
       ref={formRef}
-      action={alteredAction}
       errors={fieldMessages}
       onSubmit={e => {
         e.stopPropagation(); // fixes nested forms
         onSubmit?.(e);
+        if (e.defaultPrevented) return;
+        // Submitting through `<form action>` makes React reset the form afterwards (#4),
+        // which puts controlled checkboxes and selects back to their first rendered values.
+        e.preventDefault();
+        const form = e.currentTarget;
+        const formData = onlyDirty
+          ? getDirtyFormData(form, defaultValues)
+          : new FormData(form, (e.nativeEvent as SubmitEvent).submitter);
+        startTransition(() => formAction(formData));
       }}
     >
       {Object.entries(formMessages).map(([messageKey, message]) => (
@@ -85,7 +86,7 @@ const BaseForm = ({
           {messageTranslations[message] || message}
         </JustDiv>
       ))}
-      <FormContext value={{ getFieldMessage, messageTranslations, registerField, unregisterField }}>
+      <FormContext value={{ getFieldMessage, messageTranslations, pending, registerField, unregisterField }}>
         {children}
       </FormContext>
     </Form>

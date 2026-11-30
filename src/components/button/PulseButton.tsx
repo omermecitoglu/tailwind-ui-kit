@@ -1,8 +1,9 @@
 "use client";
 import { Button } from "@base-ui/react/button";
-import { type ComponentProps } from "react";
+import { type ComponentProps, use } from "react";
 import { useFormStatus } from "react-dom";
 import { useRipples } from "../../hooks/useRipples";
+import { FormContext } from "../form/FormContext";
 import type { BaseUIEvent } from "@base-ui/react";
 
 type PulseButtonProps = ComponentProps<typeof Button> & {
@@ -15,9 +16,10 @@ const PulseButton = ({
   children,
   ...otherProps
 }: PulseButtonProps) => {
-  const { pending } = useFormStatus();
+  const { pending: nativePending } = useFormStatus();
+  const { pending: baseFormPending } = use(FormContext);
   const [triggerRippleEffect, ripples] = useRipples();
-  const submitting = type === "submit" && pending;
+  const submitting = type === "submit" && (nativePending || baseFormPending);
 
   const handleClick = (e: BaseUIEvent<React.MouseEvent<HTMLButtonElement>>) => {
     onClick?.(e);
