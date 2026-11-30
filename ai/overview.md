@@ -53,6 +53,7 @@ Base UI's part-per-element API is too verbose for everyday use. A simple dialog 
 - **No variants.** The kit doesn't define variant names (`primary`, `danger`, …). Apps define variants in their wrappers.
 - **Client components.** Every exported component is a client component and its file starts with `"use client"`.
 - **One component per file**, exported as the default export, named after the file.
+- **Breaking changes update `MIGRATION.md` in the same PR**, with a before/after section and a short reason. The guide ships with the package (see #60).
 
 ## Structure
 
