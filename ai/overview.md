@@ -27,6 +27,14 @@ Apps use the kit's components only and never import `@base-ui/react` directly. B
   - Event handlers use React's event types, not `BaseUIEvent`.
   - Documented data attributes (`data-disabled`, `data-checked`, …) are part of the kit's contract and must survive a Base UI replacement.
 
+## Core principle: a middle ground for each component
+
+Base UI's part-per-element API is too verbose for everyday use. A simple dialog needs Root, Trigger, Portal, Backdrop, Popup, Title and Close. But an all-in-one component limits what Base UI can actually do. Neither extreme is the goal.
+
+- Design each component's API on its own. Make the common case short (combine parts that always go together, e.g. a dialog popup that brings its portal and backdrop).
+- Keep Base UI's real capabilities reachable (focus control, nesting, controlled state, custom containers, …) through props or optional parts.
+- No component is just a copy of Base UI's anatomy, and none hides what Base UI can do. Every combined part stays styleable through `className` / `render*` props.
+
 ## Naming
 
 | Prefix | Meaning | Examples |
