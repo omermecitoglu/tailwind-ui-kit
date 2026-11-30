@@ -18,6 +18,8 @@ Read these before using or changing any component.
 
 ## Installation
 
+> Upgrading from `1.0.0-alpha.18`? See [`MIGRATION.md`](./MIGRATION.md) (also in `node_modules/@omer-x/tailwind-ui-kit/MIGRATION.md`).
+
 ```sh
 npm install @omer-x/tailwind-ui-kit
 ```
@@ -29,7 +31,7 @@ npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1 \
   @fortawesome/react-fontawesome@3 @fortawesome/free-solid-svg-icons@7 @fortawesome/free-brands-svg-icons@7
 ```
 
-`BaseFormField` also needs [`zod`](https://zod.dev) for its `schema` prop.
+`BaseForm` needs [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) v2 for its action and result types, and `BaseFormField` needs [`zod`](https://zod.dev) for its `schema` prop.
 
 ## Setup
 
@@ -150,66 +152,134 @@ A Base UI [`Switch`](https://base-ui.com/react/components/switch) with its label
 
 #### `BaseForm`
 
-A Base UI [`Form`](https://base-ui.com/react/components/form) connected to an action through React's `useActionState`. It works with Next.js server actions or any async function.
+A Base UI [`Form`](https://base-ui.com/react/components/form) connected to an action through React's `useActionState`. Actions are made with [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) (v2), which defines the result shape. Install it next to the kit:
+
+```sh
+npm install @omer-x/next-form-actions@^2.0.0-alpha.1
+```
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `action` | `(state: unknown, formData: FormData) => Promise<Record<string, string>>` | Handles the submission and returns messages (see below). Return `{}` when there is nothing to show |
-| `messages` | `Record<string, string>` | Maps returned message values (e.g. translation keys) to display text |
-| `renderMessages` | render prop | Renders each form-level message |
+| `action` | `FormAction<Data>` | The action, e.g. `saveProduct` or `completeSale.bind(null, saleId)`. `Data` is what it returns on success |
+| `formatMessage` | `(code: string, params?: Record<string, unknown>) => string` | Turns error codes and message texts into display text (see below). Without it, codes are shown as they are |
+| `onResult` | `(result: FormActionState<Data>) => void` | Called once per completed submission, when the action returns. Never on mount |
+| `resetOnSuccess` | `boolean` | After a successful result, reset every field inside the form to its default (see below) |
 | `defaultValues` | `Record<string, unknown>` | Initial values, used by `onlyDirty` |
 | `onlyDirty` | `boolean` | Submit only the fields whose value differs from `defaultValues` |
-| `onStateChange` | `(state: Record<string, string>) => void` | Called whenever the action returns a new result |
 | …rest | `<form>` props | Except `action` |
 
-**How the action's result is used:**
+**How the result is used.** The action resolves to `{ status: "idle" }`, `{ status: "success", data }` or `{ status: "failure", fieldErrors, message? }`:
 
-- A key that matches the `name` of a `BaseFormField` inside the form becomes **that field's error**.
-- Every other key becomes a **form-level message**, rendered at the top of the form through `renderMessages`.
-- If a form-level key is wrapped in brackets, e.g. `[success]`, the message element gets `data-message-type="success"`. Other keys get `data-message-type="default"`. Use this to style message types.
-- Each value is looked up in `messages` first (the field's own `messages`, then the form's). If it isn't found, the raw value is shown.
+- `fieldErrors[name]` are shown under the `BaseFormField` with that `name`. A field can have several errors.
+- `message` (`{ type: "error" | "warning", text }`) is a **form-level message**.
+- Field errors with no matching field in the form (a schema field you didn't render, or an object-level refine without a `path`, under the `""` key) also become form-level messages, so they are never silently lost.
+- `BaseForm` renders no form-level messages itself. Show them wherever you like with `useFormMessages()`.
+
+The form never resets after a submission, so after a failure the user keeps what they typed. That includes controlled checkboxes and selects.
+
+**`formatMessage`** receives every text the form shows:
+
+| What | `code` | `params` |
+|------|--------|----------|
+| Server field error | Zod issue code or your custom code: `required`, `too_small`, `invalid_email`, `taken`, … | From the error, e.g. `{ minimum: 3, origin: "string" }` |
+| Browser validity state | `valueMissing`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`, `badInput` | `{ minimum }` for `tooShort` / `rangeUnderflow`, `{ maximum }` for `tooLong` / `rangeOverflow` (taken from the field's schema) |
+| Form message | The message's `text`, e.g. `SALE_ALREADY_COMPLETED` | none |
+
+It is a function, so it can't be passed from a server component. Set it once in your themed form wrapper, and every form in the app gets translated messages:
+
+```tsx
+// src/components/Form.tsx
+"use client";
+import { BaseForm } from "@omer-x/tailwind-ui-kit/form";
+import { useTranslations } from "next-intl";
+import type { ComponentProps } from "react";
+
+const Form = <Data,>(props: ComponentProps<typeof BaseForm<Data>>) => {
+  const t = useTranslations("Form");
+  return <BaseForm {...props} formatMessage={(code, params) => t(code, params as Record<string, string>)} />;
+};
+
+export default Form;
+```
+
+```json
+{
+  "Form": {
+    "required": "This field is required",
+    "valueMissing": "This field is required",
+    "too_small": "{origin, select, string {At least {minimum, plural, one {# character} other {# characters}}} other {At least {minimum}}}",
+    "tooShort": "At least {minimum, plural, one {# character} other {# characters}}",
+    "SALE_ALREADY_COMPLETED": "This sale is already completed"
+  }
+}
+```
+
+**`resetOnSuccess`** remounts the form's children after a successful result. Uncontrolled inputs go back to their `defaultValue`, and components inside the form lose their state, including controlled ones. State kept *outside* the form (e.g. in the page that renders it) is not reset.
 
 ```tsx
 // actions.ts
 "use server";
-export async function saveProfile(_state: unknown, formData: FormData) {
-  const name = formData.get("name");
-  if (!name) return { name: "required" };          // field error on "name"
-  if (await isTaken(name)) return { form: "name_taken" }; // form-level message
-  await save(name);
-  return { "[success]": "saved" };                 // data-message-type="success"
-}
+export const saveProfile = defineFormAction({
+  schema: z.object({ name: z.string().min(3) }),
+  action: input => async () => {
+    if (await isDown()) displayMessage("error", "SERVER_DOWN");
+    return await save(input);                       // becomes state.data
+  },
+});
 ```
 
 ```tsx
-<BaseForm
-  action={saveProfile}
-  messages={{ required: "This field is required", name_taken: "Name is taken", saved: "Saved!" }}
-  renderMessages={<div className="rounded p-3 data-[message-type=success]:bg-green-100 data-[message-type=default]:bg-red-100" />}
-  className="flex flex-col gap-4"
->
-  <FormField name="name" label="Name" schema={z.string().min(2)} />
+<Form action={saveProfile} onResult={result => result.status === "success" && dialog.close()} className="flex flex-col gap-4">
+  <FormAlerts />
+  <FormField name="name" label="Name" schema={z.string().min(3)} />
   <Button type="submit">Save</Button>
-</BaseForm>
+</Form>
 ```
 
 Forms can be nested. A submit inside an inner form does not submit the outer one.
 
+#### `useFormMessages`
+
+Returns the form-level messages of the latest result of the surrounding `BaseForm`, already passed through `formatMessage`. Call it anywhere inside the form.
+
+```ts
+const { messages, submissionId } = useFormMessages();
+// messages: { key: string, type: "error" | "warning", text: string }[]
+// submissionId: changes once per completed submission
+```
+
+```tsx
+// Inline alerts, placed anywhere in the form
+const FormAlerts = () => {
+  const { messages } = useFormMessages();
+  return messages.map(m => <Alert key={m.key} type={m.type}>{m.text}</Alert>);
+};
+
+// Toasts: fire once per submission, not on every re-render
+const FormToasts = () => {
+  const { messages, submissionId } = useFormMessages();
+  useEffect(() => {
+    messages.forEach(m => toast(m.type, m.text));
+  }, [submissionId]);
+  return null;
+};
+```
+
 #### `BaseFormField`
 
-A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages. It reads native validation constraints (`required`, `minLength`, `max`, `pattern`, …) from a Zod schema.
+A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages. It reads native validation constraints (`required`, `minLength`, `max`, …) from a Zod schema.
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `name` | `string` | Field name. It also links server errors returned by `BaseForm`'s action |
+| `name` | `string` | Field name. It also links the server errors in `fieldErrors[name]` |
 | `schema` | `ZodType` | Source of the HTML constraints applied to the control |
 | `label` | `string` | Label text. No label is rendered when omitted |
 | `control` | render prop | The input to render. Defaults to a plain `<input>`. Pass your themed input here |
 | `renderLabel` | render prop | Style the label |
-| `renderErrors` | render prop | Style client-side and server-side error messages |
-| `clientSideErrors` | `Partial<Record<keyof ValidityState, string \| (payload) => string>>` | Messages for browser validity states (`valueMissing`, `tooShort`, `rangeOverflow`, …). A function receives the related constraint value (e.g. the minimum length) |
-| `messages` | `Record<string, string>` | Field-level translations for server errors. These take priority over `BaseForm`'s `messages` |
+| `renderErrors` | render prop | Style client-side and server-side error messages. Each error is its own element |
 | `className` | `string` | Classes for the field root (a flex column by default) |
+
+Error texts come from `BaseForm`'s `formatMessage`.
 
 ```tsx
 <BaseFormField
@@ -218,10 +288,6 @@ A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label,
   schema={z.string().min(3).max(20)}
   control={<Input />}
   renderErrors={<p className="text-sm text-red-600" />}
-  clientSideErrors={{
-    valueMissing: "Required",
-    tooShort: min => `At least ${min} characters`,
-  }}
 />
 ```
 
