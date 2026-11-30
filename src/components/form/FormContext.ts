@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { FieldError } from "@omer-x/next-form-actions";
+import type { FieldError, FormMessage } from "@omer-x/next-form-actions";
 
 /**
  * Turns an error code (a server error code, a browser validity state or a form message text)
@@ -7,8 +7,22 @@ import type { FieldError } from "@omer-x/next-form-actions";
  */
 export type MessageFormatter = (code: string, params?: Record<string, unknown>) => string;
 
+/**
+ * A form-level message of the latest result, already formatted.
+ */
+export type DisplayedFormMessage = {
+  /**
+   * Stable within one result, for use as a React key.
+   */
+  key: string,
+  type: FormMessage["type"],
+  text: string,
+};
+
 interface FormContextInterface {
   fieldErrors: Record<string, FieldError[]>,
+  messages: DisplayedFormMessage[],
+  submissionId: number,
   formatMessage: MessageFormatter,
   pending: boolean,
   registerField: (fieldName: string) => void,
@@ -17,6 +31,8 @@ interface FormContextInterface {
 
 export const FormContext = createContext<FormContextInterface>({
   fieldErrors: {},
+  messages: [],
+  submissionId: 0,
   formatMessage: code => code,
   pending: false,
   registerField: () => null,

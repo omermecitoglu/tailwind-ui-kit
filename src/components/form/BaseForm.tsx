@@ -1,25 +1,24 @@
 "use client";
 import { Form } from "@base-ui/react/form";
-import { type ComponentProps, type ComponentPropsWithoutRef, startTransition, useActionState, useRef } from "react";
+import { type ComponentPropsWithoutRef, startTransition, useActionState, useRef } from "react";
 import { getDirtyFormData } from "../../utils/dirty-form";
-import JustDiv from "../elements/JustDiv";
-import { FormContext, type MessageFormatter } from "./FormContext";
-import type { FieldError, FormAction, FormActionState, FormMessage } from "@omer-x/next-form-actions";
+import { type DisplayedFormMessage, FormContext, type MessageFormatter } from "./FormContext";
+import type { FieldError, FormAction, FormActionState } from "@omer-x/next-form-actions";
 
 type BaseFormProps<Data> = Omit<ComponentPropsWithoutRef<"form">, "action"> & {
   action: FormAction<Data>,
   formatMessage?: MessageFormatter,
   defaultValues?: Record<string, unknown>,
   onlyDirty?: boolean,
-  renderMessages?: ComponentProps<typeof JustDiv>["render"],
   onResult?: (result: FormActionState<Data>) => void,
 };
 
-type DisplayedMessage = {
-  key: string,
-  type: FormMessage["type"],
-  text: string,
+type SubmissionState<Data> = {
+  result: FormActionState<Data>,
+  submissionId: number,
 };
+
+const INITIAL_STATE: SubmissionState<never> = { result: { status: "idle" }, submissionId: 0 };
 
 const NO_FIELD_ERRORS: Record<string, FieldError[]> = {};
 
@@ -30,7 +29,6 @@ const BaseForm = <Data,>({
   formatMessage = formatAsIs,
   defaultValues = {},
   onlyDirty = false,
-  renderMessages,
   onResult,
   onSubmit,
   children,
@@ -38,11 +36,12 @@ const BaseForm = <Data,>({
 }: BaseFormProps<Data>) => {
   // `onResult` is called here, not from an effect, so it runs once per completed submission
   // (even when two results are identical) and never on mount.
-  const [state, formAction, pending] = useActionState<FormActionState<Data>, FormData>(async (previousState, formData) => {
-    const result = await action(previousState, formData);
+  const submit = async (previous: SubmissionState<Data>, formData: FormData): Promise<SubmissionState<Data>> => {
+    const result = await action(previous.result, formData);
     onResult?.(result);
-    return result;
-  }, { status: "idle" });
+    return { result, submissionId: previous.submissionId + 1 };
+  };
+  const [{ result: state, submissionId }, formAction, pending] = useActionState(submit, INITIAL_STATE);
   const fieldsRef = useRef<Set<string>>(new Set());
 
   const registerField = (fieldName: string) => {
@@ -59,7 +58,7 @@ const BaseForm = <Data,>({
   const mountedFieldErrors: Record<string, string[]> = {};
   // Errors with no mounted field (a schema field missing from the form, or an object-level
   // refine without a path under the "" key) are shown as form-level messages instead.
-  const messages: DisplayedMessage[] = [];
+  const messages: DisplayedFormMessage[] = [];
 
   if (state.status === "failure" && state.message) {
     messages.push({ key: "message", type: state.message.type, text: formatMessage(state.message.text) });
@@ -94,12 +93,7 @@ const BaseForm = <Data,>({
         startTransition(() => formAction(formData));
       }}
     >
-      {messages.map(message => (
-        <JustDiv key={message.key} data-message-type={message.type} render={renderMessages}>
-          {message.text}
-        </JustDiv>
-      ))}
-      <FormContext value={{ fieldErrors, formatMessage, pending, registerField, unregisterField }}>
+      <FormContext value={{ fieldErrors, messages, submissionId, formatMessage, pending, registerField, unregisterField }}>
         {children}
       </FormContext>
     </Form>
