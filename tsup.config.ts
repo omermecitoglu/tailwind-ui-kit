@@ -9,6 +9,7 @@ export default defineConfig({
     "src/styles/**/*",
     "src/utils/**/*",
     "!src/**/*.test.ts",
+    "!src/**/*.stories.tsx",
   ],
   format: ["esm"],
   dts: true,

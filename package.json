@@ -67,8 +67,9 @@
     "lint:fix": "eslint --fix --flag unstable_native_nodejs_ts_config",
     "test": "vitest run --coverage",
     "test:watch": "vitest --coverage",
-    "dev": "vite --port 3000",
-    "build": "tsup"
+    "dev": "storybook dev -p 3000",
+    "build": "tsup",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@omer-x/zod-to-form-constraints": "^1.1.2"
@@ -86,6 +87,7 @@
   },
   "devDependencies": {
     "@omer-x/eslint-config": "^2.3.2",
+    "@storybook/react-vite": "^10.6.9",
     "@tailwindcss/vite": "^4.3.2",
     "@types/node": "^26.1.0",
     "@types/react": "^19.2.17",
@@ -97,6 +99,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
     "semantic-release": "^25.0.5",
+    "storybook": "^10.6.9",
     "tsup": "^8.5.1",
     "typescript": "^5",
     "vite": "^8.1.3",
