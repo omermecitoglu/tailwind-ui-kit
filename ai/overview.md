@@ -95,6 +95,7 @@ Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so 
 
 `BaseForm` wraps Base UI's `Form` and React's `useActionState`. It is designed for server actions, but works with any async action.
 
+- **The result shape is owned by [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions)**, which apps use to define their actions. The current flat shape is being replaced by a typed result (omermecitoglu/next-form-actions#2). Any issue or change in this repo that touches the action result must be marked as blocked by that issue. Don't design the contract separately here.
 - The action returns `Record<string, string>`. A key that matches the `name` of a mounted `BaseFormField` becomes that field's error. Every other key becomes a form-level message. Fields register themselves through `FormContext` (`FieldRoot`).
 - A form message key written as `[type]` sets `data-message-type="type"` on the rendered message, so consumers can style success, warning and other messages differently. Other keys get `default`.
 - Message values may be translation keys. They are resolved through the `messages` prop: field-level `messages` first, then form-level, then the raw value.
