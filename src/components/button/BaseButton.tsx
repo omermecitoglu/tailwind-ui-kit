@@ -1,12 +1,25 @@
 "use client";
 import { Button } from "@base-ui/react/button";
 import { cn } from "cn";
-import { type ComponentProps, type MouseEvent, type ReactNode, use } from "react";
+import { type ComponentProps, type ReactNode, use } from "react";
 import { useFormStatus } from "react-dom";
 import { useRipples } from "../../hooks/useRipples";
 import { FormContext } from "../form/FormContext";
+import type { RenderProp } from "../../utils/render";
 
-type CommonProps = ComponentProps<typeof Button> & {
+export type ButtonState = {
+  disabled: boolean,
+};
+
+type CommonProps = ComponentProps<"button"> & {
+  render?: RenderProp<"button", ButtonState>,
+  /**
+   * Set to `false` when `render` doesn't render a `<button>` (e.g. a link),
+   * so the button gets the attributes and keyboard handling a non-button element needs.
+   */
+  nativeButton?: boolean,
+  /** Keeps a disabled button focusable, so it stays in the tab order. */
+  focusableWhenDisabled?: boolean,
   size?: "lg" | "md" | "sm" | "xs",
   /**
    * Shows the spinner, blocks clicks and keeps the button focusable.
@@ -56,7 +69,7 @@ const BaseButton = ({
   const handleClick: typeof onClick = e => {
     onClick?.(e);
     if (!e.defaultPrevented) {
-      triggerRippleEffect(e as MouseEvent<HTMLButtonElement>);
+      triggerRippleEffect(e);
     }
   };
 
