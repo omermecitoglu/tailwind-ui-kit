@@ -1,9 +1,26 @@
-import { faThumbsUp } from "@fortawesome/free-solid-svg-icons/faThumbsUp";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { cn } from "cn";
-import { expect } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
+import BaseForm from "../form/BaseForm";
 import BaseButton from "./BaseButton";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+
+// Apps pass their own icons, e.g. from their icon library
+const ThumbsUp = () => (
+  <svg viewBox="0 0 24 24" className="size-5 fill-current" aria-hidden>
+    <path
+      d={[
+        "M2 21h4V9H2v12zm20-11a2 2 0 0 0-2-2h-6.3l1-4.6v-.3c0-.4-.2-.8-.4-1.1L13.2 1 6.6 7.6",
+        "c-.4.4-.6.9-.6 1.4v10c0 1.1.9 2 2 2h9c.8 0 1.5-.5 1.8-1.2l3-7.1c.1-.2.2-.5.2-.7v-2z",
+      ].join("")}
+    />
+  </svg>
+);
+
+const Spinner = () => (
+  <svg viewBox="0 0 24 24" className="size-5 animate-spin" aria-hidden data-testid="spinner">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="42 100" />
+  </svg>
+);
 
 const buttonStyles = cn([
   "bg-neutral-200",
@@ -12,9 +29,11 @@ const buttonStyles = cn([
   "border-neutral-300",
   "hover:bg-neutral-300",
   "focus-visible:outline-neutral-500",
-  "disabled:bg-neutral-100",
-  "disabled:text-neutral-400",
-  "disabled:border-neutral-200",
+  "data-disabled:bg-neutral-100",
+  "data-disabled:text-neutral-400",
+  "data-disabled:border-neutral-200",
+  "data-pending:bg-neutral-200",
+  "data-pending:text-neutral-900",
 ]);
 
 const sizes = ["lg", "md", "sm", "xs"] as const;
@@ -29,9 +48,12 @@ const meta = {
     pending: false,
     disabled: false,
     focusableWhenDisabled: false,
+    spinner: <Spinner />,
+    onClick: fn(),
   },
   argTypes: {
     size: { control: "inline-radio", options: sizes },
+    spinner: { control: false },
   },
 } satisfies Meta<typeof BaseButton>;
 
@@ -40,9 +62,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent, args }) => {
     const button = canvas.getByRole("button", { name: "Button" });
     await userEvent.click(button);
+    await expect(args.onClick).toHaveBeenCalledOnce();
     // The ripple must stay inside the button: its clipping layer is positioned by the button and fits in it
     const ripple = button.querySelector("span");
     await expect(ripple).toBeInTheDocument();
@@ -57,12 +80,47 @@ export const Default: Story = {
   },
 };
 
+export const Ripples: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: "Button" });
+    // Fast clicks get their own ripple each (ids used to collide within the same millisecond)
+    await userEvent.click(button);
+    await userEvent.click(button);
+    await userEvent.click(button);
+    await expect(button.querySelectorAll("span")).toHaveLength(3);
+    await waitFor(() => expect(button.querySelectorAll("span")).toHaveLength(0), { timeout: 2000 });
+  },
+};
+
 export const Pending: Story = {
   args: { pending: true, children: "Pending" },
+  play: async ({ canvas, userEvent, args }) => {
+    const button = canvas.getByRole("button", { name: "Pending" });
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await expect(button).toHaveAttribute("data-pending");
+    await expect(canvas.getByTestId("spinner")).toBeInTheDocument();
+    await expect(button).toHaveTextContent("Pending"); // the spinner is added next to the text
+    await userEvent.click(button);
+    await expect(args.onClick).not.toHaveBeenCalled();
+    button.focus();
+    await expect(button).toHaveFocus(); // still focusable
+  },
+};
+
+export const PendingWithoutSpinner: Story = {
+  args: { pending: true, spinner: undefined, children: "Pending" },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByTestId("spinner")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Pending" })).toHaveAttribute("data-pending");
+  },
 };
 
 export const Disabled: Story = {
   args: { disabled: true, children: "Disabled" },
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Disabled" }));
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
 };
 
 export const FocusableWhenDisabled: Story = {
@@ -70,17 +128,56 @@ export const FocusableWhenDisabled: Story = {
 };
 
 export const IconOnly: Story = {
-  args: { children: <FontAwesomeIcon icon={faThumbsUp} size="lg" /> },
+  args: { "iconOnly": true, "aria-label": "Like", "children": <ThumbsUp /> },
+  play: async ({ canvas }) => {
+    const { width, height } = canvas.getByRole("button", { name: "Like" }).getBoundingClientRect();
+    await expect(width).toBe(height);
+  },
+};
+
+export const IconOnlyPending: Story = {
+  args: { "iconOnly": true, "aria-label": "Like", "pending": true, "children": <ThumbsUp /> },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "Like" });
+    // The spinner replaces the icon
+    await expect(button.querySelectorAll("svg")).toHaveLength(1);
+    await expect(canvas.getByTestId("spinner")).toBeInTheDocument();
+  },
 };
 
 export const WithIcon: Story = {
   args: {
     children: (
       <>
-        <FontAwesomeIcon icon={faThumbsUp} size="lg" />
+        <ThumbsUp />
         With an Icon
       </>
     ),
+  },
+};
+
+const slowAction = async () => {
+  await new Promise(resolve => {
+    setTimeout(resolve, 500);
+  });
+  return { status: "success" as const, data: undefined };
+};
+
+export const SubmittingForm: Story = {
+  render: args => (
+    <BaseForm action={slowAction}>
+      <BaseButton {...args} type="submit">Save</BaseButton>
+    </BaseForm>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: "Save" });
+    await userEvent.click(button);
+    // A submit button is pending while its form submits: spinner, aria-busy, and focus stays on it
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    await expect(canvas.getByTestId("spinner")).toBeInTheDocument();
+    await expect(button).toHaveFocus();
+    await waitFor(() => expect(button).not.toHaveAttribute("aria-busy"), { timeout: 2000 });
+    await expect(button).toHaveFocus();
   },
 };
 
@@ -93,15 +190,18 @@ export const AllVariants: Story = {
           <BaseButton {...args} size={size} pending>Pending</BaseButton>
           <BaseButton {...args} size={size} disabled>Disabled</BaseButton>
           <BaseButton {...args} size={size} disabled focusableWhenDisabled>Focusable When Disabled</BaseButton>
-          <BaseButton {...args} size={size}>
-            <FontAwesomeIcon icon={faThumbsUp} size="lg" />
+          <BaseButton {...args} size={size} iconOnly aria-label="Like">
+            <ThumbsUp />
+          </BaseButton>
+          <BaseButton {...args} size={size} iconOnly aria-label="Like" pending>
+            <ThumbsUp />
           </BaseButton>
           <div className="grid w-60">
             <BaseButton {...args} size={size}>Wide</BaseButton>
           </div>
           <div className="grid w-60">
             <BaseButton {...args} size={size}>
-              <FontAwesomeIcon icon={faThumbsUp} size="lg" />
+              <ThumbsUp />
               Wide with an Icon
             </BaseButton>
           </div>
