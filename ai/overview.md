@@ -93,7 +93,7 @@ Components are grouped by purpose. Put a new component in its category, and crea
 | `providers` | App-wide providers (direction, CSP, toast, tooltip) |
 | `utils` | Composition helpers and kit-owned types |
 
-Only `layout`, `button`, `dialog`, `disclosure`, `form`, `table`, `page`, `elements`, `hooks` and `utils` exist so far.
+Only `layout`, `button`, `dialog`, `disclosure`, `display`, `form`, `table`, `page`, `elements`, `hooks` and `utils` exist so far.
 
 ## Adding a component
 
