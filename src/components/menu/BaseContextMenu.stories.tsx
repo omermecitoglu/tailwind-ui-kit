@@ -54,7 +54,7 @@ export const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
     openMenu(canvas.getByText("Right click here"));
     const menu = await screen.findByRole("menu");
-    await expect(menu).toBeVisible();
+    await waitFor(() => expect(menu).toBeVisible());
     // `onOpenChange` gets the DOM event, not Base UI's event details (#55)
     await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event));
     await expect(screen.getByRole("menuitem", { name: "Forward" })).toHaveAttribute("data-disabled");
@@ -190,7 +190,8 @@ export const Submenu: Story = {
     openMenu(canvas.getByText("Right click here"));
     const share = await screen.findByRole("menuitem", { name: "Share" });
     await userEvent.click(share);
-    await expect(await screen.findByRole("menuitem", { name: "Email" })).toBeVisible();
+    const email = await screen.findByRole("menuitem", { name: "Email" });
+    await waitFor(() => expect(email).toBeVisible());
     await expect(screen.getAllByRole("menu")).toHaveLength(2);
     await expect(share).toHaveAttribute("data-popup-open");
 
