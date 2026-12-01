@@ -85,7 +85,8 @@ export const Default: Story = {
     await expect(toast).toHaveAccessibleDescription("Your changes were saved.");
     await expect(screen.getByRole("region", { name: "Notifications" })).toContainElement(toast);
 
-    await userEvent.click(within(toast).getByRole("button", { name: "Close" }));
+    // The close button is `aria-hidden` until the stack is expanded or focused, so it has no accessible name yet
+    await userEvent.click(within(toast).getByLabelText("Close"));
     await toastClosed("Saved");
   },
 };
