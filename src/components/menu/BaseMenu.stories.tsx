@@ -283,7 +283,8 @@ export const Filterable: Story = {
     await waitFor(() => expect(screen.queryAllByRole("menuitemcheckbox")).toHaveLength(0));
     await screen.findByText("No labels found");
 
-    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    // The clear button is hidden from assistive technology: it's a pointer shortcut, out of the tab order
+    await userEvent.click(screen.getByRole("button", { name: "Clear", hidden: true }));
     await waitFor(() => expect(screen.getAllByRole("menuitemcheckbox")).toHaveLength(labels.length));
     await expect(input).toHaveValue("");
   },
