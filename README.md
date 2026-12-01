@@ -9,12 +9,12 @@ Colorless React components built on [Base UI](https://base-ui.com) and [Tailwind
 Read these before using or changing any component.
 
 1. **Colorless bases.** Components ship without colors, background colors, border colors or any theme. You give them your look by wrapping them once in your app and using the wrapper everywhere.
-2. **Everything is styleable.** Each component accepts `className`, and sub-parts are exposed through `render*` props (`renderLabel`, `renderErrors`, `renderThumb`, …). A `render` prop accepts an element or a function, exactly like [Base UI's `render`](https://base-ui.com/react/handbook/composition).
-3. **Style states with data attributes.** Base UI sets attributes such as `data-disabled`, `data-checked` and `data-starting-style`. Target them with Tailwind variants (`data-disabled:opacity-50`).
+2. **Everything is styleable.** Each component accepts `className`, and sub-parts are exposed through `render*` props (`renderLabel`, `renderErrors`, `renderThumb`, …). A `render` prop accepts an element, or a function that gets the props to spread and the component's state: `(props, state) => <a {...props} />` (the kit's [`RenderProp`](#renderprop) type).
+3. **Style states with data attributes.** Components set attributes such as `data-disabled`, `data-checked` and `data-starting-style`. Target them with Tailwind variants (`data-disabled:opacity-50`). They are part of the kit's API and stay the same if Base UI is replaced.
 4. **Naming.** `Base*` components are meant to be wrapped and themed. `Just*` components are bare elements that only add a `render` prop. Unprefixed components are layout and composition helpers.
 5. **Client components.** All components are client components.
 6. **Short for the common case, without losing power.** Each component is designed on its own: parts that always go together are combined, and Base UI's full capabilities stay available through props or optional parts.
-7. **Never import Base UI in apps.** Base UI is an implementation detail and may be replaced someday. Apps use the kit's components only. If something you need isn't covered yet, add it to the kit instead of importing `@base-ui/react` (progress is tracked in #56).
+7. **Never import Base UI in apps.** Base UI is an implementation detail and may be replaced someday. Apps use the kit's components only, and the kit's types never name Base UI types. To build your own component with a `render` prop, use the kit's [`useRender`](#userender) and [`mergeProps`](#mergeprops). If something you need isn't covered yet, add it to the kit instead of importing `@base-ui/react` (progress is tracked in #56).
 
 ## Installation
 
@@ -96,7 +96,10 @@ A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a 
 | `pending` | `boolean` | `false` | Shows the spinner, blocks clicks and keeps the button focusable |
 | `spinner` | `ReactNode` | | Shown while pending. Without it nothing is shown, and `data-pending` still marks the state |
 | `iconOnly` | `boolean` | `false` | A square button for a single icon. Requires `aria-label`. While pending, the spinner replaces the icon |
-| …rest | Base UI `Button` props | | `disabled`, `focusableWhenDisabled`, `type`, `onClick`, `render`, `nativeButton`, … |
+| `render` | `RenderProp<"button", ButtonState>` | | Render another element, e.g. your app's link. The state is `{ disabled }` |
+| `nativeButton` | `boolean` | `true` | Set to `false` when `render` doesn't render a `<button>` |
+| `focusableWhenDisabled` | `boolean` | `false` | Keeps a disabled button in the tab order |
+| …rest | `<button>` props | | `disabled`, `type`, `onClick`, … |
 
 - **Pending** means the `pending` prop is set, **or** the button has `type="submit"` and its form is submitting (a `BaseForm` or a form with a native action). Either way the button shows `spinner`, ignores clicks, keeps keyboard focus, and sets `aria-busy="true"` and `data-pending`.
 - Children are laid out with flex and a size-based gap, so icons and text line up without extra markup.
@@ -108,7 +111,7 @@ A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a 
 <Button iconOnly aria-label="Delete"><TrashIcon /></Button>
 ```
 
-**Links that look like buttons:** render your app's own link (so typed routes keep working) and tell Base UI it isn't a native button:
+**Links that look like buttons:** render your app's own link (so typed routes keep working) and set `nativeButton={false}`:
 
 ```tsx
 <Button render={<Link href="/products/new" />} nativeButton={false}>New product</Button>
@@ -135,10 +138,14 @@ A Base UI [`Switch`](https://base-ui.com/react/components/switch) with its label
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `label` | `ReactNode` | | Text next to the switch (required) |
-| `renderThumb` | render prop | | Style the thumb |
+| `renderThumb` | `RenderProp<"span", SwitchState>` | | Style the thumb |
 | `value` | `string` | `"true"` | Submitted when checked |
 | `uncheckedValue` | `string` | `"false"` | Submitted when unchecked |
-| …rest | Base UI `Switch.Root` props | | `name`, `checked`, `defaultChecked`, `onCheckedChange`, … |
+| `onCheckedChange` | `(checked: boolean, event: Event) => void` | | Called with the new state and the DOM event that changed it |
+| `render` | `RenderProp<"span", SwitchState>` | | Render another element for the track |
+| …rest | | | `name`, `checked`, `defaultChecked`, `disabled`, `readOnly`, `required`, `form`, `inputRef`, `nativeButton`, and `<span>` props |
+
+Render functions get `SwitchState`: `{ checked, disabled, readOnly, required }`.
 
 ```tsx
 <BaseSwitch
@@ -273,12 +280,12 @@ A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label,
 | `name` | `string` | Field name. It also links the server errors in `fieldErrors[name]` |
 | `schema` | `ZodType` | Source of the HTML constraints applied to the control |
 | `label` | `string` | Label text. No label is rendered when omitted |
-| `control` | render prop | The input to render, as Base UI's `Field.Control` (so it gets `aria-invalid`, `data-invalid`, … and is validated). Defaults to a plain `<input>`. Pass your themed input here |
-| `renderLabel` | render prop | Style the label |
-| `renderErrors` | render prop | Style client-side and server-side error messages. Each error is its own element |
+| `control` | `RenderProp<"input", FieldState>` | The input to render, as Base UI's `Field.Control` (so it gets `aria-invalid`, `data-invalid`, … and is validated). Defaults to a plain `<input>`. Pass your themed input here |
+| `renderLabel` | `RenderProp<"label", FieldState>` | Style the label |
+| `renderErrors` | `RenderProp<"div", FieldState>` | Style client-side and server-side error messages. Each error is its own element |
 | `className` | `string` | Classes for the field root (a flex column by default) |
 
-Error texts come from `BaseForm`'s `formatMessage`.
+Error texts come from `BaseForm`'s `formatMessage`. Render functions get `FieldState`: `{ disabled, touched, dirty, valid, filled, focused }` (`valid` is `null` until the field is validated).
 
 ```tsx
 <BaseFormField
@@ -389,6 +396,45 @@ A `<td>` whose content is cut to a single line with an ellipsis instead of widen
 ```
 
 ### `@omer-x/tailwind-ui-kit/utils`
+
+Helpers for building your own components on the kit, so you never import Base UI.
+
+#### `RenderProp`
+
+The type of every `render` and `render*` prop: `RenderProp<Tag, State>` is an element, or a function `(props, state) => ReactElement`. `props` are the props of `Tag` (spread them onto your element) and `state` is the component's state (`object` when it has none).
+
+#### `useRender`
+
+Renders an element that can be replaced through a `render` prop, with your props merged into it.
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `defaultTagName` | `keyof JSX.IntrinsicElements` | The element rendered when `render` is missing |
+| `render` | `RenderProp<Tag, State>` | The `render` prop of your component |
+| `props` | props of `Tag` | Merged into the rendered element |
+| `state` | `State` | Passed to a `render` function, and set as data attributes (`{ active: true }` becomes `data-active`) |
+
+```tsx
+import { type RenderProp, useRender } from "@omer-x/tailwind-ui-kit/utils";
+
+type BadgeProps = ComponentProps<"span"> & {
+  render?: RenderProp<"span">,
+};
+
+const Badge = ({ render, className, ...props }: BadgeProps) => useRender({
+  defaultTagName: "span",
+  render,
+  props: { ...props, className: cn("rounded px-2 text-xs", className) },
+});
+```
+
+#### `mergeProps`
+
+Merges props for one element, later ones winning. Event handlers are all called (later ones first), `className`s are joined and `style`s are merged. `ref` is not merged.
+
+```tsx
+useRender({ defaultTagName: "div", render, props: mergeProps<"div">({ className: "p-4", onClick: track }, props) });
+```
 
 #### `cn` (deprecated)
 
