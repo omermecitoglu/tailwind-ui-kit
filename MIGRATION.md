@@ -5,7 +5,57 @@ Each breaking change has its own section with before / after code and the reason
 - **Mechanical:** a rename or a type change. The compiler points you to every place to fix.
 - **Check manually:** behavior changed. Code still compiles, but may act differently.
 
+## Button
+
+### Font Awesome is removed: pass a `spinner` (mechanical, #5, #8)
+
+The kit no longer depends on Font Awesome. `BaseButton` used to show Font Awesome's spinner while pending; now it shows the `spinner` you pass, and nothing without one. Set it once in your themed wrapper:
+
+```diff
+  <BaseButton
+    {...props}
++   spinner={<FontAwesomeIcon icon={faSpinner} spinPulse />}
+    className={...}
+  />
+```
+
+You can remove the Font Awesome peer dependencies and the `@fortawesome/fontawesome-svg-core/styles.css` import if your app doesn't use Font Awesome itself.
+
+**Why:** the kit needed three peer dependencies and Font Awesome's CSS for one spinner, and apps couldn't choose their own icon.
+
+### Submit buttons get the full pending state while their form submits (check manually, #5)
+
+A submit button inside a submitting form now behaves exactly like `pending`: it shows the spinner, ignores clicks, **keeps keyboard focus**, and sets `aria-busy="true"` and `data-pending`. `pending` itself now really blocks clicks (before, a pending button could still be clicked and submit twice).
+
+`data-submitting` is replaced by `data-pending`:
+
+```diff
+- className="data-submitting:opacity-50"
++ className="data-pending:opacity-50"
+```
+
+Remove any `pending={isSubmitting}` you wired up by hand for submit buttons of `BaseForm`.
+
+**Why:** "submitting" and "pending" were two states that looked and behaved differently: a submitting button was disabled with no spinner and lost focus.
+
+### Icon-only buttons: use `iconOnly` (mechanical, #5)
+
+```diff
+- <Button className="w-10 px-0"><TrashIcon /></Button>
++ <Button iconOnly aria-label="Delete"><TrashIcon /></Button>
+```
+
+`iconOnly` makes the button square at every size, and the types require an `aria-label`. While pending, the spinner replaces the icon.
+
 ## Form
+
+### Fields are validated in the browser (check manually, #65)
+
+`BaseFormField`'s constraints (`required`, `minLength`, `max`, … from the schema) used to block nothing: every submit reached the action. Now an invalid field blocks the submit and shows its browser error (`valueMissing`, `tooShort`, …) through `formatMessage`, so add those codes to your translations.
+
+The `control` you pass is rendered as Base UI's field control, so it now gets `aria-invalid` and `data-invalid` when it has an error.
+
+**Why:** the control was a plain `<input>` that Base UI's form didn't know about, and the form turns off the browser's own validation.
 
 ### `BaseForm` takes a `@omer-x/next-form-actions` v2 action (mechanical, #10)
 
