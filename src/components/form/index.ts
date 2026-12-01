@@ -67,3 +67,5 @@ export type { ComboboxClearState } from "./BaseComboboxClear";
 export type { ComboboxItemIndicatorState } from "./BaseComboboxItemIndicator";
 export type { ComboboxListState } from "./BaseComboboxList";
 export type { ComboboxSeparatorState } from "./BaseComboboxSeparator";
+export { default as BaseNumberField } from "./BaseNumberField";
+export type { NumberFieldState } from "./BaseNumberField";
