@@ -50,6 +50,10 @@
       "types": "./dist/components/disclosure/index.d.ts",
       "import": "./dist/components/disclosure/index.js"
     },
+    "./display": {
+      "types": "./dist/components/display/index.d.ts",
+      "import": "./dist/components/display/index.js"
+    },
     "./form": {
       "types": "./dist/components/form/index.d.ts",
       "import": "./dist/components/form/index.js"
