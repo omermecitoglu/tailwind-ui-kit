@@ -90,6 +90,10 @@
       "types": "./dist/components/elements/index.d.ts",
       "import": "./dist/components/elements/index.js"
     },
+    "./feedback": {
+      "types": "./dist/components/feedback/index.d.ts",
+      "import": "./dist/components/feedback/index.js"
+    },
     "./hooks": {
       "types": "./dist/hooks/index.d.ts",
       "import": "./dist/hooks/index.js"

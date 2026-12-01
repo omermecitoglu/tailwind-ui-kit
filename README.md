@@ -459,8 +459,9 @@ const FormAlerts = () => {
 // Toasts: fire once per submission, not on every re-render
 const FormToasts = () => {
   const { messages, submissionId } = useFormMessages();
+  const { add } = useToast();
   useEffect(() => {
-    messages.forEach(m => toast(m.type, m.text));
+    messages.forEach(m => add({ type: m.type, description: m.text }));
   }, [submissionId]);
   return null;
 };
@@ -725,6 +726,98 @@ Every part takes `className` and a `render` prop. Render functions get the part'
     <BaseSelect items={fruits} required={constraints.required}>
       …
     </BaseSelect>
+  )}
+</BaseFormField>
+```
+
+#### `BaseSlider`
+
+A Base UI [`Slider`](https://base-ui.com/react/components/slider): pick a number, or a range of numbers, within known bounds by dragging a thumb, pressing the track or using the keyboard (arrows by `step`, Page Up / Page Down by `largeStep`, Home / End to the bounds). It renders a `<div>` with the label and the value on top and the control below (`flex flex-wrap`). An array value makes a range slider with one thumb per value.
+
+```tsx
+import { BaseSlider } from "@omer-x/tailwind-ui-kit/form";
+
+<BaseSlider
+  label="Volume"
+  defaultValue={40}
+  showValue
+  trackClassName="bg-neutral-200"
+  indicatorClassName="bg-blue-600"
+  thumbClassName="border-2 border-blue-600 bg-white outline-blue-500"
+/>
+```
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` / `defaultValue` | `number \| number[]` | | The value, controlled / uncontrolled. An array makes a range |
+| `onValueChange` | `(value, event) => void` | | Called on every move with the new value and the DOM event |
+| `onValueCommitted` | `(value, event) => void` | | Called with the final value when a drag ends or a key press is done |
+| `min` / `max` | `number` | `0` / `100` | The bounds |
+| `step` | `number` | `1` | Values snap to multiples of it, counted from `min` |
+| `largeStep` | `number` | `10` | The step of Page Up / Page Down and Shift + arrows |
+| `minStepsBetweenValues` | `number` | `0` | The minimum gap between the thumbs of a range, in steps |
+| `thumbCollisionBehavior` | `"push" \| "swap" \| "none"` | `"push"` | What thumbs of a range do when they meet while dragging |
+| `thumbAlignment` | `"center" \| "edge" \| "edge-client-only"` | `"center"` | Where the thumbs sit at the bounds: centered on the control's edge, or inside it |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | A vertical slider stacks the parts in a column. Give it a height |
+| `disabled` | `boolean` | | |
+| `name`, `form` | `string` | | Form props. Each thumb submits its value under `name`, so a range sends one value per thumb. Inside `BaseFormField`, the field's `name` is used |
+| `format` | `Intl.NumberFormatOptions` | | How values are formatted for the value text and screen readers |
+| `locale` | `Intl.LocalesArgument` | runtime locale | The locale used to format values |
+| `label` | `ReactNode` | | The visible name. It labels every thumb. Not needed inside `BaseFormField`, whose `label` names it |
+| `labelClassName` | `string` | | Classes for the label `<div>` (default `grow` while horizontal) |
+| `renderLabel` | `RenderProp<"div", SliderState>` | | Render another element for the label |
+| `showValue` | `boolean \| (formattedValues, values) => ReactNode` | `false` | Shows the value as text next to the label (a range shows `20 – 80`). A function shows something else, e.g. `` (f) => f.join(" to ") `` |
+| `valueClassName` | `string` | | Classes for the value `<output>` (default `ms-auto tabular-nums` while horizontal) |
+| `renderValue` | `RenderProp<"output", SliderState>` | | Render another element for the value |
+| `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | The track's thickness (`2` / `1.5` / `1` / `0.5`) and the thumbs' size (`size-5` / `4` / `3.5` / `3`) |
+| `controlClassName` | `string` | | Classes for the control `<div>`, the area that reacts to the pointer (default `flex touch-none items-center select-none`, full width with `py-2` while horizontal) |
+| `renderControl` | `RenderProp<"div", SliderState>` | | Render another element for the control |
+| `trackClassName` | `string` | | Classes for the track `<div>` (default `rounded-full`, full length) |
+| `renderTrack` | `RenderProp<"div", SliderState>` | | Render another element for the track |
+| `indicatorClassName` | `string` | | Classes for the indicator `<div>`, the filled part (default `rounded-full`). Its position and length are set inline |
+| `renderIndicator` | `RenderProp<"div", SliderState>` | | Render another element for the indicator |
+| `thumbClassName` | `string` | | Classes for every thumb `<div>` (default `rounded-full`, a focus outline through `has-focus-visible:outline-2 outline-offset-2`: set its color) |
+| `renderThumb` | `RenderProp<"div", SliderState>` | | Render another element for the thumbs. Keep `props.children`: it holds the thumb's `<input type="range">` |
+| `getAriaLabel` | `(index) => string` | | The thumbs' accessible names. Use it without a `label`, or to name the thumbs of a range |
+| `getAriaValueText` | `(formattedValue, value, index) => string` | | What screen readers announce for a thumb's value |
+| `children` | `ReactNode` | | Lays out the parts yourself (see below). The built-in label, value and control aren't rendered then |
+| `className` | `string` | | Classes for the root `<div>` |
+| `render` | `RenderProp<"div", SliderState>` | | Render another element for the root |
+| …rest | | | `<div>` props |
+
+To place the parts yourself, pass them as children. Dot notation only works in client components.
+
+```tsx
+<BaseSlider defaultValue={[20, 80]} className="flex-col items-stretch">
+  <BaseSlider.Label>Price</BaseSlider.Label>
+  <BaseSlider.Control>
+    <BaseSlider.Track className="bg-neutral-200">
+      <BaseSlider.Indicator className="bg-blue-600" />
+      <BaseSlider.Thumb index={0} className="bg-blue-600" getAriaLabel={() => "Minimum price"} />
+      <BaseSlider.Thumb index={1} className="bg-blue-600" getAriaLabel={() => "Maximum price"} />
+    </BaseSlider.Track>
+  </BaseSlider.Control>
+  <BaseSlider.Value>{formatted => formatted.join(" to ")}</BaseSlider.Value>
+</BaseSlider>
+```
+
+| Part | Renders | Props |
+|------|---------|-------|
+| `BaseSlider.Label` | `<div>` | `className`, `render` |
+| `BaseSlider.Value` | `<output>` | `className`, `render`, `children?: (formattedValues, values) => ReactNode` |
+| `BaseSlider.Control` | `<div>` | `className`, `render` |
+| `BaseSlider.Track` | `<div>` | `size`, `className`, `render` |
+| `BaseSlider.Indicator` | `<div>` | `className`, `render` |
+| `BaseSlider.Thumb` | `<div>` with a hidden `<input type="range">` | `index` (needed to server-render a range), `size`, `disabled`, `getAriaLabel`, `getAriaValueText`, `inputRef`, `onFocus` / `onBlur` / `onKeyDown` (on the input), `className`, `render` |
+
+Render functions get `SliderState`: `{ values, min, max, step, orientation, disabled, dragging, activeThumbIndex, touched, dirty, valid, focused }`. Every part sets `data-orientation`, `data-disabled` and `data-dragging`; inside `BaseFormField` also `data-valid` / `data-invalid`, `data-touched`, `data-dirty` and `data-focused`. Thumbs set `data-index`.
+
+**In a form.** Put it in `BaseFormField`'s `children`. The field gives it its `name`, label, server errors and `data-invalid`, and `onlyDirty` sees its value (`defaultValues` holds a number, or an array for a range). Read the bounds from the schema:
+
+```tsx
+<BaseFormField name="rating" label="Rating" schema={z.coerce.number().int().min(0).max(10)}>
+  {constraints => (
+    <BaseSlider defaultValue={5} min={Number(constraints.min)} max={Number(constraints.max)} showValue />
   )}
 </BaseFormField>
 ```
@@ -1252,6 +1345,16 @@ import { TooltipProvider } from "@omer-x/tailwind-ui-kit/providers";
 | `closeDelay` | `number` | `0` | The wait before closing a tooltip, in ms. A trigger's own `closeDelay` wins |
 | `timeout` | `number` | `400` | A tooltip opened within this time after another one closed opens without a delay, in ms |
 
+#### `ToastProvider`
+
+Holds the toasts of the app (or a part of it). [`useToast`](#usetoast) and [`BaseToast.Viewport`](#basetoast) work inside it. Renders no element and is also available as `BaseToast.Provider`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `timeout` | `number` | `5000` | Milliseconds before a toast closes by itself. `0` keeps toasts open until they are closed |
+| `limit` | `number` | `3` | The most toasts shown at once. Older ones get `data-limited`, and the kit hides them |
+| `manager` | `ToastManager` | | Shows the toasts of a [`createToastManager`](#createtoastmanager) manager |
+
 ### `@omer-x/tailwind-ui-kit/navigation`
 
 #### `BaseTabs`
@@ -1555,7 +1658,176 @@ To place the parts yourself, e.g. the value inside the track, pass them as child
 
 Render functions get `MeterState`, which is empty for now. The meter sets no data attributes: style value ranges in your wrapper (e.g. pick the indicator color from `value`).
 
+### `@omer-x/tailwind-ui-kit/feedback`
+
+#### `BaseToast`
+
+A Base UI [`Toast`](https://base-ui.com/react/components/toast): short notifications that stack in a corner of the screen and close by themselves. Toasts live in a [`ToastProvider`](#toastprovider), are created with [`useToast`](#usetoast) (or a [`createToastManager`](#createtoastmanager) manager outside React) and are shown by one `BaseToast.Viewport`, which renders each toast with your parts.
+
+Theme it once, next to the provider:
+
+```tsx
+// src/components/Toasts.tsx
+"use client";
+import { BaseToast } from "@omer-x/tailwind-ui-kit/feedback";
+import { ToastProvider } from "@omer-x/tailwind-ui-kit/providers";
+import type { ReactNode } from "react";
+
+const Toasts = ({ children }: { children: ReactNode }) => (
+  <ToastProvider>
+    {children}
+    <BaseToast.Viewport>
+      {toast => (
+        <BaseToast
+          toast={toast}
+          className="rounded-md border bg-white p-4 shadow-lg data-[type=error]:border-red-300 data-[type=error]:bg-red-50"
+        >
+          <BaseToast.Content className="pr-6">
+            <BaseToast.Title className="font-semibold" />
+            <BaseToast.Description className="text-neutral-600" />
+            <BaseToast.Action className="mt-2 rounded border px-2 py-1 text-xs" />
+            <BaseToast.Close aria-label="Close" className="absolute top-2 right-2"><XIcon /></BaseToast.Close>
+          </BaseToast.Content>
+        </BaseToast>
+      )}
+    </BaseToast.Viewport>
+  </ToastProvider>
+);
+
+export default Toasts;
+```
+
+Then show toasts from any client component inside it:
+
+```tsx
+const { add } = useToast();
+
+add({ title: "Saved", description: "Your changes were saved.", type: "success" });
+```
+
+| Part | Renders | Description |
+|------|---------|-------------|
+| `BaseToast.Viewport` | `<div>` | The region the toasts are shown in (`role="region"`, `aria-label="Notifications"`: pass your own `aria-label` to translate it), with its portal. Fixed to the bottom right corner (`fixed right-4 bottom-4 w-80`); move it with `className`. F6 moves focus into it. `data-expanded` while hovered or focused |
+| `BaseToast` | `<div>` | One toast (`role="dialog"`, or `"alertdialog"` for `priority: "high"`), named by its title and described by its description. In the viewport, toasts stack from the bottom: the newest in front, older ones peeking behind it, all of them spread out while the viewport is expanded. It can be swiped away. An anchored toast is placed next to its anchor instead (see below) |
+| `BaseToast.Content` | `<div>` | The toast's content. Hidden (`data-behind`) while the toast is behind another one in a collapsed stack |
+| `BaseToast.Title` | `<h2>` | Shows the toast's `title` unless it has children. Renders nothing when both are empty |
+| `BaseToast.Description` | `<p>` | Shows the toast's `description` unless it has children. Renders nothing when both are empty |
+| `BaseToast.Action` | `<button>` | Gets the toast's `actionProps` (`children`, `onClick`, …). Renders nothing without children |
+| `BaseToast.Close` | `<button>` | Closes the toast. Give it an `aria-label` when its content is an icon. It is `aria-hidden` until the viewport is expanded or focus is inside the toast |
+| `BaseToast.Arrow` | `<div>` | Points at an anchored toast's anchor. Size and draw it with `className` or `children`. `data-side`, `data-align`, `data-uncentered` |
+
+Every part takes `className` and `render`.
+
+`BaseToast.Viewport` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `(toast: ToastObject<Data>) => ReactNode` | | Renders one toast, usually a `BaseToast` (no `key` needed) |
+| `container` | `HTMLElement \| ShadowRoot \| RefObject \| null` | `<body>` | Where the viewport is portaled to |
+| `render` | `RenderProp<"div", ToastViewportState>` | | The state is `{ expanded }` |
+
+`BaseToast` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `toast` | `ToastObject` | | The toast to show, from the viewport's children function |
+| `swipeDirection` | `ToastSwipeDirection \| ToastSwipeDirection[]` | `["down", "right"]` | The directions (`"up"`, `"down"`, `"left"`, `"right"`) it can be swiped to close it. Anchored toasts can't be swiped |
+| `positionerClassName` | `string` | | Classes for an anchored toast's positioner, the `<div>` that places it (`z-50`) |
+| `renderPositioner` | `RenderProp<"div", ToastPositionerState>` | | The state is `{ side, align, anchorHidden }` |
+| `render` | `RenderProp<"div", ToastState>` | | The state is `{ transitionStatus, expanded, limited, type, swiping, swipeDirection }` |
+
+`Title`, `Description`, `Action` and `Close` render functions get `{ type }`. `Action` and `Close` take `nativeButton={false}` when `render` isn't a `<button>`.
+
+Data attributes: every part except the viewport and the arrow has `data-type` (the toast's `type`). `BaseToast` also has `data-expanded`, `data-limited` (over the provider's `limit`; the kit hides it), `data-swiping`, `data-swipe-direction` and `data-starting-style` / `data-ending-style` during its transitions. `BaseToast.Content` has `data-expanded` and `data-behind`.
+
+**Types.** `type` is any string, set as `data-type`. The kit defines no type names: style yours with `data-[type=…]:` variants. Form messages fit as they are: `add({ type: m.type, description: m.text })` for each message of [`useFormMessages`](#useformmessages) (`"error"` or `"warning"`).
+
+**Anchored toasts.** A toast created with `positionerProps.anchor` is wrapped in a positioner and placed against that element, like a tooltip that closes by itself (e.g. "Copied" next to a copy button). It fades and scales in instead of stacking. Put a `BaseToast.Arrow` in it to point at the anchor:
+
+```tsx
+add({ title: "Copied", positionerProps: { anchor: buttonRef.current, side: "top", sideOffset: 8 } });
+```
+
+`positionerProps` (`ToastPositionerOptions`) takes `anchor`, `side` (`"top"`), `align` (`"center"`), `sideOffset` (`0`), `alignOffset` (`0`), `collisionPadding` (`5`), `arrowPadding` (`5`), `sticky`, `positionMethod` (`"absolute"`) and `disableAnchorTracking`. Anchored and stacked toasts usually get separate providers (and viewports) so they don't share a stack and a `limit`.
+
+#### `useToast`
+
+Shows, updates and closes the toasts of the surrounding `ToastProvider`. Pass a type for your toasts' custom `data`: `useToast<{ icon: string }>()`.
+
+```ts
+const { toasts, add, update, close, promise } = useToast();
+
+const id = add({ title: "Uploading…", timeout: 0 });
+update(id, { title: "Uploaded", type: "success", timeout: 5000 });
+close(id); // or close() for every toast
+
+await promise(upload(file), {
+  loading: "Uploading…", // a string is a shortcut for { description }
+  success: result => ({ title: "Uploaded", description: result.name, type: "success" }),
+  error: error => ({ title: "Upload failed", type: "error" }),
+});
+```
+
+`add` options (`ToastOptions`):
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `title` | `ReactNode` | | |
+| `description` | `ReactNode` | | |
+| `type` | `string` | | Set as `data-type` |
+| `timeout` | `number` | the provider's | Milliseconds before it closes by itself. `0` keeps it open. Timers pause while the viewport is hovered or focused, or the window loses focus |
+| `priority` | `"low" \| "high"` | `"low"` | Announced politely, or urgently (`role="alertdialog"`) |
+| `id` | `string` | generated | Adding a toast with an existing `id` updates it in place and restarts its timer |
+| `actionProps` | `ComponentProps<"button">` | | Props of `BaseToast.Action` |
+| `data` | `Data` | | Your own data, e.g. to pick an icon in the viewport |
+| `onClose` | `() => void` | | Called when it starts closing |
+| `onRemove` | `() => void` | | Called when it is removed, after its exit transition |
+| `positionerProps` | `ToastPositionerOptions` | | Anchors the toast to an element |
+
+`toasts` (`ToastObject[]`, newest first) are the shown toasts, with their `id`. `BaseToast.Viewport` already renders them; use it to show a count, for example.
+
+#### `createToastManager`
+
+Creates a toast manager (`ToastManager`, with `add`, `update`, `close` and `promise` as in `useToast`) for code outside React, such as a fetch wrapper. Give it to a provider, which shows its toasts. Calls are ignored while no provider uses it.
+
+```ts
+// src/toasts.ts
+export const toastManager = createToastManager();
+
+// anywhere
+toastManager.add({ title: "Session expired", type: "error" });
+```
+
+```tsx
+<ToastProvider manager={toastManager}>…</ToastProvider>
+```
+
+`useToast` inside that provider manages the same toasts.
+
 ### `@omer-x/tailwind-ui-kit/layout`
+
+#### `BaseSeparator`
+
+A Base UI [`Separator`](https://base-ui.com/react/components/separator): a `1px` line between blocks that screen readers announce. Renders a `<div>` with `role="separator"`, `aria-orientation` and `data-orientation`. It has no color: give it one with `className`.
+
+```tsx
+import { BaseSeparator } from "@omer-x/tailwind-ui-kit/layout";
+
+<BaseSeparator className="bg-neutral-300" />
+
+<nav className="flex items-center gap-3">
+  <a href="/">Home</a>
+  <BaseSeparator orientation="vertical" className="h-4 bg-neutral-300" />
+  <a href="/pricing">Pricing</a>
+</nav>
+```
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Horizontal: `h-px w-full`. Vertical: `w-px self-stretch` (the height of its flex row; set a height with `className` otherwise) |
+| `render` | `RenderProp<"div", SeparatorState>` | | The state is `{ orientation }`. E.g. `render={<hr />}` (add `border-0`: Tailwind's preflight gives `<hr>` a top border) |
+
+Style each orientation with `data-[orientation=vertical]:…`.
 
 #### `Container`
 
