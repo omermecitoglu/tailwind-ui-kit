@@ -164,7 +164,7 @@ npm install @omer-x/next-form-actions@^2.0.0-alpha.1
 | `onResult` | `(result: FormActionState<Data>) => void` | Called once per completed submission, when the action returns. Never on mount |
 | `resetOnSuccess` | `boolean` | After a successful result, reset every field inside the form to its default (see below) |
 | `defaultValues` | `Record<string, unknown>` | Initial values, used by `onlyDirty` |
-| `onlyDirty` | `boolean` | Submit only the fields whose value differs from `defaultValues` |
+| `onlyDirty` | `boolean` | Submit only the fields whose value differs from `defaultValues`. Fields are compared by name, so multi-selects and checkbox groups take an array default. A changed field with no value (an unchecked checkbox, a cleared multi-select) is sent as an empty value |
 | …rest | `<form>` props | Except `action` |
 
 **How the result is used.** The action resolves to `{ status: "idle" }`, `{ status: "success", data }` or `{ status: "failure", fieldErrors, message? }`:
