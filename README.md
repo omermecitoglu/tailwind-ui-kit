@@ -113,6 +113,61 @@ A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a 
 <Button render={<Link href="/products/new" />} nativeButton={false}>New product</Button>
 ```
 
+#### `BaseToggle`
+
+A Base UI [`Toggle`](https://base-ui.com/react/components/toggle): a two-state button that is pressed or not. It shares `BaseButton`'s sizes and ripple effect.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `pressed` | `boolean` | | Whether it's pressed, when controlled |
+| `defaultPressed` | `boolean` | `false` | Whether it's pressed at first |
+| `onPressedChange` | `(pressed: boolean, event: Event) => void` | | Called with the new state and the DOM event that changed it |
+| `value` | `string` | | Identifies the toggle inside a `BaseToggleGroup` |
+| `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | Same heights, padding, font sizes and gaps as `BaseButton` |
+| `iconOnly` | `boolean` | `false` | A square toggle for a single icon. Requires `aria-label` |
+| `render` | `RenderProp<"button", ToggleState>` | | Render another element. The state is `{ pressed, disabled }` |
+| `nativeButton` | `boolean` | `true` | Set to `false` when `render` doesn't render a `<button>` |
+| …rest | `<button>` props | | `disabled`, `onClick`, `aria-label`, … (`type` is always `"button"`) |
+
+It sets `aria-pressed`, plus `data-pressed` while pressed, `data-disabled` and `data-icon-only`. Style the pressed look with `data-pressed:`. The ripple is skipped when `onClick` calls `preventDefault()`.
+
+```tsx
+<BaseToggle
+  iconOnly
+  aria-label="Favorite"
+  className="border border-neutral-400 data-pressed:bg-neutral-700 data-pressed:text-white"
+>
+  <StarIcon />
+</BaseToggle>
+```
+
+#### `BaseToggleGroup`
+
+A Base UI [`Toggle Group`](https://base-ui.com/react/components/toggle-group): shared state for the `BaseToggle`s inside it. Give every toggle a `value`. By default pressing one releases the others; arrow keys move focus between them.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `readonly string[]` | | The `value`s of the pressed toggles, when controlled |
+| `defaultValue` | `readonly string[]` | | The `value`s of the toggles pressed at first |
+| `onValueChange` | `(value: string[], event: Event) => void` | | Called with the pressed `value`s and the DOM event that changed them |
+| `multiple` | `boolean` | `false` | Lets several toggles be pressed at once |
+| `disabled` | `boolean` | `false` | Disables every toggle in the group |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Arrow-key direction, and the layout direction |
+| `loopFocus` | `boolean` | `true` | Moves focus from the last toggle back to the first with the arrow keys |
+| `className` | `string` | | Classes for the group `<div>` (default `flex`, `flex-col` when vertical) |
+| `render` | `RenderProp<"div", ToggleGroupState>` | | Render another element for the group |
+| …rest | `<div>` props | | Name the group with `aria-label` or `aria-labelledby` |
+
+Render functions get `ToggleGroupState`: `{ disabled, multiple, orientation }`. The group has `role="group"` and sets `data-orientation`, `data-disabled` and `data-multiple`. Each toggle keeps its own `data-pressed` / `data-disabled`.
+
+```tsx
+<BaseToggleGroup aria-label="Text alignment" defaultValue={["left"]} className="gap-1">
+  <Toggle value="left">Left</Toggle>
+  <Toggle value="center">Center</Toggle>
+  <Toggle value="right">Right</Toggle>
+</BaseToggleGroup>
+```
+
 ### `@omer-x/tailwind-ui-kit/form`
 
 #### `BaseInput`
@@ -1252,7 +1307,7 @@ import { JustDiv } from "@omer-x/tailwind-ui-kit/elements";
 
 #### `useRipples`
 
-The ripple effect of `BaseButton`, for your own clickable elements. Returns `[handleClick, ripples]`: call `handleClick` from `onClick` and render `ripples` inside the element.
+The ripple effect of `BaseButton` and `BaseToggle`, for your own clickable elements. Returns `[handleClick, ripples]`: call `handleClick` from `onClick` and render `ripples` inside the element.
 
 - The element needs `relative` (the ripples are positioned absolutely and clipped to its rounded corners).
 - Ripples use `bg-current`, so they follow the text color. They start from the center on keyboard clicks and are hidden when the user prefers reduced motion.
