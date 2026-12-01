@@ -36,3 +36,7 @@ export type { AutocompleteFilter, UseAutocompleteFilterOptions } from "./useAuto
 export type { InputSize } from "./inputSizes";
 export { default as BaseFieldset } from "./BaseFieldset";
 export type { FieldsetState } from "./BaseFieldset";
+export { default as BaseRadioGroup } from "./BaseRadioGroup";
+export { default as BaseRadio } from "./BaseRadio";
+export type { RadioGroupState } from "./BaseRadioGroup";
+export type { RadioState } from "./BaseRadio";
