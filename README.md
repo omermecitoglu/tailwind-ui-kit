@@ -328,28 +328,52 @@ Tailwind's `container`, centered with horizontal padding (`container mx-auto px-
 
 #### `Pagination`
 
-Pagination built from links. It shows previous/next arrows, the first and last pages, up to two pages on each side of the current one, and ellipses for gaps. Each link points to `?page=N`, and page 1 has no `page` parameter.
+Pagination inside a `<nav>`. It shows previous/next arrows, the first and last pages, `siblings` pages on each side of the current one, and ellipses for gaps. It only decides which pages to show: **your app builds each link**, so typed routes stay type-safe.
 
 | Prop | Type | Description |
 |------|------|-------------|
 | `totalItems` | `number` | Total number of items |
 | `itemsPerPage` | `number` | Items per page |
 | `currentPage` | `number` | Current page, starting at 1 |
-| `queryParams` | `Record<string, unknown>` | Other query parameters to keep in every link (e.g. filters) |
-| `renderLink` | render prop | Renders a page link (an `<a>` with `href`). Use it for your router's link component |
-| `renderButton` | render prop | Renders the current page, ellipses and disabled arrows (a disabled `<button>`) |
+| `siblings` | `number` | Pages shown on each side of the current one. Default `2`. `0` gives `« 1 … [50] … 100 »` |
+| `renderLink` | `(page: number, props: PaginationLinkProps) => ReactElement` | Builds the link to `page`. Spread `props` (`children`, `aria-current="page"` on the current page, `aria-label` on the arrows) onto it. It can also be a `<button onClick>` for pagination without URLs |
+| `renderButton` | render prop | Renders a disabled arrow (a disabled `<button>`) |
+| `renderEllipsis` | render prop | Renders an ellipsis (a `<span aria-hidden>`) |
+| `aria-label` | `string` | The navigation's label. Default `"Pagination"` |
+| `previousLabel` / `nextLabel` | `string` | The arrows' accessible names. Default `"Previous page"` / `"Next page"` |
+| …rest | `<nav>` props | |
+
+Style the current page with `aria-[current=page]:`.
 
 ```tsx
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 <Pagination
   totalItems={total}
   itemsPerPage={20}
   currentPage={page}
-  queryParams={{ q: search }}
-  renderLink={props => <Link {...props} href={props.href!} className="px-3 py-1 hover:underline" />}
-  renderButton={<button className="px-3 py-1 font-bold disabled:opacity-50" />}
+  renderLink={(page, props) => (
+    <Link {...props} href={{ pathname: "/products", query: { ...searchParams, page } }} className="px-3 py-1 aria-[current=page]:font-bold" />
+  )}
+  renderButton={<button className="px-3 py-1 disabled:opacity-50" />}
+  renderEllipsis={<span className="px-3 py-1" />}
 />
+```
+
+#### `usePagination`
+
+The logic behind `Pagination`, for a completely custom layout. It holds no state, so it also works in server components.
+
+```tsx
+const items = usePagination({ totalItems, itemsPerPage, currentPage, siblings: 1 });
+// [
+//   { type: "previous", page: 9, disabled: false },
+//   { type: "page", page: 1, current: false },
+//   { type: "ellipsis" },
+//   { type: "page", page: 10, current: true },
+//   …
+//   { type: "next", page: 11, disabled: false },
+// ]
 ```
 
 ### `@omer-x/tailwind-ui-kit/table`

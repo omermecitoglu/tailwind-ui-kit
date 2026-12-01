@@ -47,6 +47,35 @@ Remove any `pending={isSubmitting}` you wired up by hand for submit buttons of `
 
 `iconOnly` makes the button square at every size, and the types require an `aria-label`. While pending, the spinner replaces the icon.
 
+## Page
+
+### `Pagination`: the app builds the links (mechanical, #16)
+
+`queryParams` is removed, and `renderLink` is now a function of the page number. The kit no longer builds URLs, so keep your query parameters and choose the page parameter yourself:
+
+```diff
+  <Pagination
+    totalItems={total}
+    itemsPerPage={20}
+    currentPage={page}
+-   queryParams={{ q: search }}
+-   renderLink={props => <Link {...props} href={props.href!} className="..." />}
++   renderLink={(page, props) => <Link {...props} href={{ pathname: "/products", query: { q: search, page } }} className="..." />}
+    renderButton={<button className="..." />}
+  />
+```
+
+**Why:** typed hrefs (e.g. next-intl's typed pathnames) can't be built from a string, and the kit put `undefined` and joined arrays into links.
+
+### `Pagination`: new markup (check manually, #16)
+
+- The wrapper is a `<nav aria-label="Pagination">` instead of a `<div>`.
+- The current page goes through `renderLink` with `aria-current="page"`, not through `renderButton` as a disabled button. Style it with `aria-[current=page]:` instead of `disabled:`.
+- Ellipses are a `<span aria-hidden>` from the new `renderEllipsis`, not disabled buttons. `renderButton` only renders disabled arrows now.
+- The arrows have accessible names (`previousLabel` / `nextLabel`).
+
+**Why:** screen readers announced a plain group of buttons and links, with no current page and unnamed arrows.
+
 ## Form
 
 ### Fields are validated in the browser (check manually, #65)
