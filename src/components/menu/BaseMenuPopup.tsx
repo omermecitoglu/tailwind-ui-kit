@@ -1,8 +1,9 @@
 "use client";
 import { Menu } from "@base-ui/react/menu";
 import { cn } from "cn";
-import { type ComponentProps, type RefObject, cloneElement, isValidElement } from "react";
+import { splitClassName } from "../../utils/split-class-name";
 import type { RenderProp } from "../../utils/render";
+import type { ComponentProps, RefObject } from "react";
 
 export type MenuSide = "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end";
 
@@ -75,15 +76,6 @@ type BaseMenuPopupProps = ComponentProps<"div"> & {
   /** Style or replace the backdrop. A `className` on the element wins over the kit's conflicting classes. */
   renderBackdrop?: RenderProp<"div", MenuBackdropState>,
 };
-
-/**
- * Base UI only joins the `className` of a `render` element with the part's own, so conflicting
- * Tailwind classes would win by their order in the CSS. Moves it into `cn` instead, last so it wins (#14).
- */
-function splitClassName<State>(render: RenderProp<"div", State> | undefined) {
-  if (!isValidElement<{ className?: string }>(render) || !render.props.className) return { render, className: undefined };
-  return { render: cloneElement(render, { className: undefined }), className: render.props.className };
-}
 
 /**
  * The menu's popup, with its portal and positioner (and an optional backdrop).
