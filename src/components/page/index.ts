@@ -1,1 +1,2 @@
-export { default as Pagination } from "./Pagination";
+export { default as Pagination, type PaginationLinkProps } from "./Pagination";
+export { default as usePagination, type PaginationItem, type PaginationOptions } from "./usePagination";
