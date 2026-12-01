@@ -5,7 +5,6 @@
   "keywords": [
     "tailwind",
     "ui-kit",
-    "font-awesome",
     "typescript"
   ],
   "repository": {
@@ -78,9 +77,6 @@
   },
   "peerDependencies": {
     "@base-ui/react": "^1",
-    "@fortawesome/free-brands-svg-icons": "^7",
-    "@fortawesome/free-solid-svg-icons": "^7",
-    "@fortawesome/react-fontawesome": "^3",
     "@omer-x/next-form-actions": "^2.0.0-alpha.1",
     "react": "^19",
     "react-dom": "^19",
