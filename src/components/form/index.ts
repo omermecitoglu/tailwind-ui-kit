@@ -36,3 +36,20 @@ export type { AutocompleteFilter, UseAutocompleteFilterOptions } from "./useAuto
 export type { InputSize } from "./inputSizes";
 export { default as BaseFieldset } from "./BaseFieldset";
 export type { FieldsetState } from "./BaseFieldset";
+export { default as BaseSelect } from "./BaseSelect";
+export type { SelectActions, SelectItemGroup, SelectLabeledItem } from "./BaseSelect";
+export type { SelectAlign, SelectInteractionType, SelectScrollArrowState, SelectSide, SelectTriggerState } from "./selectTypes";
+export type { SelectIconState } from "./BaseSelectIcon";
+export type { SelectItemState } from "./BaseSelectItem";
+export type { SelectItemIndicatorState } from "./BaseSelectItemIndicator";
+export type {
+  SelectArrowState,
+  SelectBackdropState,
+  SelectCollisionAvoidance,
+  SelectFocusTarget,
+  SelectOffsetFunction,
+  SelectPopupState,
+  SelectPositionerState,
+} from "./BaseSelectPopup";
+export type { SelectSeparatorState } from "./BaseSelectSeparator";
+export type { SelectValueState } from "./BaseSelectValue";
