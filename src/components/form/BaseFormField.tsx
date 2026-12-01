@@ -4,16 +4,28 @@ import { cn } from "cn";
 import ClientSideError from "./ClientSideError";
 import FieldRoot from "./FieldRoot";
 import ServerSideError from "./ServerSideError";
-import type { ComponentProps } from "react";
+import type { RenderProp } from "../../utils/render";
 import type { ZodType } from "zod";
+
+export type FieldState = {
+  disabled: boolean,
+  /** The control has lost focus at least once. */
+  touched: boolean,
+  /** The value differs from the initial one. */
+  dirty: boolean,
+  /** `null` until the field is validated. */
+  valid: boolean | null,
+  filled: boolean,
+  focused: boolean,
+};
 
 type BaseFormFieldProps = {
   schema: ZodType,
   name: string,
   label?: string,
-  control?: ComponentProps<typeof Field.Control>["render"],
-  renderLabel?: ComponentProps<typeof Field.Label>["render"],
-  renderErrors?: ComponentProps<typeof Field.Error>["render"],
+  control?: RenderProp<"input", FieldState>,
+  renderLabel?: RenderProp<"label", FieldState>,
+  renderErrors?: RenderProp<"div", FieldState>,
   className?: string,
 };
 

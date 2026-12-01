@@ -1,8 +1,10 @@
 "use client";
 import { Field } from "@base-ui/react/field";
 import { getErrorMessagePayload } from "@omer-x/zod-to-form-constraints";
-import { type ComponentProps, use } from "react";
+import { use } from "react";
 import { FormContext } from "./FormContext";
+import type { FieldState } from "./BaseFormField";
+import type { RenderProp } from "../../utils/render";
 import type { ZodType } from "zod";
 
 type ValidityStateName = Exclude<keyof ValidityState, "valid" | "customError">;
@@ -42,7 +44,7 @@ const FormattedError = ({ schema, state }: FormattedErrorProps) => {
 
 type ClientSideErrorProps = {
   schema: ZodType,
-  render?: ComponentProps<typeof Field.Error>["render"],
+  render?: RenderProp<"div", FieldState>,
 };
 
 const ClientSideError = ({
