@@ -247,3 +247,21 @@ export const Nested: Story = {
     await expect(outer).toBeInTheDocument();
   },
 };
+
+// A class on the `renderBackdrop` element replaces the kit's conflicting class instead of joining it (#14)
+export const BackdropClassName: Story = {
+  render: () => (
+    <BaseDialog>
+      <BaseDialog.Trigger render={<Button />}>Open</BaseDialog.Trigger>
+      <BaseDialog.Popup renderBackdrop={<div data-testid="backdrop" className="opacity-50" />} className={popupStyles}>
+        <BaseDialog.Title>Backdrop</BaseDialog.Title>
+      </BaseDialog.Popup>
+    </BaseDialog>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open" }));
+    const backdrop = await screen.findByTestId("backdrop");
+    await expect(backdrop).toHaveClass("opacity-50");
+    await expect(backdrop).not.toHaveClass("opacity-20");
+  },
+};
