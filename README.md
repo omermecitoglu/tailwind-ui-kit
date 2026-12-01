@@ -459,8 +459,9 @@ const FormAlerts = () => {
 // Toasts: fire once per submission, not on every re-render
 const FormToasts = () => {
   const { messages, submissionId } = useFormMessages();
+  const { add } = useToast();
   useEffect(() => {
-    messages.forEach(m => toast(m.type, m.text));
+    messages.forEach(m => add({ type: m.type, description: m.text }));
   }, [submissionId]);
   return null;
 };
@@ -1256,6 +1257,152 @@ To place the parts yourself, e.g. the value inside the track, pass them as child
 
 Render functions get `MeterState`, which is empty for now. The meter sets no data attributes: style value ranges in your wrapper (e.g. pick the indicator color from `value`).
 
+### `@omer-x/tailwind-ui-kit/feedback`
+
+#### `BaseToast`
+
+A Base UI [`Toast`](https://base-ui.com/react/components/toast): short notifications that stack in a corner of the screen and close by themselves. Toasts live in a [`BaseToastProvider`](#basetoastprovider), are created with [`useToast`](#usetoast) (or a [`createToastManager`](#createtoastmanager) manager outside React) and are shown by one `BaseToast.Viewport`, which renders each toast with your parts.
+
+Theme it once, next to the provider:
+
+```tsx
+// src/components/Toasts.tsx
+"use client";
+import { BaseToast } from "@omer-x/tailwind-ui-kit/feedback";
+import { BaseToastProvider } from "@omer-x/tailwind-ui-kit/providers";
+import type { ReactNode } from "react";
+
+const Toasts = ({ children }: { children: ReactNode }) => (
+  <BaseToastProvider>
+    {children}
+    <BaseToast.Viewport>
+      {toast => (
+        <BaseToast
+          toast={toast}
+          className="rounded-md border bg-white p-4 shadow-lg data-[type=error]:border-red-300 data-[type=error]:bg-red-50"
+        >
+          <BaseToast.Content className="pr-6">
+            <BaseToast.Title className="font-semibold" />
+            <BaseToast.Description className="text-neutral-600" />
+            <BaseToast.Action className="mt-2 rounded border px-2 py-1 text-xs" />
+            <BaseToast.Close aria-label="Close" className="absolute top-2 right-2"><XIcon /></BaseToast.Close>
+          </BaseToast.Content>
+        </BaseToast>
+      )}
+    </BaseToast.Viewport>
+  </BaseToastProvider>
+);
+
+export default Toasts;
+```
+
+Then show toasts from any client component inside it:
+
+```tsx
+const { add } = useToast();
+
+add({ title: "Saved", description: "Your changes were saved.", type: "success" });
+```
+
+| Part | Renders | Description |
+|------|---------|-------------|
+| `BaseToast.Viewport` | `<div>` | The region the toasts are shown in (`role="region"`, `aria-label="Notifications"`: pass your own `aria-label` to translate it), with its portal. Fixed to the bottom right corner (`fixed right-4 bottom-4 w-80`); move it with `className`. F6 moves focus into it. `data-expanded` while hovered or focused |
+| `BaseToast` | `<div>` | One toast (`role="dialog"`, or `"alertdialog"` for `priority: "high"`), named by its title and described by its description. In the viewport, toasts stack from the bottom: the newest in front, older ones peeking behind it, all of them spread out while the viewport is expanded. It can be swiped away. An anchored toast is placed next to its anchor instead (see below) |
+| `BaseToast.Content` | `<div>` | The toast's content. Hidden (`data-behind`) while the toast is behind another one in a collapsed stack |
+| `BaseToast.Title` | `<h2>` | Shows the toast's `title` unless it has children. Renders nothing when both are empty |
+| `BaseToast.Description` | `<p>` | Shows the toast's `description` unless it has children. Renders nothing when both are empty |
+| `BaseToast.Action` | `<button>` | Gets the toast's `actionProps` (`children`, `onClick`, …). Renders nothing without children |
+| `BaseToast.Close` | `<button>` | Closes the toast. Give it an `aria-label` when its content is an icon |
+| `BaseToast.Arrow` | `<div>` | Points at an anchored toast's anchor. Size and draw it with `className` or `children`. `data-side`, `data-align`, `data-uncentered` |
+
+Every part takes `className` and `render`.
+
+`BaseToast.Viewport` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `(toast: ToastObject<Data>) => ReactNode` | | Renders one toast, usually a `BaseToast` (no `key` needed) |
+| `container` | `HTMLElement \| ShadowRoot \| RefObject \| null` | `<body>` | Where the viewport is portaled to |
+| `render` | `RenderProp<"div", ToastViewportState>` | | The state is `{ expanded }` |
+
+`BaseToast` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `toast` | `ToastObject` | | The toast to show, from the viewport's children function |
+| `swipeDirection` | `ToastSwipeDirection \| ToastSwipeDirection[]` | `["down", "right"]` | The directions (`"up"`, `"down"`, `"left"`, `"right"`) it can be swiped to close it. Anchored toasts can't be swiped |
+| `positionerClassName` | `string` | | Classes for an anchored toast's positioner, the `<div>` that places it (`z-50`) |
+| `renderPositioner` | `RenderProp<"div", ToastPositionerState>` | | The state is `{ side, align, anchorHidden }` |
+| `render` | `RenderProp<"div", ToastState>` | | The state is `{ transitionStatus, expanded, limited, type, swiping, swipeDirection }` |
+
+`Title`, `Description`, `Action` and `Close` render functions get `{ type }`. `Action` and `Close` take `nativeButton={false}` when `render` isn't a `<button>`.
+
+Data attributes: every part except the viewport and the arrow has `data-type` (the toast's `type`). `BaseToast` also has `data-expanded`, `data-limited` (over the provider's `limit`; the kit hides it), `data-swiping`, `data-swipe-direction` and `data-starting-style` / `data-ending-style` during its transitions. `BaseToast.Content` has `data-expanded` and `data-behind`.
+
+**Types.** `type` is any string, set as `data-type`. The kit defines no type names: style yours with `data-[type=…]:` variants. Form messages fit as they are: `add({ type: m.type, description: m.text })` for each message of [`useFormMessages`](#useformmessages) (`"error"` or `"warning"`).
+
+**Anchored toasts.** A toast created with `positionerProps.anchor` is wrapped in a positioner and placed against that element, like a tooltip that closes by itself (e.g. "Copied" next to a copy button). It fades and scales in instead of stacking. Put a `BaseToast.Arrow` in it to point at the anchor:
+
+```tsx
+add({ title: "Copied", positionerProps: { anchor: buttonRef.current, side: "top", sideOffset: 8 } });
+```
+
+`positionerProps` (`ToastPositionerOptions`) takes `anchor`, `side` (`"top"`), `align` (`"center"`), `sideOffset` (`0`), `alignOffset` (`0`), `collisionPadding` (`5`), `arrowPadding` (`5`), `sticky`, `positionMethod` (`"absolute"`) and `disableAnchorTracking`. Anchored and stacked toasts usually get separate providers (and viewports) so they don't share a stack and a `limit`.
+
+#### `useToast`
+
+Shows, updates and closes the toasts of the surrounding `BaseToastProvider`. Pass a type for your toasts' custom `data`: `useToast<{ icon: string }>()`.
+
+```ts
+const { toasts, add, update, close, promise } = useToast();
+
+const id = add({ title: "Uploading…", timeout: 0 });
+update(id, { title: "Uploaded", type: "success", timeout: 5000 });
+close(id); // or close() for every toast
+
+await promise(upload(file), {
+  loading: "Uploading…", // a string is a shortcut for { description }
+  success: result => ({ title: "Uploaded", description: result.name, type: "success" }),
+  error: error => ({ title: "Upload failed", type: "error" }),
+});
+```
+
+`add` options (`ToastOptions`):
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `title` | `ReactNode` | | |
+| `description` | `ReactNode` | | |
+| `type` | `string` | | Set as `data-type` |
+| `timeout` | `number` | the provider's | Milliseconds before it closes by itself. `0` keeps it open. Timers pause while the viewport is hovered or focused, or the window loses focus |
+| `priority` | `"low" \| "high"` | `"low"` | Announced politely, or urgently (`role="alertdialog"`) |
+| `id` | `string` | generated | Adding a toast with an existing `id` updates it in place and restarts its timer |
+| `actionProps` | `ComponentProps<"button">` | | Props of `BaseToast.Action` |
+| `data` | `Data` | | Your own data, e.g. to pick an icon in the viewport |
+| `onClose` | `() => void` | | Called when it starts closing |
+| `onRemove` | `() => void` | | Called when it is removed, after its exit transition |
+| `positionerProps` | `ToastPositionerOptions` | | Anchors the toast to an element |
+
+`toasts` (`ToastObject[]`, newest first) are the shown toasts, with their `id`. `BaseToast.Viewport` already renders them; use it to show a count, for example.
+
+#### `createToastManager`
+
+Creates a toast manager (`ToastManager`, with `add`, `update`, `close` and `promise` as in `useToast`) for code outside React, such as a fetch wrapper. Give it to a provider, which shows its toasts. Calls are ignored while no provider uses it.
+
+```ts
+// src/toasts.ts
+export const toastManager = createToastManager();
+
+// anywhere
+toastManager.add({ title: "Session expired", type: "error" });
+```
+
+```tsx
+<BaseToastProvider manager={toastManager}>…</BaseToastProvider>
+```
+
+`useToast` inside that provider manages the same toasts.
+
 ### `@omer-x/tailwind-ui-kit/layout`
 
 #### `Container`
@@ -1346,6 +1493,18 @@ import { JustDiv } from "@omer-x/tailwind-ui-kit/elements";
 
 <JustDiv className="p-4" render={<section />}>…</JustDiv>
 ```
+
+### `@omer-x/tailwind-ui-kit/providers`
+
+#### `BaseToastProvider`
+
+Holds the toasts of the app (or a part of it). [`useToast`](#usetoast) and [`BaseToast.Viewport`](#basetoast) work inside it. Renders no element.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `timeout` | `number` | `5000` | Milliseconds before a toast closes by itself. `0` keeps toasts open until they are closed |
+| `limit` | `number` | `3` | The most toasts shown at once. Older ones get `data-limited`, and the kit hides them |
+| `manager` | `ToastManager` | | Shows the toasts of a [`createToastManager`](#createtoastmanager) manager |
 
 ### `@omer-x/tailwind-ui-kit/hooks`
 
