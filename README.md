@@ -455,6 +455,44 @@ A `<td>` whose content is cut to a single line with an ellipsis instead of widen
 </tr>
 ```
 
+### `@omer-x/tailwind-ui-kit/elements`
+
+Bare HTML elements whose only addition is a `render` prop (`RenderProp<Tag>`): `JustAnchor` (`<a>`), `JustButton` (`<button>`), `JustDiv` (`<div>`), `JustInput` (`<input>`) and `JustSpan` (`<span>`). They take all props of their element and add no styles.
+
+```tsx
+import { JustDiv } from "@omer-x/tailwind-ui-kit/elements";
+
+<JustDiv className="p-4" render={<section />}>…</JustDiv>
+```
+
+### `@omer-x/tailwind-ui-kit/hooks`
+
+#### `useRipples`
+
+The ripple effect of `BaseButton`, for your own clickable elements. Returns `[handleClick, ripples]`: call `handleClick` from `onClick` and render `ripples` inside the element.
+
+- The element needs `relative` (the ripples are positioned absolutely and clipped to its rounded corners).
+- Ripples use `bg-current`, so they follow the text color. They start from the center on keyboard clicks and are hidden when the user prefers reduced motion.
+- It imports a CSS module (see [Setup](#2-your-bundler-must-support-css-modules)).
+
+```tsx
+import { useRipples } from "@omer-x/tailwind-ui-kit/hooks";
+
+const Chip = ({ children, onClick, ...props }: ComponentProps<"button">) => {
+  const [handleRipple, ripples] = useRipples();
+  return (
+    <button
+      {...props}
+      className="relative rounded-full px-3 py-1"
+      onClick={event => { handleRipple(event); onClick?.(event); }}
+    >
+      {children}
+      {ripples}
+    </button>
+  );
+};
+```
+
 ### `@omer-x/tailwind-ui-kit/utils`
 
 Helpers for building your own components on the kit, so you never import Base UI.
