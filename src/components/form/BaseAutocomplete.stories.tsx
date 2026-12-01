@@ -58,10 +58,10 @@ export const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Fruit" });
     await userEvent.type(input, "an");
-    const listbox = await screen.findByRole("listbox");
     await waitFor(() => expect(screen.getAllByRole("option").map(option => option.textContent))
       .toEqual(["Banana", "Mango", "Orange"]));
-    await expect(listbox).toBeVisible();
+    // The popup fades in from `opacity: 0`, so visibility is only reached after the transition
+    await waitFor(() => expect(screen.getByRole("listbox")).toBeVisible());
     // Callbacks get the DOM event, not Base UI's event details (#55)
     await expect(args.onValueChange).toHaveBeenLastCalledWith("an", expect.any(Event));
     await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event));
@@ -87,7 +87,7 @@ export const Keyboard: Story = {
 export const Empty: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("combobox", { name: "Fruit" }), "xyz");
-    await expect(await screen.findByText("No fruits found")).toBeVisible();
+    await waitFor(() => expect(screen.getByText("No fruits found")).toBeVisible());
     await expect(screen.queryAllByRole("option")).toHaveLength(0);
   },
 };
