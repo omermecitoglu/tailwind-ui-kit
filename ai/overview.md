@@ -98,7 +98,8 @@ Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so 
 2. Re-export it from that category's `index.ts`.
 3. For a new category, add a matching entry to `exports` in `package.json` (`types` + `import`, pointing to `dist/components/<category>/index.*`).
 4. Add stories in `<Name>.stories.tsx`. Stories show a **dressed** version of the component (a neutral, Bootstrap-like look applied through `className`/`render`) to show how consumers theme it.
-5. Document it in `README.md`.
+5. **Test it.** Every new component or behavior change comes with a `play` test in its story (decided in #20). Write the test for a bug fix first and see it fail.
+6. Document it in `README.md`.
 
 ## Form system
 
@@ -113,7 +114,8 @@ Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so 
 - `resetOnSuccess` remounts the children (a `key` that changes on success).
 - `onlyDirty` submits only fields that differ from `defaultValues` (`src/utils/dirty-form.ts`).
 - `BaseFormField` takes a Zod schema and derives native HTML constraints from it (`@omer-x/zod-to-form-constraints`).
-- `PulseButton` reads `useFormStatus` and `FormContext` and disables itself while its form is submitting.
+- `BaseButton` with `type="submit"` is pending while its form submits. It reads both `useFormStatus` (native form actions) and `FormContext` (`BaseForm`).
+- `BaseFormField` renders its control as Base UI's `Field.Control`, so Base UI's `Form` validates it on submit. A plain element would be invisible to it, and the form sets `noValidate` (#65).
 
 ## Tooling
 
@@ -121,10 +123,12 @@ Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so 
 |------|---------|
 | Storybook (dev, port 3000) | `npm run dev` |
 | Build (`tsdown`, unbundled ESM + `.d.ts` into `dist/`) | `npm run build` |
-| Tests (Vitest + coverage): unit tests (`*.test.ts`) and every story, run in headless Chromium, with its `play` function | `npm test` |
+| Tests (Vitest + coverage): unit tests (`*.test.ts`) and every story with its `play` function, all in headless Chromium | `npm test` |
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
 - Storybook's `.storybook/preview.css` defines the `dark` variant as `[data-theme=dark]`. Consumer apps define their own.
 - Releases are automated with semantic-release from Conventional Commits. Only pushes to `alpha` trigger a release (`release.yml`), which publishes a prerelease. `merge.yml` merges `alpha` into `main` every night, but `main` does not publish.
-- Story tests use `@storybook/addon-vitest` with Vitest browser mode (Playwright, Chromium). The first run needs `npx playwright install chromium`. CI installs it in `release.yml`.
+- Tests use Vitest browser mode (Playwright, Chromium), and stories run through `@storybook/addon-vitest`. jsdom isn't used: form validation and layout need a real browser. The first local run needs `npx playwright install chromium`.
+- In `play` functions, `userEvent` sets values from script, so the browser never flags `tooShort` / `tooLong` (it only does for real user edits). Test those constraints by hand.
+- `test.yml` runs lint, tests and both builds on every pull request to `alpha` and `main`. `release.yml` runs them again before publishing.
