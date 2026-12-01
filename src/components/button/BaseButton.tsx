@@ -1,10 +1,10 @@
 "use client";
 import { Button } from "@base-ui/react/button";
-import { cn } from "cn";
 import { type ComponentProps, type ReactNode, use } from "react";
 import { useFormStatus } from "react-dom";
 import { useRipples } from "../../hooks/useRipples";
 import { FormContext } from "../form/FormContext";
+import { type ButtonSize, buttonClassName } from "./buttonStyles";
 import type { RenderProp } from "../../utils/render";
 
 export type ButtonState = {
@@ -20,7 +20,7 @@ type CommonProps = ComponentProps<"button"> & {
   nativeButton?: boolean,
   /** Keeps a disabled button focusable, so it stays in the tab order. */
   focusableWhenDisabled?: boolean,
-  size?: "lg" | "md" | "sm" | "xs",
+  size?: ButtonSize,
   /**
    * Shows the spinner, blocks clicks and keeps the button focusable.
    * A submit button is also pending while its form is submitting.
@@ -84,36 +84,7 @@ const BaseButton = ({
       aria-busy={pending || undefined}
       data-pending={pending ? "" : undefined}
       data-icon-only={iconOnly ? "" : undefined}
-      className={cn({
-        // Size
-        "h-12 text-base leading-7 gap-3": size === "lg",
-        "h-10 text-sm leading-6 gap-3": size === "md",
-        "h-9 text-sm leading-5 gap-2": size === "sm",
-        "h-8 text-xs leading-4 gap-2": size === "xs",
-        // Side padding, or a square for icon-only buttons
-        "px-5": size === "lg" && !iconOnly,
-        "px-4": size === "md" && !iconOnly,
-        "px-3": size === "sm" && !iconOnly,
-        "px-2.5": size === "xs" && !iconOnly,
-        "aspect-square px-0": iconOnly,
-      }, [
-        // Base
-        "relative",
-        "flex items-center justify-center",
-        "rounded-md",
-        "font-medium",
-        "select-none",
-        "outline-0",
-        "transition-colors",
-
-        // Focus
-        "focus-visible:outline-2",
-        "focus-visible:outline-offset-2",
-
-        // Cursor
-        "cursor-pointer",
-        "data-disabled:cursor-default",
-      ], className)}
+      className={buttonClassName(size, iconOnly, className)}
     >
       {ripples}
       {pending && spinner}
