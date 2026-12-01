@@ -1,20 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { AnimatedPopup, DialogBackdrop, DialogTitle } from ".";
+import { BaseDialog, createDialogHandle } from ".";
 
-describe("AnimatedPopup", () => {
-  it("must be a function", () => {
-    expect(typeof AnimatedPopup).toBe("function");
+describe("BaseDialog", () => {
+  it("must be a function with its parts", () => {
+    expect(typeof BaseDialog).toBe("function");
+    for (const part of [BaseDialog.Trigger, BaseDialog.Popup, BaseDialog.Title, BaseDialog.Description, BaseDialog.Close]) {
+      expect(typeof part).toBe("function");
+    }
   });
 });
 
-describe("DialogBackdrop", () => {
-  it("must be a function", () => {
-    expect(typeof DialogBackdrop).toBe("function");
-  });
-});
-
-describe("DialogTitle", () => {
-  it("must be a function", () => {
-    expect(typeof DialogTitle).toBe("function");
+describe("createDialogHandle", () => {
+  it("must not be open before a dialog is mounted", () => {
+    expect(createDialogHandle().isOpen).toBe(false);
   });
 });
