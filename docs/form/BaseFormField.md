@@ -12,6 +12,7 @@ A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label,
 | `control` | `RenderProp<"input", FieldState>` | The input to render, as Base UI's `Field.Control` (so it gets `aria-invalid`, `data-invalid`, … and is validated). Defaults to a plain `<input>`. Pass your themed input here |
 | `children` | `(constraints: FieldConstraints) => ReactNode` | Renders a control that isn't a single `<input>` (e.g. [`BaseAutocomplete`](../form/BaseAutocomplete.md)) instead of `control`. Gets the constraints read from `schema` (`required`, `minLength`, …); pass on the ones the control supports. The control takes the field's `name` by itself |
 | `renderLabel` | `RenderProp<"label", FieldState>` | Style the label |
+| `nativeLabel` | `boolean` | Whether `renderLabel` renders a native `<label>`. Set to `false` when it renders another element, e.g. a `<div>` for a control a `<label>` can't point at (`BaseSlider`, `BaseRadioGroup`). Defaults to `true` |
 | `renderErrors` | `RenderProp<"div", FieldState>` | Style client-side and server-side error messages. Each error is its own element |
 | `className` | `string` | Classes for the field root (a flex column by default) |
 

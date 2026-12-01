@@ -36,6 +36,12 @@ type BaseFormFieldProps = {
    */
   children?: (constraints: FieldConstraints) => ReactNode,
   renderLabel?: RenderProp<"label", FieldState>,
+  /**
+   * Whether `renderLabel` renders a native `<label>`. Set to `false` when it renders another element
+   * (e.g. a `<div>` for a control a `<label>` can't point at, like `BaseSlider` or `BaseRadioGroup`).
+   * @default true
+   */
+  nativeLabel?: boolean,
   renderErrors?: RenderProp<"div", FieldState>,
   className?: string,
 };
@@ -47,12 +53,13 @@ const BaseFormField = ({
   control,
   children,
   renderLabel,
+  nativeLabel = true,
   renderErrors,
   className,
 }: BaseFormFieldProps) => (
   <FieldRoot name={name} className={cn("flex w-full flex-col items-start gap-1", className)}>
     {typeof label !== "undefined" && (
-      <Field.Label render={renderLabel}>
+      <Field.Label render={renderLabel} nativeLabel={nativeLabel}>
         {label}
       </Field.Label>
     )}
