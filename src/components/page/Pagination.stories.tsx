@@ -146,3 +146,26 @@ export const WithButtons: Story = {
     await expect(next).toHaveFocus();
   },
 };
+
+// The arrows' content can be replaced, e.g. with icons or words (#15)
+export const ArrowContent: Story = {
+  args: {
+    currentPage: 1,
+    previousContent: <svg data-testid="previous-icon" />,
+    nextContent: "Next",
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Previous page" })).toContainElement(canvas.getByTestId("previous-icon"));
+    await expect(canvas.getByRole("link", { name: "Next page" })).toHaveTextContent("Next");
+  },
+};
+
+// The wrapper's classes win over its defaults (#15)
+export const WrapperClassName: Story = {
+  args: { className: "gap-1 justify-center" },
+  play: async ({ canvas }) => {
+    const nav = canvas.getByRole("navigation");
+    await expect(nav).toHaveClass("flex", "gap-1", "justify-center");
+    await expect(nav).not.toHaveClass("gap-3");
+  },
+};
