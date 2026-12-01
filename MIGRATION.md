@@ -162,3 +162,20 @@ If a form should be cleared after a **successful** submit (e.g. "add another"), 
 - <Form key={formKey} action={create} onStateChange={() => setFormKey(k => k + 1)}>
 + <Form action={create} resetOnSuccess>
 ```
+
+### `onlyDirty` sends cleared fields as empty values (check manually, #17)
+
+With `onlyDirty`, a field that changed to "no value" is now sent with an empty value (`name=""`) instead of being left out: a checkbox that was checked by default and is now unchecked, a multi-select with everything deselected, a cleared text field. `BaseSwitch` sends its `uncheckedValue` as before. Fields are also compared by name now, so:
+
+- file inputs send the selected `File` objects (before: the browser's fake path string),
+- multi-selects and checkbox groups send every selected value, and an array default (`tags: ["a", "b"]`) matches them in any order,
+- radio groups are compared with their string default (before: always sent).
+
+On the server, treat an empty value as "cleared", and a missing field as "unchanged":
+
+```diff
+- const active = formData.has("active");
++ const active = formData.has("active") ? formData.get("active") === "on" : undefined;
+```
+
+**Why:** the server couldn't tell an unchecked checkbox from an unchanged one, and files, multi-selects and checkbox groups were sent wrong.
