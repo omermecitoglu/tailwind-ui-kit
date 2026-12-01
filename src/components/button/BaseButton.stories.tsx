@@ -85,6 +85,9 @@ export const Ripples: Story = {
     const button = canvas.getByRole("button", { name: "Button" });
     // Fast clicks get their own ripple each (ids used to collide within the same millisecond)
     await userEvent.click(button);
+    // It animates with Tailwind utilities alone: inserted at its `starting:` scale, it transitions to full size
+    const transitions = button.querySelector("span")?.getAnimations() as CSSTransition[] | undefined;
+    await expect(transitions?.map(t => t.transitionProperty)).toContain("scale");
     await userEvent.click(button);
     await userEvent.click(button);
     await expect(button.querySelectorAll("span")).toHaveLength(3);

@@ -18,11 +18,7 @@ export default defineConfig({
     neverBundle: [
       "cn",
       "zod",
-      /\.css$/,
     ],
   },
-  copy: [
-    { from: "src/styles/**/*.css", to: "dist/styles" },
-  ],
   tsconfig: "tsconfig.app.json",
 });
