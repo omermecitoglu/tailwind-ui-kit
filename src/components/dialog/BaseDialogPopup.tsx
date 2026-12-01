@@ -3,6 +3,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { cn } from "cn";
 import { type ComponentProps, type RefObject } from "react";
 import { splitClassName } from "../../utils/split-class-name";
+import { backdropClassNames } from "./dialogStyles";
 import type { RenderProp } from "../../utils/render";
 
 export type DialogPopupState = {
@@ -71,20 +72,7 @@ const BaseDialogPopup = ({
       {backdrop && (
         <Dialog.Backdrop
           render={backdropElement.render}
-          className={cn(
-            "fixed",
-            "inset-0",
-            "min-h-dvh",
-            "bg-black",
-            "opacity-20",
-            "transition-all",
-            "duration-150",
-            "data-ending-style:opacity-0",
-            "data-starting-style:opacity-0",
-            "dark:opacity-70",
-            "supports-[-webkit-touch-callout:none]:absolute",
-            backdropElement.className,
-          )}
+          className={cn(backdropClassNames, backdropElement.className)}
         />
       )}
       <Dialog.Popup
