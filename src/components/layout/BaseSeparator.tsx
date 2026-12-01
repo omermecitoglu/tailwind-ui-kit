@@ -18,17 +18,15 @@ type BaseSeparatorProps = ComponentProps<"div"> & {
  * A `1px` line that screen readers announce. Renders a `<div>` with `role="separator"`,
  * `aria-orientation` and `data-orientation`. Give it a color with `className`.
  */
-const BaseSeparator = ({ className, ...otherProps }: BaseSeparatorProps) => (
+const BaseSeparator = ({ orientation = "horizontal", className, ...otherProps }: BaseSeparatorProps) => (
   <Separator
     {...otherProps}
-    className={cn(
-      "shrink-0",
-      "data-[orientation=horizontal]:h-px",
-      "data-[orientation=horizontal]:w-full",
-      "data-[orientation=vertical]:w-px",
-      "data-[orientation=vertical]:self-stretch",
-      className,
-    )}
+    orientation={orientation}
+    // Plain utilities (not `data-[orientation=…]:` variants) so the consumer's `className` can override the size
+    className={cn("shrink-0", {
+      "h-px w-full": orientation === "horizontal",
+      "w-px self-stretch": orientation === "vertical",
+    }, className)}
   />
 );
 
