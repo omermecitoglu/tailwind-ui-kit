@@ -1,7 +1,8 @@
 "use client";
 import { Dialog } from "@base-ui/react/dialog";
 import { cn } from "cn";
-import { type ComponentProps, type RefObject, cloneElement, isValidElement } from "react";
+import { type ComponentProps, type RefObject } from "react";
+import { splitClassName } from "../../utils/split-class-name";
 import type { RenderProp } from "../../utils/render";
 
 export type DialogPopupState = {
@@ -53,15 +54,6 @@ const sizes = {
   md: "w-96",
   lg: "w-lg",
 };
-
-/**
- * Base UI only joins the `className` of a `render` element with the part's own, so conflicting
- * Tailwind classes would win by their order in the CSS. Moves it into `cn` instead, last so it wins (#14).
- */
-function splitClassName(render: RenderProp<"div", DialogBackdropState> | undefined) {
-  if (!isValidElement<{ className?: string }>(render) || !render.props.className) return { render, className: undefined };
-  return { render: cloneElement(render, { className: undefined }), className: render.props.className };
-}
 
 /** The dialog's window, with its portal and backdrop. Renders a `<div>`. */
 const BaseDialogPopup = ({
