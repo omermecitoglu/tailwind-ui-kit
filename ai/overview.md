@@ -93,7 +93,7 @@ Components are grouped by purpose. Put a new component in its category, and crea
 | `providers` | App-wide providers (direction, CSP, toast, tooltip) |
 | `utils` | Composition helpers and kit-owned types |
 
-Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `table`, `page`, `elements`, `hooks` and `utils` exist so far.
+Only `layout`, `button`, `dialog`, `menu`, `overlay`, `providers`, `disclosure`, `display`, `form`, `table`, `page`, `elements`, `hooks` and `utils` exist so far.
 
 ## Adding a component
 
@@ -136,6 +136,7 @@ Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `tab
 - **Buttons share their sizes.** `BaseButton` and `BaseToggle` take their layout, sizes, focus ring and cursor from `buttonClassName(size, iconOnly, className)` in `src/components/button/buttonStyles.ts`, and both ripple through `useRipples`.
 - **Bars share their styles.** Meter and Progress use `src/components/display/barStyles.ts` for the track (`barTrackClassName(size)`) and the indicator (`barIndicatorClassName`), so both look and size the same.
 - **Menus share their parts.** Base UI's Context Menu reuses Menu's parts (only Root and Trigger differ), so `src/components/menu/BaseMenu*.tsx` (Popup, items, groups, submenu, …) are built on `@base-ui/react/menu` and attached to `BaseContextMenu`. `BaseMenu` attaches the same parts, not new ones. `BaseMenubar` adds no menu parts: Base UI's Menu detects the menubar by context, so `BaseMenu` is reused as is and attached as `BaseMenubar.Menu`. Item layout lives in `menuItemStyles.ts`.
+- **Tooltip's provider lives in `providers`.** `TooltipProvider` (`src/components/providers/`) is exported from the `providers` entry point and also attached as `BaseTooltip.Provider`, so a tooltip needs one import. `BaseTooltip.Popup` brings the portal and positioner like the menu popups, and its transition is turned off while `data-instant`.
 - **Menu folds `FilterProvider` into its roots.** `BaseMenu` and `BaseMenu.Submenu` take `filterable` plus the filter props (`query`, not Base UI's `value`, to avoid a clash with radio values) and wrap themselves in `Menu.FilterProvider` (`splitFilterProps` in `src/components/menu/menuTypes.ts`).
 - The kit ships no CSS files. Animations use Tailwind utilities (e.g. the ripple uses `starting:` + a transition), never CSS modules or custom `@keyframes`, so apps only need the `@source` line from the README (#6).
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
