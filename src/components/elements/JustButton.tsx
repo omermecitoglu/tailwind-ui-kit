@@ -1,9 +1,14 @@
-import { useRender } from "@base-ui/react/use-render";
+import { type RenderProp, useRender } from "../../utils/render";
+import type { ComponentProps } from "react";
+
+type JustButtonProps = ComponentProps<"button"> & {
+  render?: RenderProp<"button">,
+};
 
 const JustButton = ({
   render,
   ...props
-}: useRender.ComponentProps<"button">) => {
+}: JustButtonProps) => {
   return useRender({
     defaultTagName: "button",
     render,
