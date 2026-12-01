@@ -44,6 +44,7 @@ const BaseRadio = ({
 }: BaseRadioProps) => (
   // Field.Item gives each radio its own label, also when the group is inside a `BaseFormField`
   <Field.Item
+    disabled={otherProps.disabled}
     // eslint-disable-next-line jsx-a11y/label-has-associated-control -- the label gets its text from the children below
     render={<label />}
     className={cn("flex items-center gap-2 text-sm font-normal", labelClassName)}

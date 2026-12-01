@@ -121,6 +121,7 @@ export const DisabledRadio: Story = {
   play: async ({ canvas, userEvent }) => {
     const team = canvas.getByRole("radio", { name: "Team" });
     await expect(team).toHaveAttribute("data-disabled");
+    await expect(canvas.getByText("Team").closest("label")).toHaveAttribute("data-disabled");
     await userEvent.click(team);
     await expect(team).not.toHaveAttribute("data-checked");
   },
