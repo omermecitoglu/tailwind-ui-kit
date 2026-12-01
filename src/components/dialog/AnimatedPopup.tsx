@@ -1,8 +1,12 @@
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
 import { cn } from "cn";
+import { type RenderProp, mergeProps, useRender } from "../../utils/render";
+import type { ComponentProps } from "react";
 
-const AnimatedPopup = ({ render, className, ...otherProps }: useRender.ComponentProps<"div">) => useRender({
+type AnimatedPopupProps = ComponentProps<"div"> & {
+  render?: RenderProp<"div">,
+};
+
+const AnimatedPopup = ({ render, className, ...otherProps }: AnimatedPopupProps) => useRender({
   defaultTagName: "div",
   render,
   props: mergeProps<"div">({

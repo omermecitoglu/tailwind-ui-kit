@@ -1,9 +1,14 @@
-import { useRender } from "@base-ui/react/use-render";
+import { type RenderProp, useRender } from "../../utils/render";
+import type { ComponentProps } from "react";
+
+type JustSpanProps = ComponentProps<"span"> & {
+  render?: RenderProp<"span">,
+};
 
 const JustSpan = ({
   render,
   ...props
-}: useRender.ComponentProps<"span">) => {
+}: JustSpanProps) => {
   return useRender({
     defaultTagName: "span",
     render,

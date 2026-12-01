@@ -1,9 +1,14 @@
-import { useRender } from "@base-ui/react/use-render";
+import { type RenderProp, useRender } from "../../utils/render";
+import type { ComponentProps } from "react";
+
+type JustDivProps = ComponentProps<"div"> & {
+  render?: RenderProp<"div">,
+};
 
 const JustDiv = ({
   render,
   ...props
-}: useRender.ComponentProps<"div">) => {
+}: JustDivProps) => {
   return useRender({
     defaultTagName: "div",
     render,

@@ -1,9 +1,14 @@
-import { useRender } from "@base-ui/react/use-render";
+import { type RenderProp, useRender } from "../../utils/render";
+import type { ComponentProps } from "react";
+
+type JustInputProps = ComponentProps<"input"> & {
+  render?: RenderProp<"input">,
+};
 
 const JustInput = ({
   render,
   ...props
-}: useRender.ComponentProps<"input">) => {
+}: JustInputProps) => {
   return useRender({
     defaultTagName: "input",
     render,
