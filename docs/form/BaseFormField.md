@@ -1,0 +1,47 @@
+# `BaseFormField`
+
+Import from `@omer-x/tailwind-ui-kit/form`. See the [README](../../README.md) for setup, theming and the other components.
+
+A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages. It reads native validation constraints (`required`, `minLength`, `max`, …) from a Zod schema, and the form checks them in the browser before the action runs: an invalid field blocks the submit and shows its error (`valueMissing`, `tooShort`, …) through `formatMessage`.
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `name` | `string` | Field name. It also links the server errors in `fieldErrors[name]` |
+| `schema` | `ZodType` | Source of the HTML constraints applied to the control |
+| `label` | `string` | Label text. No label is rendered when omitted |
+| `control` | `RenderProp<"input", FieldState>` | The input to render, as Base UI's `Field.Control` (so it gets `aria-invalid`, `data-invalid`, … and is validated). Defaults to a plain `<input>`. Pass your themed input here |
+| `children` | `(constraints: FieldConstraints) => ReactNode` | Renders a control that isn't a single `<input>` (e.g. [`BaseAutocomplete`](../form/BaseAutocomplete.md)) instead of `control`. Gets the constraints read from `schema` (`required`, `minLength`, …); pass on the ones the control supports. The control takes the field's `name` by itself |
+| `renderLabel` | `RenderProp<"label", FieldState>` | Style the label |
+| `renderErrors` | `RenderProp<"div", FieldState>` | Style client-side and server-side error messages. Each error is its own element |
+| `className` | `string` | Classes for the field root (a flex column by default) |
+
+Error texts come from `BaseForm`'s `formatMessage`. Render functions get `FieldState`: `{ disabled, touched, dirty, valid, filled, focused }` (`valid` is `null` until the field is validated).
+
+```tsx
+<BaseFormField
+  name="username"
+  label="Username"
+  schema={z.string().min(3).max(20)}
+  control={<Input />}
+  renderErrors={<p className="text-sm text-red-600" />}
+/>
+```
+
+**One schema for the server and the client.** Define one Zod object schema per form. Use it to validate in the server action, and pass its fields to `BaseFormField`. The browser checks then always match the server rules:
+
+```ts
+// src/schemas/user.ts
+import { z } from "zod";
+
+export const UserSchema = z.object({
+  username: z.string().min(3).max(20),
+  email: z.email(),
+});
+```
+
+```tsx
+<BaseFormField name="username" label="Username" schema={UserSchema.shape.username} control={<Input />} />
+<BaseFormField name="email" label="Email" schema={UserSchema.shape.email} control={<Input type="email" />} />
+```
+
+The browser can check only the rules that map to HTML attributes (`required`, `minLength`, `maxLength`, `min`, `max`, …). Refinements, transforms, cross-field rules and async checks such as "username taken" only run on the server, and come back as `fieldErrors`. Users can also bypass browser checks, so **the server action must always validate the full schema**. The client constraints only give earlier feedback.
