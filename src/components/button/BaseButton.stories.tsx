@@ -1,6 +1,7 @@
 import { faThumbsUp } from "@fortawesome/free-solid-svg-icons/faThumbsUp";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { cn } from "cn";
+import { expect } from "storybook/test";
 import BaseButton from "./BaseButton";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -38,7 +39,23 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: "Button" });
+    await userEvent.click(button);
+    // The ripple must stay inside the button: its clipping layer is positioned by the button and fits in it
+    const ripple = button.querySelector("span");
+    await expect(ripple).toBeInTheDocument();
+    const layer = ripple?.parentElement;
+    await expect(layer?.offsetParent).toBe(button);
+    const outer = button.getBoundingClientRect();
+    const inner = layer?.getBoundingClientRect();
+    await expect(inner?.left).toBeGreaterThanOrEqual(outer.left);
+    await expect(inner?.top).toBeGreaterThanOrEqual(outer.top);
+    await expect(inner?.right).toBeLessThanOrEqual(outer.right);
+    await expect(inner?.bottom).toBeLessThanOrEqual(outer.bottom);
+  },
+};
 
 export const Pending: Story = {
   args: { pending: true, children: "Pending" },
