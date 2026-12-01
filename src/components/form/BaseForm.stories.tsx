@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import { expect, screen, waitFor } from "storybook/test";
 import { z } from "zod";
 import BaseButton from "../button/BaseButton";
 import BaseForm from "./BaseForm";
@@ -26,20 +28,20 @@ const wait = (ms: number) => new Promise(resolve => {
   setTimeout(resolve, ms);
 });
 
-// Stands in for a server action made with `defineFormAction`
-type Profile = { id: number };
+type Saved = { sent: string };
 
-const saveProfile: FormAction<Profile> = async (_state, formData): Promise<FormActionState<Profile>> => {
-  await wait(600);
-  const name = String(formData.get("name") ?? "");
-  if (!name) return { status: "failure", fieldErrors: { name: [{ code: "required" }] } };
-  if (name.length < 3) {
+// Stands in for a server action made with `defineFormAction`. The schema on the "server" is stricter
+// (min 3) than the field's schema (min 2), so "ab" passes the browser and fails on the server.
+const saveProfile: FormAction<Saved> = async (_state, formData): Promise<FormActionState<Saved>> => {
+  await wait(300);
+  const name = formData.get("name");
+  if (typeof name === "string" && name.length < 3) {
     return { status: "failure", fieldErrors: { name: [{ code: "too_small", params: { minimum: 3, origin: "string" } }] } };
   }
   if (name === "taken") return { status: "failure", fieldErrors: { name: [{ code: "taken" }] } };
   if (name === "down") return { status: "failure", fieldErrors: {}, message: { type: "error", text: "SERVER_DOWN" } };
   if (name === "orphan") return { status: "failure", fieldErrors: { "": [{ code: "passwords_mismatch" }] } };
-  return { status: "success", data: { id: Math.floor(Math.random() * 1000) } };
+  return { status: "success", data: { sent: [...formData.keys()].join(",") } };
 };
 
 const inputStyles = "w-full rounded border border-neutral-300 px-2 py-1 data-invalid:border-red-500";
@@ -50,6 +52,7 @@ const FormAlerts = () => {
   return messages.map(message => (
     <div
       key={message.key}
+      role="alert"
       data-type={message.type}
       className="rounded p-2 text-sm data-[type=error]:bg-red-100 data-[type=warning]:bg-amber-100"
     >
@@ -59,20 +62,24 @@ const FormAlerts = () => {
 };
 
 type ProfileFormProps = {
-  resetOnSuccess: boolean,
+  resetOnSuccess?: boolean,
+  onlyDirty?: boolean,
 };
 
-const ProfileForm = ({ resetOnSuccess }: ProfileFormProps) => {
+const defaultValues = { name: "alice", role: "viewer" };
+
+const ProfileForm = ({ resetOnSuccess = false, onlyDirty = false }: ProfileFormProps) => {
   const [log, setLog] = useState<string[]>([]);
-  const [role, setRole] = useState("viewer");
   return (
     <div className="flex w-80 flex-col gap-4">
       <BaseForm
         action={saveProfile}
         formatMessage={formatMessage}
         resetOnSuccess={resetOnSuccess}
+        onlyDirty={onlyDirty}
+        defaultValues={onlyDirty ? defaultValues : undefined}
         onResult={result => {
-          setLog(entries => [...entries, result.status === "success" ? `success #${result.data.id}` : result.status]);
+          setLog(entries => [...entries, result.status === "success" ? `success: ${result.data.sent}` : result.status]);
         }}
         className="flex flex-col gap-3"
       >
@@ -81,17 +88,11 @@ const ProfileForm = ({ resetOnSuccess }: ProfileFormProps) => {
           name="name"
           label="Name (try: taken, down, orphan)"
           schema={z.string().min(2)}
-          control={<input className={inputStyles} />}
+          control={<input className={inputStyles} defaultValue={onlyDirty ? defaultValues.name : undefined} />}
           renderErrors={errorStyles}
         />
-        <label className="flex flex-col gap-1">
-          <span>Role (controlled)</span>
-          <select name="role" value={role} onChange={e => setRole(e.target.value)} className={inputStyles}>
-            <option value="viewer">Viewer</option>
-            <option value="editor">Editor</option>
-          </select>
-        </label>
-        <BaseButton type="submit" className="bg-neutral-200 data-submitting:opacity-50">
+        <RoleSelect />
+        <BaseButton type="submit" className="bg-neutral-200 data-pending:opacity-50">
           Save
         </BaseButton>
       </BaseForm>
@@ -102,20 +103,168 @@ const ProfileForm = ({ resetOnSuccess }: ProfileFormProps) => {
   );
 };
 
+// A controlled select inside the form: its state lives in the form, so `resetOnSuccess` resets it
+const RoleSelect = () => {
+  const [role, setRole] = useState(defaultValues.role);
+  return (
+    <label className="flex flex-col gap-1">
+      <span>Role</span>
+      <select name="role" value={role} onChange={e => setRole(e.target.value)} className={inputStyles}>
+        <option value="viewer">Viewer</option>
+        <option value="editor">Editor</option>
+      </select>
+    </label>
+  );
+};
+
 const meta = {
   title: "Form/BaseForm",
   component: ProfileForm,
-  args: {
-    resetOnSuccess: false,
-  },
 } satisfies Meta<typeof ProfileForm>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const getParts = (canvas: Parameters<NonNullable<Story["play"]>>[0]["canvas"]) => ({
+  name: canvas.getByRole("textbox"),
+  role: canvas.getByRole("combobox", { name: "Role" }),
+  save: canvas.getByRole("button", { name: "Save" }),
+  log: canvas.getByRole("list", { name: "onResult calls" }),
+});
+
 export const Default: Story = {};
+
+export const BrowserValidation: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const { name, save, log } = getParts(canvas);
+    await userEvent.click(save);
+    await expect(await canvas.findByText("This field is required")).toBeVisible();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    // Blocked in the browser: the action never ran
+    await wait(400);
+    await expect(log).toBeEmptyDOMElement();
+    // `tooShort` can't be tested here: browsers only flag it after a real user edit, and userEvent
+    // sets the value from script. Typing "a" for real shows "At least 2 characters".
+    await expect(name).toHaveAttribute("minlength", "2");
+  },
+};
+
+export const ServerErrors: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const { name, save, log } = getParts(canvas);
+    await expect(log).toBeEmptyDOMElement(); // onResult is not called on mount
+    await userEvent.type(name, "ab");
+    await userEvent.click(save);
+    await expect(await canvas.findByText("At least 3 characters")).toBeVisible();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await userEvent.clear(name);
+    await userEvent.type(name, "taken");
+    await userEvent.click(save);
+    await expect(await canvas.findByText("This name is taken")).toBeVisible();
+    await expect(canvas.queryByText("At least 3 characters")).not.toBeInTheDocument();
+    await expect(log.children).toHaveLength(2);
+  },
+};
+
+export const FormMessages: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const { name, save } = getParts(canvas);
+    await userEvent.type(name, "down");
+    await userEvent.click(save);
+    await expect(await canvas.findByRole("alert")).toHaveTextContent("The server is down, try again later");
+    // A field error with no field in the form becomes a form-level message
+    await userEvent.clear(name);
+    await userEvent.type(name, "orphan");
+    await userEvent.click(save);
+    await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent("Passwords don't match"));
+  },
+};
+
+export const KeepsValuesAfterFailure: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const { name, role, save } = getParts(canvas);
+    await userEvent.selectOptions(role, "editor");
+    await userEvent.type(name, "ab");
+    await userEvent.click(save);
+    await canvas.findByText("At least 3 characters");
+    await expect(name).toHaveValue("ab");
+    await expect(role).toHaveValue("editor");
+  },
+};
+
+export const OnResult: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const { name, save, log } = getParts(canvas);
+    await userEvent.type(name, "alice");
+    await userEvent.click(save);
+    await waitFor(() => expect(log.children).toHaveLength(1));
+    // Identical results still call onResult again
+    await userEvent.click(save);
+    await waitFor(() => expect(log.children).toHaveLength(2));
+    await expect(log).toHaveTextContent("success: name,role".repeat(2));
+  },
+};
 
 export const ResetOnSuccess: Story = {
   args: { resetOnSuccess: true },
+  play: async ({ canvas, userEvent }) => {
+    const { name, role, save, log } = getParts(canvas);
+    await userEvent.selectOptions(role, "editor");
+    await userEvent.type(name, "ab");
+    await userEvent.click(save);
+    await canvas.findByText("At least 3 characters");
+    await expect(name).toHaveValue("ab"); // no reset after a failure
+    await userEvent.type(name, "c");
+    await userEvent.click(save);
+    await waitFor(() => expect(log).toHaveTextContent("success"));
+    // onResult runs before the result is committed, so the reset shows up a moment later
+    await waitFor(() => expect(canvas.getByRole("textbox")).toHaveValue(""));
+    await expect(canvas.getByRole("combobox", { name: "Role" })).toHaveValue("viewer");
+  },
+};
+
+export const OnlyDirty: Story = {
+  args: { onlyDirty: true },
+  play: async ({ canvas, userEvent }) => {
+    const { role, save, log } = getParts(canvas);
+    await userEvent.selectOptions(role, "editor");
+    await userEvent.click(save);
+    await waitFor(() => expect(log).toHaveTextContent("success: role"));
+  },
+};
+
+const NestedForms = () => {
+  const [log, setLog] = useState<string[]>([]);
+  const record = (name: string): FormAction => () => {
+    setLog(entries => [...entries, name]);
+    return Promise.resolve({ status: "success", data: undefined });
+  };
+  return (
+    <BaseForm
+      action={record("outer")}
+      onSubmit={() => setLog(entries => [...entries, "outer onSubmit"])}
+      className="flex flex-col gap-3 border p-3"
+    >
+      {/* Like a form in a dialog: separate in the DOM, but nested in React's tree, so React's submit event bubbles */}
+      {createPortal(
+        <BaseForm action={record("inner")} className="border p-3">
+          <BaseButton type="submit">Inner</BaseButton>
+        </BaseForm>,
+        document.body,
+      )}
+      <BaseButton type="submit">Outer</BaseButton>
+      <output aria-label="submitted">{log.join(",")}</output>
+    </BaseForm>
+  );
+};
+
+export const Nested: Story = {
+  render: () => <NestedForms />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(screen.getByRole("button", { name: "Inner" }));
+    await waitFor(() => expect(canvas.getByLabelText("submitted")).toHaveTextContent("inner"));
+    await userEvent.click(canvas.getByRole("button", { name: "Outer" }));
+    await waitFor(() => expect(canvas.getByLabelText("submitted")).toHaveTextContent(/^inner,outer onSubmit,outer$/));
+  },
 };
