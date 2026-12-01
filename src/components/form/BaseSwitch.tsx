@@ -1,15 +1,43 @@
 import { Switch } from "@base-ui/react/switch";
 import { cn } from "cn";
-import { type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode, type Ref } from "react";
+import type { RenderProp } from "../../utils/render";
 
-type BaseSwitchProps = ComponentProps<typeof Switch.Root> & {
+export type SwitchState = {
+  checked: boolean,
+  disabled: boolean,
+  readOnly: boolean,
+  required: boolean,
+};
+
+type BaseSwitchProps = Omit<ComponentProps<"span">, "onChange" | "defaultChecked" | "defaultValue"> & {
   label: ReactNode,
-  renderThumb?: ComponentProps<typeof Switch.Thumb>["render"],
+  render?: RenderProp<"span", SwitchState>,
+  renderThumb?: RenderProp<"span", SwitchState>,
+  name?: string,
+  /** Submitted when checked. */
+  value?: string,
+  /** Submitted when unchecked. */
+  uncheckedValue?: string,
+  checked?: boolean,
+  defaultChecked?: boolean,
+  /** Called with the new state and the DOM event that changed it. */
+  onCheckedChange?: (checked: boolean, event: Event) => void,
+  disabled?: boolean,
+  readOnly?: boolean,
+  required?: boolean,
+  /** The `id` of a `<form>` to submit with, when the switch isn't inside it. */
+  form?: string,
+  /** A ref to the hidden `<input>` that holds the value. */
+  inputRef?: Ref<HTMLInputElement>,
+  /** Set to `true` when `render` renders a `<button>`. */
+  nativeButton?: boolean,
 };
 
 const BaseSwitch = ({
   label,
   renderThumb,
+  onCheckedChange,
   value = "true",
   uncheckedValue = "false",
   className,
@@ -20,6 +48,7 @@ const BaseSwitch = ({
       {...otherProps}
       value={value}
       uncheckedValue={uncheckedValue}
+      onCheckedChange={onCheckedChange && ((checked, details) => onCheckedChange(checked, details.event))}
       className={cn(
         "flex",
         "h-5",
