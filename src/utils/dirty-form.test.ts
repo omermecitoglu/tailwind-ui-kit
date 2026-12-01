@@ -55,6 +55,78 @@ describe("getDirtyFormData", () => {
     expect(entries(getDirtyFormData(form, { age: 30, count: 4 }))).toEqual([["count", "5"]]);
   });
 
+  it("sends the selected files of a file input", () => {
+    const form = createForm("<input name=\"photo\" type=\"file\"><input name=\"none\" type=\"file\">");
+    const input = form.querySelector("input[name=photo]") as HTMLInputElement;
+    const file = new File(["data"], "photo.jpg", { type: "image/jpeg" });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    expect(entries(getDirtyFormData(form, {}))).toEqual([["photo", file]]);
+  });
+
+  it("sends every selected option of a multi-select", () => {
+    const form = createForm(`
+      <select name="tags" multiple>
+        <option value="a" selected>A</option><option value="b">B</option><option value="c" selected>C</option>
+      </select>
+    `);
+    expect(entries(getDirtyFormData(form, { tags: ["a"] }))).toEqual([["tags", "a"], ["tags", "c"]]);
+  });
+
+  it("compares a multi-select with an array default", () => {
+    const form = createForm(`
+      <select name="tags" multiple>
+        <option value="a" selected>A</option><option value="b">B</option><option value="c" selected>C</option>
+      </select>
+    `);
+    expect(entries(getDirtyFormData(form, { tags: ["c", "a"] }))).toEqual([]);
+  });
+
+  it("compares a checkbox group with an array default", () => {
+    const html = `
+      <input name="days" type="checkbox" value="mon" checked>
+      <input name="days" type="checkbox" value="tue">
+      <input name="days" type="checkbox" value="wed" checked>
+    `;
+    expect(entries(getDirtyFormData(createForm(html), { days: ["mon", "wed"] }))).toEqual([]);
+    expect(entries(getDirtyFormData(createForm(html), { days: ["mon"] }))).toEqual([["days", "mon"], ["days", "wed"]]);
+  });
+
+  it("sends an empty value for a checkbox that was unchecked", () => {
+    const form = createForm("<input name=\"active\" type=\"checkbox\" value=\"on\">");
+    expect(entries(getDirtyFormData(form, { active: true }))).toEqual([["active", ""]]);
+  });
+
+  it("sends an empty value for a multi-select that was cleared", () => {
+    const form = createForm("<select name=\"tags\" multiple><option value=\"a\">A</option></select>");
+    expect(entries(getDirtyFormData(form, { tags: ["a"] }))).toEqual([["tags", ""]]);
+  });
+
+  it("sends an empty value for a text field that was cleared", () => {
+    const form = createForm("<input name=\"name\" value=\"\">");
+    expect(entries(getDirtyFormData(form, { name: "alice" }))).toEqual([["name", ""]]);
+  });
+
+  it("sends the unchecked value of a switch that was turned off", () => {
+    // BaseSwitch renders a hidden input with its `uncheckedValue` while it is off
+    const html = `
+      <input name="active" type="hidden" value="false">
+      <input name="active" type="checkbox" value="on">
+    `;
+    expect(entries(getDirtyFormData(createForm(html), { active: true }))).toEqual([["active", "false"]]);
+    expect(entries(getDirtyFormData(createForm(html), { active: false }))).toEqual([]);
+  });
+
+  it("compares a radio group with its string default", () => {
+    const html = `
+      <input name="size" type="radio" value="s">
+      <input name="size" type="radio" value="m" checked>
+    `;
+    expect(entries(getDirtyFormData(createForm(html), { size: "m" }))).toEqual([]);
+    expect(entries(getDirtyFormData(createForm(html), { size: "s" }))).toEqual([["size", "m"]]);
+  });
+
   it("ignores elements without a name", () => {
     const form = createForm("<input value=\"x\"><button>Save</button>");
     expect(entries(getDirtyFormData(form, {}))).toEqual([]);
