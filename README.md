@@ -629,6 +629,172 @@ const removeAlert = createAlertDialogHandle<{ id: string, name: string }>();
 </BaseAlertDialog>
 ```
 
+### `@omer-x/tailwind-ui-kit/menu`
+
+#### `BaseMenu`
+
+A Base UI [`Menu`](https://base-ui.com/react/components/menu): a list of actions opened from a button, with keyboard navigation, submenus, checkbox and radio items, and optional filtering. `Popup` brings its portal and positioner, so a simple menu needs no more than this:
+
+```tsx
+import { BaseMenu } from "@omer-x/tailwind-ui-kit/menu";
+
+<BaseMenu>
+  <BaseMenu.Trigger render={<Button />}>Actions</BaseMenu.Trigger>
+  <BaseMenu.Popup sideOffset={4} className="rounded-md bg-white py-1 shadow-lg">
+    <BaseMenu.Item onClick={edit} className="px-3 py-1.5 data-highlighted:bg-blue-600">Edit</BaseMenu.Item>
+    <BaseMenu.Separator className="my-1 h-px bg-neutral-200" />
+    <BaseMenu.Item onClick={remove} className="px-3 py-1.5 data-highlighted:bg-red-600">Delete</BaseMenu.Item>
+  </BaseMenu.Popup>
+</BaseMenu>
+```
+
+The parts are reached with dot notation, which only works in client components. Build menus in a `"use client"` file, e.g. your app's themed wrapper.
+
+| Part | Renders | Description |
+|------|---------|-------------|
+| `BaseMenu` | nothing | Groups the parts and holds the open state |
+| `.Trigger` | `<button>` | Opens the menu. `data-popup-open` while its menu is open |
+| `.Popup` | `<div>` | The floating container, portaled and positioned, with an optional backdrop and arrow. Never taller or wider than the space left (`flex flex-col`), with scale and fade transitions |
+| `.Item` | `<div>` | An action (`role="menuitem"`). Closes the menu when clicked |
+| `.LinkItem` | `<a>` | A link (`role="menuitem"`). Use `render` for your router's link (see below) |
+| `.CheckboxItem` | `<div>` | Toggles a setting (`role="menuitemcheckbox"`). Stays open when clicked |
+| `.RadioGroup` | `<div>` | Holds the value of the `RadioItem`s inside it |
+| `.RadioItem` | `<div>` | An option of a `RadioGroup` (`role="menuitemradio"`). Stays open when clicked |
+| `.Group` | `<div>` | Groups related items (`role="group"`), named by its `GroupLabel` |
+| `.GroupLabel` | `<div>` | Names a group |
+| `.Separator` | `<div>` | A `role="separator"` line, with `data-orientation` |
+| `.Submenu` | nothing | Groups a submenu's `SubmenuTrigger` and `Popup`. Put it in a `Popup` |
+| `.SubmenuTrigger` | `<div>` | The item that opens a submenu, on hover, click or arrow key. `data-popup-open` while it's open |
+| `.Input` | `<input>` | The search box of a `filterable` menu (`role="searchbox"`) |
+| `.Clear` | `<button>` | Clears the search box. Only rendered while there's a query |
+| `.Empty` | `<div>` | Its children show only when no item matches. Always rendered (it's a live region): style it with `not-empty:` / `empty:` |
+| `.List` | `<div>` | Holds the items when the popup has other content too (the search box). Scrolls when the popup runs out of space |
+| `.Viewport` | `<div>` | Animates the content when one menu is opened by several triggers and its content depends on the trigger. `data-activation-direction`, `data-transitioning` |
+
+Every part takes `className` and a `render` prop. Render functions get the part's state (`MenuItemState`, `MenuCheckboxItemState`, `MenuPopupState`, …), which is also set as data attributes. Items have `data-highlighted` (keyboard or pointer) and `data-disabled`; checkbox and radio items `data-checked` / `data-unchecked`; the popup `data-open` / `data-closed`, `data-side`, `data-align`, `data-nested` (in a submenu) and `data-starting-style` / `data-ending-style` during transitions. Every item lays out its content with `flex items-center gap-2`.
+
+Items (`Item`, `LinkItem`, `CheckboxItem`, `RadioItem`, `SubmenuTrigger`) take `label` (the text for typeahead and filtering, when it differs from the item's text) and `closeOnClick` (default `true` for `Item`, `false` for the others). All but `LinkItem` take `disabled` and `nativeButton` (set it to `true` when `render` renders a `<button>`).
+
+`BaseMenu` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` / `defaultOpen` | `boolean` | `false` | Controlled / initial open state |
+| `onOpenChange` | `(open, event) => void` | | Called with the new state and the DOM event that changed it (`undefined` when changed from code) |
+| `onOpenChangeComplete` | `(open) => void` | | Called after the open or close transition ends |
+| `modal` | `boolean` | `true` | Locks page scroll and blocks outside pointer input while open. Menus opened by hover never are |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Which arrow keys move between items |
+| `loopFocus` | `boolean` | `true` | Arrow keys wrap around the list |
+| `highlightItemOnHover` | `boolean` | `true` | `false` lets `:hover` and `data-highlighted` differ |
+| `onItemHighlighted` | `(item, { reason, label }) => void` | | The highlighted element (or `undefined`). `reason` is `"keyboard"`, `"pointer"` or `"none"` |
+| `disabled` | `boolean` | `false` | |
+| `actionsRef` | `RefObject<MenuActions>` | | `actionsRef.current?.close()` |
+| `handle` | `MenuHandle<Payload>` | | Connects triggers outside the menu and opens it from code (see below) |
+| `triggerId` / `defaultTriggerId` | `string \| null` | | The trigger a controlled / initially open menu belongs to |
+| `children` | `ReactNode \| ({ payload }) => ReactNode` | | The parts, or a function that gets the payload of the trigger that opened the menu |
+| `filterable` | `boolean` | `false` | Adds filtering (see below) |
+
+`BaseMenu.Trigger` props, besides `<button>` props: `handle`, `payload`, `openOnHover` (also open on hover), `delay` / `closeDelay` (hover delays in ms, default `100` / `0`) and `nativeButton`.
+
+`BaseMenu.Popup` props, besides `<div>` props:
+
+| Prop | Description |
+|------|-------------|
+| `side`, `align` | Placement against the trigger. Default `"bottom"`, `"center"`; in submenus `"inline-end"`, `"start"` |
+| `sideOffset`, `alignOffset` | Offsets in pixels, or a function of the placement and sizes |
+| `anchor`, `positionMethod`, `collisionBoundary`, `collisionPadding`, `collisionAvoidance`, `sticky`, `disableAnchorTracking` | Positioning control |
+| `renderPositioner` | Replaces the element that positions the popup, e.g. `<div className="z-50" />` |
+| `container`, `keepMounted` | Portal target (default `<body>`), and keeping the popup in the DOM while closed |
+| `backdrop`, `renderBackdrop` | Renders a `fixed inset-0` backdrop (off by default) |
+| `arrow`, `renderArrow`, `arrowPadding` | An arrow pointing at the trigger. Rendered when `arrow` (its content, e.g. an `<svg>`) or `renderArrow` is given |
+| `finalFocus` | The element focused when the menu closes. Default: the trigger |
+
+**Checkbox and radio items.** Give them an `icon` (e.g. a check mark) to show while checked. It's rendered in an indicator `<span>` before the children, which `renderIndicator` styles or replaces. The indicator is only in the DOM while checked; `keepIndicatorMounted` keeps it (e.g. to keep its space: hide it with `data-unchecked:invisible`). Without `icon` or `renderIndicator` there's no indicator, and `data-checked` still shows the state.
+
+```tsx
+<BaseMenu.CheckboxItem checked={showGrid} onCheckedChange={setShowGrid} icon={<CheckIcon />}>
+  Show grid
+</BaseMenu.CheckboxItem>
+<BaseMenu.RadioGroup value={sort} onValueChange={setSort}>
+  <BaseMenu.RadioItem value="name" icon={<DotIcon />}>Name</BaseMenu.RadioItem>
+  <BaseMenu.RadioItem value="date" icon={<DotIcon />}>Date</BaseMenu.RadioItem>
+</BaseMenu.RadioGroup>
+```
+
+`CheckboxItem` takes `checked` / `defaultChecked` and `onCheckedChange(checked, event)`. `RadioGroup` takes `value` / `defaultValue`, `onValueChange(value, event)` and `disabled`; each `RadioItem` takes its `value`.
+
+**Submenus.** Put a `BaseMenu.Submenu` in a popup, with a `SubmenuTrigger` and its own `Popup`. It takes `BaseMenu`'s props except `modal`, `handle`, `triggerId` and `children` as a function, plus `closeParentOnEsc` (Escape closes the whole menu). `SubmenuTrigger` takes `openOnHover` (default `true`), `delay` and `closeDelay`.
+
+```tsx
+<BaseMenu.Submenu>
+  <BaseMenu.SubmenuTrigger>Share</BaseMenu.SubmenuTrigger>
+  <BaseMenu.Popup>
+    <BaseMenu.Item>Email</BaseMenu.Item>
+  </BaseMenu.Popup>
+</BaseMenu.Submenu>
+```
+
+**Router links.** `LinkItem` renders an `<a>`. Pass your router's link as `render`, and it gets the item's props and behavior:
+
+```tsx
+import Link from "next/link";
+
+<BaseMenu.LinkItem render={<Link href="/settings" />}>Settings</BaseMenu.LinkItem>
+```
+
+**Filtering.** `filterable` (on `BaseMenu` or a `Submenu`) lets the user filter the items by typing in an `Input`. Put the items in a `List`; items that don't match are removed. The popup becomes a `role="dialog"` holding the search box and the `role="menu"` list.
+
+```tsx
+<BaseMenu filterable>
+  <BaseMenu.Trigger render={<Button />}>Labels</BaseMenu.Trigger>
+  <BaseMenu.Popup>
+    <BaseMenu.Input aria-label="Search labels" placeholder="Search labels" />
+    <BaseMenu.Empty className="not-empty:py-1.5">No labels found</BaseMenu.Empty>
+    <BaseMenu.List>
+      {labels.map(label => <BaseMenu.CheckboxItem key={label}>{label}</BaseMenu.CheckboxItem>)}
+    </BaseMenu.List>
+  </BaseMenu.Popup>
+</BaseMenu>
+```
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `filter` | `(text, query) => boolean \| null` | Decides what matches, from the item's `label` (or text) and the trimmed query. Defaults to "contains", ignoring case, accents and punctuation. `null` shows every item (filter them yourself) |
+| `autoHighlight` | `boolean \| "always"` | Highlights the first match while there's a query (`"always"`: also without one) |
+| `locale` | `Intl.LocalesArgument` | Locale of the default filter |
+| `query` / `defaultQuery` | `string` | The query, controlled / uncontrolled. It's cleared when the menu closes |
+| `onQueryChange` | `(query, event) => void` | Called with the new query and the DOM event |
+
+#### `createMenuHandle`
+
+Opens one menu from triggers anywhere on the page, or from code. Each trigger can pass a `payload`, which the menu's function children receive:
+
+```tsx
+import { BaseMenu, createMenuHandle } from "@omer-x/tailwind-ui-kit/menu";
+
+const rowMenu = createMenuHandle<{ id: string, name: string }>();
+
+// triggers anywhere on the page
+<BaseMenu.Trigger id={`row-${row.id}`} handle={rowMenu} payload={row} render={<Button />}>Options</BaseMenu.Trigger>
+
+// one menu on the page
+<BaseMenu handle={rowMenu}>
+  {({ payload }) => payload && (
+    <BaseMenu.Popup>
+      <BaseMenu.Item onClick={() => rename(payload.id)}>Rename {payload.name}</BaseMenu.Item>
+    </BaseMenu.Popup>
+  )}
+</BaseMenu>
+
+// from code
+rowMenu.open(`row-${id}`);
+```
+
+A `MenuHandle<Payload>` has `open(triggerId)`, `close()` and `isOpen`. Unlike the dialog handles, it has no `openWithPayload`: a menu is placed against its trigger, so `open` needs the `id` of a trigger with the same handle (it throws when there's none).
+
+- Calls are **ignored while the menu isn't mounted**. Keep the `BaseMenu` with the handle rendered.
+- Call them **from event handlers or effects, never during render**.
+
 ### `@omer-x/tailwind-ui-kit/disclosure`
 
 #### `BaseAccordion`
