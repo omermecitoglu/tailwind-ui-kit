@@ -5,6 +5,32 @@ Each breaking change has its own section with before / after code and the reason
 - **Mechanical:** a rename or a type change. The compiler points you to every place to fix.
 - **Check manually:** behavior changed. Code still compiles, but may act differently.
 
+## Types
+
+### Props no longer name Base UI types (mechanical, #55)
+
+Component props are now native element props plus the kit's own props, and `render` / `render*` props use the kit's `RenderProp` type. This changes three things:
+
+- `className` and `style` on `BaseButton` and `BaseSwitch` no longer take a function of the state. Use data attributes instead:
+
+  ```diff
+  - className={state => (state.disabled ? "opacity-50" : "")}
+  + className="data-disabled:opacity-50"
+  ```
+
+- Event handlers get React's event types, so `event.preventBaseUIHandler()` is no longer typed.
+- Types like `ComponentProps<typeof Button>` or `useRender.ComponentProps<"div">` from `@base-ui/react` are replaced by the kit's types: `RenderProp`, `ButtonState`, `SwitchState` and `FieldState`. To build your own component with a `render` prop, use `useRender` and `mergeProps` from `@omer-x/tailwind-ui-kit/utils`:
+
+  ```diff
+  - import { useRender } from "@base-ui/react/use-render";
+  - import { mergeProps } from "@base-ui/react/merge-props";
+  + import { mergeProps, type RenderProp, useRender } from "@omer-x/tailwind-ui-kit/utils";
+  ```
+
+  The kit's `useRender` takes `defaultTagName`, `render`, `props` and `state`.
+
+**Why:** Base UI is an implementation detail. Types that named it tied apps to it, and replacing it would have broken them.
+
 ## Button
 
 ### Font Awesome is removed: pass a `spinner` (mechanical, #5, #8)
@@ -77,6 +103,17 @@ Remove any `pending={isSubmitting}` you wired up by hand for submit buttons of `
 **Why:** screen readers announced a plain group of buttons and links, with no current page and unnamed arrows.
 
 ## Form
+
+### `BaseSwitch`: `onCheckedChange` gets the DOM event (mechanical, #55)
+
+The second argument of `onCheckedChange` is now the DOM `Event`, not Base UI's event details. `eventDetails.cancel()` is gone: to refuse a change, control the switch with `checked`.
+
+```diff
+- onCheckedChange={(checked, details) => track(details.event)}
++ onCheckedChange={(checked, event) => track(event)}
+```
+
+**Why:** the event details were a Base UI type (#55).
 
 ### Fields are validated in the browser (check manually, #65)
 
