@@ -21,10 +21,11 @@ Rules that follow from this:
 Apps use the kit's components only and never import `@base-ui/react` directly. Base UI is an implementation detail that we may replace someday, and that replacement must not touch the apps.
 
 - Every Base UI component and utility an app needs gets a kit wrapper. Coverage is tracked in issue #56.
-- The public API names no Base UI types (decided in #55; existing components are being migrated there):
+- The public API names no Base UI types (decided in #55). `npm run build` checks it: `postbuild` fails when a `dist/**/*.d.ts` file mentions `@base-ui`.
   - Props are native element props (`ComponentProps<"button">`, …) plus the kit's own props. Base UI behavior props the kit offers are listed by name, not inherited through `ComponentProps<typeof SomeBaseUIPart>`.
-  - `render` and `render*` props use the kit's `RenderProp<Tag>` type.
-  - Event handlers use React's event types, not `BaseUIEvent`.
+  - `render` and `render*` props use the kit's `RenderProp<Tag, State>` type (`src/utils/render.ts`). `State` is a kit-owned type (`ButtonState`, `SwitchState`, `FieldState`) listing the fields we offer; Base UI's state must stay assignable to it.
+  - Event handlers use React's event types, not `BaseUIEvent`. Callbacks that get Base UI's event details get the DOM event instead (e.g. `BaseSwitch`'s `onCheckedChange(checked, event)`).
+  - `className` and `style` are plain strings / objects, not functions of state. Style states with data attributes.
   - Documented data attributes (`data-disabled`, `data-checked`, …) are part of the kit's contract and must survive a Base UI replacement.
 
 ## Core principle: a middle ground for each component
@@ -45,8 +46,8 @@ Base UI's part-per-element API is too verbose for everyday use. A simple dialog 
 
 ## Conventions
 
-- **Base UI first.** Build on Base UI primitives (`@base-ui/react/*`) instead of writing behavior from scratch. For simple elements, use `useRender` + `mergeProps` so the component accepts a `render` prop.
-- **Render props** for customizable sub-parts are named `render<Part>` (`renderLabel`, `renderErrors`, `renderThumb`, `renderLink`, …). They accept anything Base UI's `render` accepts: an element or a function.
+- **Base UI first.** Build on Base UI primitives (`@base-ui/react/*`) instead of writing behavior from scratch. For simple elements, use the kit's `useRender` + `mergeProps` (`src/utils/render.ts`, also exported to apps) so the component accepts a `render` prop. Inside the kit, Base UI is only imported in implementation code, never in exported types.
+- **Render props** for customizable sub-parts are named `render<Part>` (`renderLabel`, `renderErrors`, `renderThumb`, `renderLink`, …). They are typed `RenderProp<Tag, State>`: an element or a function `(props, state) => element`.
 - **Class merging** goes through `cn` from the `cn` package (`import { cn } from "cn"`), with the consumer's `className` passed last so it wins. `src/utils/cn.ts` is a deprecated wrapper kept only for backward compatibility. Don't use it internally.
 - **Sizes** are `"lg" | "md" | "sm" | "xs"`, defaulting to `"md"`.
 - **Icons** are never bundled. Every icon slot is an optional `ReactNode` prop (e.g. `spinner`) that consumers provide, usually in their themed wrapper. When one is missing, nothing is rendered, and the state stays visible through a data attribute (`data-pending`, `data-checked`, …). The kit has no icon library dependency.
@@ -66,7 +67,7 @@ src/
   components/elements/     Just* primitives (internal for now)
   hooks/                   e.g. useRipples
   styles/                  CSS (ripple animation)
-  utils/                   cn (deprecated), dirty-form helpers
+  utils/                   render helpers (RenderProp, useRender, mergeProps), cn (deprecated), dirty-form helpers
 ```
 
 Categories map 1:1 to `package.json` `exports`. There is no root entry. Consumers import from subpaths, e.g. `@omer-x/tailwind-ui-kit/button`.
