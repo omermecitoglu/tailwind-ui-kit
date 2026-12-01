@@ -79,8 +79,12 @@ export const Default: Story = {
     await userEvent.click(details);
     await expect(details).toHaveAttribute("aria-selected", "true");
     await expect(overview).not.toHaveAttribute("data-active");
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("The details panel.");
-    await expect(canvas.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", details.id);
+    // The previous panel stays mounted until its ending transition is over
+    const panel = canvas.getByText("The details panel.");
+    await expect(panel).toHaveAttribute("role", "tabpanel");
+    await expect(panel).toBeVisible();
+    await waitFor(() => expect(canvas.queryByText("The overview panel.")).not.toBeInTheDocument());
+    await expect(panel).toHaveAttribute("aria-labelledby", details.id);
     // `onValueChange` gets the value and the DOM event, not Base UI's event details (#55)
     await expect(args.onValueChange).toHaveBeenCalledWith("details", expect.any(Event));
     // The newly active tab is to the right of the previous one
@@ -163,7 +167,7 @@ export const ActivateOnFocus: Story = {
     canvas.getByRole("tab", { name: "Overview" }).focus();
     await userEvent.keyboard("{ArrowRight}");
     await expect(canvas.getByRole("tab", { name: "Details" })).toHaveAttribute("aria-selected", "true");
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("The details panel.");
+    await expect(canvas.getByText("The details panel.")).toBeVisible();
   },
 };
 
@@ -251,7 +255,7 @@ export const Vertical: Story = {
     const root = canvasElement.querySelector("[data-orientation=vertical]")!;
     await expect(root).toHaveStyle({ display: "flex" });
     await expect(canvas.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
-    await expect(canvas.getByRole("tablist")).toHaveClass("flex-col");
+    await expect(canvas.getByRole("tablist")).toHaveStyle({ flexDirection: "column" });
 
     canvas.getByRole("tab", { name: "Overview" }).focus();
     await userEvent.keyboard("{ArrowDown}");
@@ -280,7 +284,8 @@ export const Controlled: Story = {
     await expect(canvas.getByRole("tabpanel")).toHaveTextContent("The reviews panel.");
     await userEvent.click(canvas.getByRole("tab", { name: "Overview" }));
     await expect(canvas.getByTestId("value")).toHaveTextContent("overview");
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("The overview panel.");
+    await expect(canvas.getByText("The overview panel.")).toBeVisible();
+    await waitFor(() => expect(canvas.queryByText("The reviews panel.")).not.toBeInTheDocument());
   },
 };
 
