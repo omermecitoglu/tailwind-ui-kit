@@ -379,7 +379,7 @@ import { cn } from "cn";
 
 ```sh
 npm run dev     # Storybook on http://localhost:3000
-npm test        # Vitest with coverage
+npm test        # Vitest with coverage: unit tests and every story (headless Chromium)
 npm run lint
 npm run build   # tsdown → dist/
 ```
