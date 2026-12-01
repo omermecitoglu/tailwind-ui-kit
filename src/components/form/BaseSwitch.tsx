@@ -14,6 +14,8 @@ export type SwitchState = {
 type BaseSwitchProps = Omit<ComponentProps<"span">, "onChange" | "defaultChecked" | "defaultValue"> & {
   label: ReactNode,
   render?: RenderProp<"span", SwitchState>,
+  /** Classes for the `<label>` around the switch and its text. */
+  labelClassName?: string,
   renderThumb?: RenderProp<"span", SwitchState>,
   name?: string,
   /** Submitted when checked. */
@@ -37,6 +39,7 @@ type BaseSwitchProps = Omit<ComponentProps<"span">, "onChange" | "defaultChecked
 
 const BaseSwitch = ({
   label,
+  labelClassName,
   renderThumb,
   onCheckedChange,
   value = "true",
@@ -44,7 +47,7 @@ const BaseSwitch = ({
   className,
   ...otherProps
 }: BaseSwitchProps) => (
-  <label className="flex items-center gap-2 text-sm font-normal">
+  <label className={cn("flex items-center gap-2 text-sm font-normal", labelClassName)}>
     <Switch.Root
       {...otherProps}
       value={value}

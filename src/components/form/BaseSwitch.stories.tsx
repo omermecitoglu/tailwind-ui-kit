@@ -41,3 +41,13 @@ export const RenderFunction: Story = {
     await expect(canvas.getByTestId("thumb")).toHaveAttribute("data-state", "on");
   },
 };
+
+// The label around the switch takes its own classes, and they win over the defaults (#15)
+export const LabelClassName: Story = {
+  args: { labelClassName: "gap-4 text-base font-bold" },
+  play: async ({ canvas }) => {
+    const label = canvas.getByText("Active");
+    await expect(label).toHaveClass("gap-4", "text-base", "font-bold");
+    await expect(label).not.toHaveClass("gap-2", "text-sm", "font-normal");
+  },
+};
