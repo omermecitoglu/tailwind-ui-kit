@@ -65,7 +65,7 @@ src/
     Component.tsx
     Component.stories.tsx  Storybook stories
     index.ts               named re-exports for the category
-  components/elements/     Just* primitives (internal for now)
+  components/elements/     Just* primitives
   hooks/                   e.g. useRipples
   utils/                   render helpers (RenderProp, useRender, mergeProps), cn (deprecated), dirty-form helpers
 ```
@@ -88,10 +88,12 @@ Components are grouped by purpose. Put a new component in its category, and crea
 | `layout` | Container, Separator, Scroll Area, Toolbar |
 | `page` | Pagination |
 | `table` | Table helpers (Tdx) |
+| `elements` | Just* primitives (JustAnchor, JustButton, JustDiv, JustInput, JustSpan) |
+| `hooks` | Reusable hooks that are not tied to a component (useRipples). Exported from `src/hooks/index.ts`, outside `src/components` |
 | `providers` | App-wide providers (direction, CSP, toast, tooltip) |
 | `utils` | Composition helpers and kit-owned types |
 
-Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so far.
+Only `layout`, `button`, `dialog`, `form`, `table`, `page`, `elements`, `hooks` and `utils` exist so far.
 
 ## Adding a component
 
