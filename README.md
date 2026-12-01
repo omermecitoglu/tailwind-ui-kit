@@ -129,6 +129,7 @@ There is no root entry point. Import from the subpaths below. Each component has
 
 ### `@omer-x/tailwind-ui-kit/navigation`
 
+- [`BaseNavigationMenu`](docs/navigation/BaseNavigationMenu.md) — A Base UI [`Navigation Menu`](https://base-ui.com/react/components/navigation-menu)
 - [`BaseTabs`](docs/navigation/BaseTabs.md) — A Base UI [`Tabs`](https://base-ui.com/react/components/tabs)
 
 ### `@omer-x/tailwind-ui-kit/disclosure`
