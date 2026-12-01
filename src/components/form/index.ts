@@ -69,3 +69,5 @@ export type { ComboboxListState } from "./BaseComboboxList";
 export type { ComboboxSeparatorState } from "./BaseComboboxSeparator";
 export { default as BaseNumberField } from "./BaseNumberField";
 export type { NumberFieldState } from "./BaseNumberField";
+export { default as BaseOTPField } from "./BaseOTPField";
+export type { OTPFieldInputState, OTPFieldState, OTPFieldValidationType } from "./otpFieldTypes";
