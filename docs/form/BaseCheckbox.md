@@ -1,0 +1,33 @@
+# `BaseCheckbox`
+
+Import from `@omer-x/tailwind-ui-kit/form`. See the [README](../../README.md) for setup, theming and the other components.
+
+A Base UI [`Checkbox`](https://base-ui.com/react/components/checkbox) with its label. Like `BaseSwitch`, it submits `"true"` / `"false"` by default, so its value always appears in form data, also inside `BaseForm`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `ReactNode` | | Text next to the checkbox (required) |
+| `labelClassName` | `string` | | Classes for the `<label>` around the checkbox and its text (default `flex items-center gap-2 text-sm font-normal`) |
+| `icon` | `ReactNode` | | Shown inside the box when checked. The kit bundles none |
+| `indeterminateIcon` | `ReactNode` | `icon` | Shown inside the box when indeterminate |
+| `renderIndicator` | `RenderProp<"span", CheckboxState>` | | Style the indicator that holds the icon |
+| `keepIndicatorMounted` | `boolean` | `false` | Keep the indicator in the DOM when unchecked (e.g. to animate it out) |
+| `indeterminate` | `boolean` | `false` | Show the mixed state (`aria-checked="mixed"`). It doesn't change `checked` |
+| `parent` | `boolean` | `false` | Make it the "select all" checkbox of a `BaseCheckboxGroup` with `allValues`. It checks or clears the whole group, is indeterminate when only some are checked, and isn't submitted |
+| `value` | `string` | `"true"` | Submitted when checked |
+| `uncheckedValue` | `string` | `"false"` | Submitted when unchecked |
+| `onCheckedChange` | `(checked: boolean, event: Event) => void` | | Called with the new state and the DOM event that changed it |
+| `render` | `RenderProp<"span", CheckboxState>` | | Render another element for the box |
+| …rest | | | `name`, `checked`, `defaultChecked`, `disabled`, `readOnly`, `required`, `form`, `inputRef`, `nativeButton`, and `<span>` props |
+
+Render functions get `CheckboxState`: `{ checked, disabled, readOnly, required, indeterminate }`. The box and the indicator set `data-checked` / `data-unchecked`, `data-indeterminate`, `data-disabled`, `data-readonly` and `data-required`. The indicator also sets `data-starting-style` / `data-ending-style` while it enters and leaves.
+
+```tsx
+<BaseCheckbox
+  name="terms"
+  label="I accept the terms"
+  className="rounded border border-neutral-400 data-checked:border-blue-600 data-checked:bg-blue-600"
+  renderIndicator={<span className="text-white" />}
+  icon={<CheckIcon />}
+/>
+```
