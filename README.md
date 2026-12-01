@@ -408,7 +408,7 @@ A `DialogHandle<Payload>` has `open(triggerId?)`, `openWithPayload(payload)`, `c
 
 #### `Container`
 
-Tailwind's `container`, centered with horizontal padding (`container mx-auto px-3`). Accepts `className` and `children`.
+Tailwind's `container`, centered with horizontal padding (`container mx-auto px-3`). Accepts all `<div>` props.
 
 ### `@omer-x/tailwind-ui-kit/page`
 
@@ -464,15 +464,24 @@ const items = usePagination({ totalItems, itemsPerPage, currentPage, siblings: 1
 
 ### `@omer-x/tailwind-ui-kit/table`
 
-#### `Tdx`
+#### `TableCell`
 
-A `<td>` whose content is cut to a single line with an ellipsis instead of widening the column. Accepts `className` and `children`.
+A `<td>` that accepts all `<td>` props (`colSpan`, `rowSpan`, `title`, event handlers, …).
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `overflow` | `"wrap" \| "truncate"` | `"wrap"` (default) is a normal `<td>`. `"truncate"` keeps the content on one line and cuts it with an ellipsis instead of widening the column. Exposed as `data-overflow`. |
 
 ```tsx
 <tr>
-  <Tdx className="max-w-48">{longDescription}</Tdx>
+  <TableCell overflow="truncate" className="max-w-48">{product.description}</TableCell>
+  <TableCell overflow={expanded ? "wrap" : "truncate"}>{product.notes}</TableCell>
 </tr>
 ```
+
+#### `Tdx` (deprecated)
+
+Use `<TableCell overflow="truncate">` instead. `Tdx` is kept as an alias for it and accepts the same `<td>` props.
 
 ### `@omer-x/tailwind-ui-kit/elements`
 
