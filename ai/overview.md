@@ -4,7 +4,7 @@
 
 The library is not in its final shape. Components are added when a project needs them, and the API may change. Known problems are tracked as GitHub issues, not in this file.
 
-The consumer-facing guide is [`README.md`](../README.md). It ships with the npm package and is the only document agents in consumer projects will see, so keep it in sync with every API change.
+The consumer-facing guide is [`README.md`](../README.md) (principles, setup, theming and an index of components) plus one page per component in [`docs/<category>/<Name>.md`](../docs). Both ship with the npm package and are the only documents agents in consumer projects will see, so keep them in sync with every API change.
 
 ## Core principle: colorless bases
 
@@ -102,7 +102,7 @@ Only `layout`, `button`, `dialog`, `menu`, `overlay`, `providers`, `navigation`,
 3. For a new category, add a matching entry to `exports` in `package.json` (`types` + `import`, pointing to `dist/components/<category>/index.*`).
 4. Add stories in `<Name>.stories.tsx`. Stories show a **dressed** version of the component (a neutral, Bootstrap-like look applied through `className`/`render`) to show how consumers theme it.
 5. **Test it.** Every new component or behavior change comes with a `play` test in its story (decided in #20). Write the test for a bug fix first and see it fail.
-6. Document it in `README.md`.
+6. Document it in `docs/<category>/<Name>.md` and add a line for it to the component index in `README.md`.
 
 ## Form system
 
