@@ -99,6 +99,7 @@ There is no root entry point. Import from the subpaths below. Each component has
 - [`useFormMessages`](docs/form/useFormMessages.md) — Returns the form-level messages of the latest result of the surrounding `BaseForm`, already passed through `formatMessage`
 - [`BaseFormField`](docs/form/BaseFormField.md) — A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages
 - [`BaseAutocomplete`](docs/form/BaseAutocomplete.md) — A Base UI [`Autocomplete`](https://base-ui.com/react/components/autocomplete)
+- [`BaseCombobox`](docs/form/BaseCombobox.md) — A Base UI [`Combobox`](https://base-ui.com/react/components/combobox), grouped or not, single or multiple, with an optional "create" option
 - [`BaseSelect`](docs/form/BaseSelect.md) — A Base UI [`Select`](https://base-ui.com/react/components/select)
 - [`BaseSlider`](docs/form/BaseSlider.md) — A Base UI [`Slider`](https://base-ui.com/react/components/slider)
 
