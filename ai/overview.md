@@ -133,6 +133,7 @@ Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `tab
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
 - **Disclosure panels share one transition.** `src/components/disclosure/panelTransition.ts` animates the height through `--disclosure-panel-height`. Each panel maps Base UI's own variable onto it (`[--disclosure-panel-height:var(--accordion-panel-height)]`). Collapsible maps `--collapsible-panel-height` the same way.
+- **Buttons share their sizes.** `BaseButton` and `BaseToggle` take their layout, sizes, focus ring and cursor from `buttonClassName(size, iconOnly, className)` in `src/components/button/buttonStyles.ts`, and both ripple through `useRipples`.
 - **Bars share their styles.** Meter and Progress use `src/components/display/barStyles.ts` for the track (`barTrackClassName(size)`) and the indicator (`barIndicatorClassName`), so both look and size the same.
 - **Menus share their parts.** Base UI's Context Menu reuses Menu's parts (only Root and Trigger differ), so `src/components/menu/BaseMenu*.tsx` (Popup, items, groups, submenu, …) are built on `@base-ui/react/menu` and attached to `BaseContextMenu`. Menu and Menubar must attach the same parts, not new ones. Item layout lives in `menuItemStyles.ts`.
 - **Menu folds `FilterProvider` into its roots.** `BaseMenu` and `BaseMenu.Submenu` take `filterable` plus the filter props (`query`, not Base UI's `value`, to avoid a clash with radio values) and wrap themselves in `Menu.FilterProvider` (`splitFilterProps` in `src/components/menu/menuTypes.ts`).
