@@ -37,7 +37,7 @@ export const Default: Story = {
     await expect(meter).toHaveAttribute("aria-valuemax", "100");
     await expect(canvas.getByText("24%")).toBeInTheDocument();
     const indicator = meter.querySelector(`.${indicatorStyles}`);
-    await expect(indicator).toHaveStyle({ width: "24%" });
+    await expect((indicator as HTMLElement).style.width).toBe("24%");
   },
 };
 
@@ -58,7 +58,7 @@ export const CustomRange: Story = {
     const meter = canvas.getByRole("meter", { name: "Battery" });
     await expect(meter).toHaveAttribute("aria-valuetext", "3.5 kilowatt-hours");
     await expect(canvas.getByText("3.5 of 5 kWh")).toBeInTheDocument();
-    await expect(meter.querySelector(".bg-green-600")).toHaveStyle({ width: "70%" });
+    await expect(meter.querySelector<HTMLElement>(".bg-green-600")!.style.width).toBe("70%");
   },
 };
 
