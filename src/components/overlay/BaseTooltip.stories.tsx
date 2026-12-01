@@ -34,14 +34,17 @@ const meta = {
   args: {
     onOpenChange: fn(),
   },
+  // Room above the trigger, so the popup isn't flipped to the bottom
   render: args => (
-    <BaseTooltip {...args}>
-      <BaseTooltip.Trigger render={<Button />} delay={0}>Save</BaseTooltip.Trigger>
-      <BaseTooltip.Popup className={popupStyles} sideOffset={8}>
-        Saves your changes
-        <BaseTooltip.Arrow className={arrowStyles} />
-      </BaseTooltip.Popup>
-    </BaseTooltip>
+    <div className="p-16">
+      <BaseTooltip {...args}>
+        <BaseTooltip.Trigger render={<Button />} delay={0}>Save</BaseTooltip.Trigger>
+        <BaseTooltip.Popup className={popupStyles} sideOffset={8}>
+          Saves your changes
+          <BaseTooltip.Arrow className={arrowStyles} />
+        </BaseTooltip.Popup>
+      </BaseTooltip>
+    </div>
   ),
 } satisfies Meta<typeof BaseTooltip>;
 
