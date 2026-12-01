@@ -121,7 +121,7 @@ Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `tab
 - `BaseFormField` renders its control as Base UI's `Field.Control`, so Base UI's `Form` validates it on submit. A plain element would be invisible to it, and the form sets `noValidate` (#65).
 - Controls that aren't a single `<input>` (Autocomplete, and later Select, Combobox, …) go in `BaseFormField`'s `children` function instead of `control`. Base UI's own control registers with the surrounding `Field` (name, label, validation, server errors). It gets the schema's constraints, but only `required` is checked: Base UI validates these controls through a hidden input (#23).
 - Input-like controls share `BaseInput`'s sizes through `src/components/form/inputSizes.ts`.
-- Items of a group control (`BaseRadio`) render their `<label>` as Base UI's `Field.Item`. It gives each item its own label context, so inside `BaseFormField` the field label names the group and every item keeps its own name.
+- Items of a group control (`BaseRadio`) render their `<label>` as Base UI's `Field.Item`. It gives each item its own label context, so inside `BaseFormField` the field label names the group and every item keeps its own name. `Field.Item` throws outside a `Field.Root`, so `BaseRadioGroup` adds a `contents` one unless `InsideFieldContext` (set by `FieldRoot`) says a field already wraps it.
 
 ## Tooling
 
