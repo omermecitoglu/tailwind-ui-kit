@@ -27,8 +27,7 @@ npm install @omer-x/tailwind-ui-kit
 Peer dependencies:
 
 ```sh
-npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1 \
-  @fortawesome/react-fontawesome@3 @fortawesome/free-solid-svg-icons@7 @fortawesome/free-brands-svg-icons@7
+npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1
 ```
 
 `BaseForm` needs [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) v2 for its action and result types, and `BaseFormField` needs [`zod`](https://zod.dev) for its `schema` prop.
@@ -47,19 +46,7 @@ Tailwind v4 does not scan `node_modules`, so the classes used inside the compone
 
 Some components use the `dark:` variant (e.g. `DialogBackdrop`). They follow whatever `dark` variant your app defines.
 
-### 2. Load Font Awesome's CSS
-
-`BaseButton`'s loading spinner uses Font Awesome's animation classes. If you turned off automatic CSS injection (common in Next.js), import the stylesheet yourself:
-
-```tsx
-// src/app/layout.tsx
-import "@fortawesome/fontawesome-svg-core/styles.css";
-import { config } from "@fortawesome/fontawesome-svg-core";
-
-config.autoAddCss = false;
-```
-
-### 3. Your bundler must support CSS modules
+### 2. Your bundler must support CSS modules
 
 The ripple effect imports a CSS module from `node_modules`. Next.js and Vite handle this out of the box.
 
@@ -72,6 +59,7 @@ Create your themed versions in your app and import those instead of the base com
 "use client";
 import { BaseButton } from "@omer-x/tailwind-ui-kit/button";
 import { cn } from "cn";
+import Spinner from "./Spinner";
 import type { ComponentProps } from "react";
 
 type ButtonProps = ComponentProps<typeof BaseButton> & {
@@ -81,6 +69,7 @@ type ButtonProps = ComponentProps<typeof BaseButton> & {
 const Button = ({ variant = "primary", className, ...props }: ButtonProps) => (
   <BaseButton
     {...props}
+    spinner={<Spinner />} // your app's icon; the kit bundles no icons
     className={cn({
       "bg-blue-600 text-white hover:bg-blue-700 focus-visible:outline-blue-600": variant === "primary",
       "bg-neutral-200 text-neutral-900 hover:bg-neutral-300 focus-visible:outline-neutral-500": variant === "secondary",
@@ -99,20 +88,30 @@ There is no root entry point. Import from the subpaths below.
 
 #### `BaseButton`
 
-A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a loading spinner and a ripple effect on click.
+A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a pending state and a ripple effect on click.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | Height, padding, font size and gap |
-| `pending` | `boolean` | `false` | Shows a spinner before the children and keeps the button focusable |
-| …rest | Base UI `Button` props | | `disabled`, `focusableWhenDisabled`, `type`, `onClick`, `render`, … |
+| `pending` | `boolean` | `false` | Shows the spinner, blocks clicks and keeps the button focusable |
+| `spinner` | `ReactNode` | | Shown while pending. Without it nothing is shown, and `data-pending` still marks the state |
+| `iconOnly` | `boolean` | `false` | A square button for a single icon. Requires `aria-label`. While pending, the spinner replaces the icon |
+| …rest | Base UI `Button` props | | `disabled`, `focusableWhenDisabled`, `type`, `onClick`, `render`, `nativeButton`, … |
 
+- **Pending** means the `pending` prop is set, **or** the button has `type="submit"` and its form is submitting (a `BaseForm` or a form with a native action). Either way the button shows `spinner`, ignores clicks, keeps keyboard focus, and sets `aria-busy="true"` and `data-pending`.
 - Children are laid out with flex and a size-based gap, so icons and text line up without extra markup.
-- With `type="submit"` inside a form, the button disables itself while the form is submitting and sets `data-submitting`.
-- The ripple uses `bg-current`, so it follows the button's text color. It is skipped when `onClick` calls `preventDefault()`.
+- The ripple uses `bg-current`, so it follows the button's text color. It is skipped when `onClick` calls `preventDefault()`, and hidden when the user prefers reduced motion.
+- The kit bundles no icons. Pass your own `spinner` (and icons as children), usually once in your themed wrapper.
 
 ```tsx
 <Button size="sm" pending={isSaving}>Save</Button>
+<Button iconOnly aria-label="Delete"><TrashIcon /></Button>
+```
+
+**Links that look like buttons:** render your app's own link (so typed routes keep working) and tell Base UI it isn't a native button:
+
+```tsx
+<Button render={<Link href="/products/new" />} nativeButton={false}>New product</Button>
 ```
 
 ### `@omer-x/tailwind-ui-kit/form`
@@ -267,14 +266,14 @@ const FormToasts = () => {
 
 #### `BaseFormField`
 
-A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages. It reads native validation constraints (`required`, `minLength`, `max`, …) from a Zod schema.
+A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages. It reads native validation constraints (`required`, `minLength`, `max`, …) from a Zod schema, and the form checks them in the browser before the action runs: an invalid field blocks the submit and shows its error (`valueMissing`, `tooShort`, …) through `formatMessage`.
 
 | Prop | Type | Description |
 |------|------|-------------|
 | `name` | `string` | Field name. It also links the server errors in `fieldErrors[name]` |
 | `schema` | `ZodType` | Source of the HTML constraints applied to the control |
 | `label` | `string` | Label text. No label is rendered when omitted |
-| `control` | render prop | The input to render. Defaults to a plain `<input>`. Pass your themed input here |
+| `control` | render prop | The input to render, as Base UI's `Field.Control` (so it gets `aria-invalid`, `data-invalid`, … and is validated). Defaults to a plain `<input>`. Pass your themed input here |
 | `renderLabel` | render prop | Style the label |
 | `renderErrors` | render prop | Style client-side and server-side error messages. Each error is its own element |
 | `className` | `string` | Classes for the field root (a flex column by default) |
