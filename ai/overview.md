@@ -67,7 +67,6 @@ src/
     index.ts               named re-exports for the category
   components/elements/     Just* primitives (internal for now)
   hooks/                   e.g. useRipples
-  styles/                  CSS (ripple animation)
   utils/                   render helpers (RenderProp, useRender, mergeProps), cn (deprecated), dirty-form helpers
 ```
 
@@ -128,6 +127,7 @@ Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so 
 | Tests (Vitest + coverage): unit tests (`*.test.ts`) and every story with its `play` function, all in headless Chromium | `npm test` |
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
+- The kit ships no CSS files. Animations use Tailwind utilities (e.g. the ripple uses `starting:` + a transition), never CSS modules or custom `@keyframes`, so apps only need the `@source` line from the README (#6).
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
 - Storybook's `.storybook/preview.css` defines the `dark` variant as `[data-theme=dark]`. Consumer apps define their own.
 - Releases are automated with semantic-release from Conventional Commits. Only pushes to `alpha` trigger a release (`release.yml`), which publishes a prerelease. `merge.yml` merges `alpha` into `main` every night, but `main` does not publish.
