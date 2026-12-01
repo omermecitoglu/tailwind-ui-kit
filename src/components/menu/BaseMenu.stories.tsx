@@ -202,17 +202,25 @@ export const Submenu: Story = {
       </BaseMenu.Popup>
     </BaseMenu>
   ),
+  // Driven by the keyboard: moving the pointer from the submenu trigger to the submenu is timing-sensitive
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "File" }));
-    const share = await screen.findByRole("menuitem", { name: /Share/ });
-    await userEvent.click(share);
-    await screen.findByRole("menuitem", { name: "Copy link" });
+    canvas.getByRole("button", { name: "File" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "New" })).toHaveAttribute("data-highlighted"));
+    await userEvent.keyboard("{ArrowDown}");
+    const share = screen.getByRole("menuitem", { name: "Share" });
+    await expect(share).toHaveAttribute("data-highlighted");
+
+    // The arrow key towards the submenu opens it and highlights its first item
+    await userEvent.keyboard("{ArrowRight}");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Email" })).toHaveAttribute("data-highlighted"));
     await expect(share).toHaveAttribute("data-popup-open");
     await expect(screen.getAllByRole("menu")).toHaveLength(2);
 
-    // Choosing an item in the submenu closes the whole menu. The submenu ignores the pointer
-    // (`pointer-events: none`) until it has opened, so retry the click until it lands.
-    await waitFor(() => userEvent.click(screen.getByRole("menuitem", { name: "Copy link" })));
+    // Choosing an item in the submenu closes the whole menu
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(screen.getByRole("menuitem", { name: "Copy link" })).toHaveAttribute("data-highlighted");
+    await userEvent.keyboard("{Enter}");
     await closeMenu();
   },
 };
