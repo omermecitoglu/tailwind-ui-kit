@@ -109,6 +109,8 @@ There is no root entry point. Import from the subpaths below. Each component has
 - [`createDialogHandle`](docs/dialog/createDialogHandle.md) — Opens one dialog from triggers anywhere on the page, or from code
 - [`BaseAlertDialog`](docs/dialog/BaseAlertDialog.md) — A Base UI [`Alert Dialog`](https://base-ui.com/react/components/alert-dialog)
 - [`createAlertDialogHandle`](docs/dialog/createAlertDialogHandle.md) — `createDialogHandle` for alert dialogs
+- [`BaseDrawer`](docs/dialog/BaseDrawer.md) — A Base UI [`Drawer`](https://base-ui.com/react/components/drawer): a panel that slides in from an edge, with swipe-to-dismiss
+- `createDrawerHandle` — `createDialogHandle` for drawers (see [`BaseDrawer`](docs/dialog/BaseDrawer.md))
 
 ### `@omer-x/tailwind-ui-kit/menu`
 
@@ -126,6 +128,7 @@ There is no root entry point. Import from the subpaths below. Each component has
 
 - [`TooltipProvider`](docs/providers/TooltipProvider.md) — Shares the hover delay between the tooltips inside it
 - [`ToastProvider`](docs/providers/ToastProvider.md) — Holds the toasts of the app (or a part of it)
+- [`DrawerProvider`](docs/providers/DrawerProvider.md) — Lets the drawer indent effect know whether a drawer is open
 
 ### `@omer-x/tailwind-ui-kit/navigation`
 
