@@ -1,19 +1,14 @@
 "use client";
 import { cn } from "cn";
-import { type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps } from "react";
 
-type ContainerProps = ComponentProps<"div"> & {
-  className?: string,
-  children: ReactNode,
-};
+type ContainerProps = ComponentProps<"div">;
 
 const Container = ({
   className,
-  children,
+  ...props
 }: ContainerProps) => (
-  <div className={cn("container mx-auto px-3", className)}>
-    {children}
-  </div>
+  <div className={cn("container mx-auto px-3", className)} {...props} />
 );
 
 export default Container;
