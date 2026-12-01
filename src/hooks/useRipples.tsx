@@ -1,32 +1,44 @@
 import { cn } from "cn";
-import { useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import styles from "../styles/ripple.module.css";
 
-export function useRipples() {
-  const [ripples, setRipples] = useState<{ x: number, y: number, size: number, id: number }[]>([]);
+type Ripple = { x: number, y: number, size: number, id: number };
 
-  const handleClick = (e: React.MouseEvent<Element>) => {
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+const RIPPLE_DURATION = 600;
+
+export function useRipples() {
+  const [ripples, setRipples] = useState<Ripple[]>([]);
+  const nextId = useRef(0);
+  const timeouts = useRef(new Set<ReturnType<typeof setTimeout>>());
+
+  useEffect(() => {
+    const pending = timeouts.current;
+    return () => {
+      pending.forEach(clearTimeout);
+    };
+  }, []);
+
+  const handleClick = (e: MouseEvent<Element>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
     const size = Math.max(rect.width, rect.height);
 
-    // Keyboard-triggered clicks (space/enter) don't have real pointer coords.
-    const hasValidPointer =
-      typeof e.clientX === "number" &&
-      typeof e.clientY === "number" &&
-      (e.clientX !== 0 || e.clientY !== 0);
-    const x = hasValidPointer ? e.clientX - rect.left - (size / 2) : (rect.width / 2) - (size / 2);
-    const y = hasValidPointer ? e.clientY - rect.top - (size / 2) : (rect.height / 2) - (size / 2);
+    // Keyboard-triggered clicks (space/enter) have no pointer position: start from the center
+    const fromKeyboard = e.detail === 0;
+    const x = fromKeyboard ? (rect.width / 2) - (size / 2) : e.clientX - rect.left - (size / 2);
+    const y = fromKeyboard ? (rect.height / 2) - (size / 2) : e.clientY - rect.top - (size / 2);
 
-    const newRipple = { x, y, size, id: Date.now() };
-    setRipples(prev => [...prev, newRipple]);
+    const id = nextId.current++;
+    setRipples(prev => [...prev, { x, y, size, id }]);
 
-    setTimeout(() => {
-      setRipples(prev => prev.filter(r => r.id !== newRipple.id));
-    }, 600);
+    const timeout = setTimeout(() => {
+      timeouts.current.delete(timeout);
+      setRipples(prev => prev.filter(r => r.id !== id));
+    }, RIPPLE_DURATION);
+    timeouts.current.add(timeout);
   };
 
   const ripplesNode = (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit]">
+    <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit] motion-reduce:hidden">
       {ripples.map(ripple => (
         <span
           key={ripple.id}
