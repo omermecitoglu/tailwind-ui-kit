@@ -1,11 +1,13 @@
 "use client";
 import { Field } from "@base-ui/react/field";
-import { type ComponentProps, use } from "react";
+import { use } from "react";
 import { FormContext } from "./FormContext";
+import type { FieldState } from "./BaseFormField";
+import type { RenderProp } from "../../utils/render";
 
 type ServerSideErrorProps = {
   name: string,
-  render?: ComponentProps<typeof Field.Error>["render"],
+  render?: RenderProp<"div", FieldState>,
 };
 
 const ServerSideError = ({
