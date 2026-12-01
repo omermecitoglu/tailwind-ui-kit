@@ -27,10 +27,10 @@ npm install @omer-x/tailwind-ui-kit
 Peer dependencies:
 
 ```sh
-npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1
+npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1 zod@4
 ```
 
-`BaseForm` needs [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) v2 for its action and result types, and `BaseFormField` needs [`zod`](https://zod.dev) for its `schema` prop.
+`BaseForm` needs [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) v2 for its action and result types, and `BaseFormField` needs [`zod`](https://zod.dev) v4 for its `schema` prop.
 
 ## Setup
 
