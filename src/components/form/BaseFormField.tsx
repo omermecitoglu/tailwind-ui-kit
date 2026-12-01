@@ -6,6 +6,7 @@ import ClientSideError from "./ClientSideError";
 import FieldRoot from "./FieldRoot";
 import ServerSideError from "./ServerSideError";
 import type { RenderProp } from "../../utils/render";
+import type { ComponentProps, ReactNode } from "react";
 import type { ZodType } from "zod";
 
 export type FieldState = {
@@ -20,11 +21,20 @@ export type FieldState = {
   focused: boolean,
 };
 
+/** The native constraints read from the field's schema. */
+export type FieldConstraints = Pick<ComponentProps<"input">, "type" | "required" | "minLength" | "maxLength" | "min" | "max">;
+
 type BaseFormFieldProps = {
   schema: ZodType,
   name: string,
   label?: string,
   control?: RenderProp<"input", FieldState>,
+  /**
+   * Renders a control that isn't a single `<input>` (e.g. `BaseAutocomplete`) instead of `control`.
+   * Gets the constraints read from `schema`; pass on the ones the control supports.
+   * The control takes the field's `name` by itself.
+   */
+  children?: (constraints: FieldConstraints) => ReactNode,
   renderLabel?: RenderProp<"label", FieldState>,
   renderErrors?: RenderProp<"div", FieldState>,
   className?: string,
@@ -35,6 +45,7 @@ const BaseFormField = ({
   name,
   label,
   control,
+  children,
   renderLabel,
   renderErrors,
   className,
@@ -45,8 +56,10 @@ const BaseFormField = ({
         {label}
       </Field.Label>
     )}
-    {/* Field.Control registers the control with Base UI's Form, which validates it on submit (#65) */}
-    <Field.Control name={name} render={control} {...getFieldConstraints(schema)} />
+    {children
+      ? children(getFieldConstraints(schema))
+      // Field.Control registers the control with Base UI's Form, which validates it on submit (#65)
+      : <Field.Control name={name} render={control} {...getFieldConstraints(schema)} />}
     <ClientSideError schema={schema} render={renderErrors} />
     <ServerSideError name={name} render={renderErrors} />
   </FieldRoot>
