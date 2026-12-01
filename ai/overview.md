@@ -42,7 +42,7 @@ Base UI's part-per-element API is too verbose for everyday use. A simple dialog 
 |--------|---------|----------|
 | `Base*` | Colorless component meant to be wrapped and themed by the consumer | `BaseButton`, `BaseInput`, `BaseForm` |
 | `Just*` | A bare HTML element whose only addition is Base UI's `render` prop | `JustDiv`, `JustInput` |
-| (none) | Layout or composition helpers | `Container`, `Pagination`, `Tdx`, `AnimatedPopup` |
+| (none) | Layout or composition helpers | `Container`, `Pagination`, `Tdx` |
 
 ## Conventions
 
