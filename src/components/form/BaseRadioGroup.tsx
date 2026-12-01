@@ -1,8 +1,10 @@
 "use client";
+import { Field } from "@base-ui/react/field";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { cn } from "cn";
+import { type ComponentProps, type Ref, use } from "react";
+import { InsideFieldContext } from "./InsideFieldContext";
 import type { RenderProp } from "../../utils/render";
-import type { ComponentProps, Ref } from "react";
 
 export type RadioGroupState = {
   disabled: boolean,
@@ -34,12 +36,22 @@ const BaseRadioGroup = ({
   onValueChange,
   className,
   ...otherProps
-}: BaseRadioGroupProps) => (
-  <RadioGroup<string>
-    {...otherProps}
-    onValueChange={onValueChange && ((value, details) => onValueChange(value, details.event))}
-    className={cn("flex flex-col gap-2", className)}
-  />
-);
+}: BaseRadioGroupProps) => {
+  const group = (
+    <RadioGroup<string>
+      {...otherProps}
+      onValueChange={onValueChange && ((value, details) => onValueChange(value, details.event))}
+      className={cn("flex flex-col gap-2", className)}
+    />
+  );
+  if (use(InsideFieldContext)) return group;
+  // Each `BaseRadio` labels itself with a Field.Item, which needs a surrounding field.
+  // `contents` keeps the wrapper out of the layout.
+  return (
+    <Field.Root className="contents">
+      {group}
+    </Field.Root>
+  );
+};
 
 export default BaseRadioGroup;
