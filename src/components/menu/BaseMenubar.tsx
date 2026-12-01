@@ -9,7 +9,7 @@ export type MenubarState = {
   orientation: "horizontal" | "vertical",
   /** Whether the menubar is modal. */
   modal: boolean,
-  /** Whether a submenu of one of its menus is open. */
+  /** Whether one of its menus is open. */
   hasSubmenuOpen: boolean,
 };
 
@@ -39,7 +39,7 @@ type BaseMenubarProps = ComponentProps<"div"> & {
  * The container for an application's menus (`BaseMenu`, also attached as `BaseMenubar.Menu`).
  * Once one menu is open, hovering another trigger opens its menu, and the arrow keys move between them.
  * Renders a `<div>` (`role="menubar"`, `flex`, a column when vertical) with `data-orientation`,
- * `data-modal` and `data-has-submenu-open`.
+ * `data-modal` and `data-has-submenu-open` (while one of its menus is open).
  */
 const BaseMenubar = ({ className, ...otherProps }: BaseMenubarProps) => (
   <Menubar {...otherProps} className={cn("flex", "data-[orientation=vertical]:flex-col", className)} />
