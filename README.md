@@ -102,6 +102,7 @@ There is no root entry point. Import from the subpaths below. Each component has
 - [`BaseCombobox`](docs/form/BaseCombobox.md) — A Base UI [`Combobox`](https://base-ui.com/react/components/combobox), grouped or not, single or multiple, with an optional "create" option
 - [`BaseSelect`](docs/form/BaseSelect.md) — A Base UI [`Select`](https://base-ui.com/react/components/select)
 - [`BaseSlider`](docs/form/BaseSlider.md) — A Base UI [`Slider`](https://base-ui.com/react/components/slider)
+- [`BaseNumberField`](docs/form/BaseNumberField.md) — A Base UI [`Number Field`](https://base-ui.com/react/components/number-field) with increment / decrement buttons and an optional scrub area, sized like `BaseInput`
 
 ### `@omer-x/tailwind-ui-kit/dialog`
 
