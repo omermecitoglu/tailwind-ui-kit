@@ -44,7 +44,7 @@ Tailwind v4 does not scan `node_modules`, so the classes used inside the compone
 @source "../../node_modules/@omer-x/tailwind-ui-kit";
 ```
 
-Some components use the `dark:` variant (e.g. `DialogBackdrop`). They follow whatever `dark` variant your app defines.
+Some components use the `dark:` variant (e.g. the backdrop of `BaseDialog.Popup`). They follow whatever `dark` variant your app defines.
 
 ### 2. Your bundler must support CSS modules
 
@@ -299,31 +299,95 @@ Error texts come from `BaseForm`'s `formatMessage`. Render functions get `FieldS
 
 ### `@omer-x/tailwind-ui-kit/dialog`
 
-Styling pieces for Base UI's [`Dialog`](https://base-ui.com/react/components/dialog). Pass them to its parts through `render`.
+#### `BaseDialog`
 
-> For now this is the one place where an app has to import Base UI directly. Wrapping all dialog parts is tracked in #52.
-
-| Component | Use with | What it provides |
-|-----------|----------|------------------|
-| `DialogBackdrop` | `Dialog.Backdrop` | Fixed full-screen dim overlay (lighter in light mode, darker in dark mode) with a fade transition |
-| `AnimatedPopup` | `Dialog.Popup` | A centered, fixed-width (`w-96`, never wider than the viewport) popup with scale and fade transitions. Nested dialogs stack with an offset and scale-down |
-| `DialogTitle` | `Dialog.Title` | Title typography (`text-xl font-semibold`) |
+A Base UI [`Dialog`](https://base-ui.com/react/components/dialog) made of a few parts. `Popup` brings its portal and backdrop, so a simple dialog needs no more than this:
 
 ```tsx
-import { Dialog } from "@base-ui/react/dialog";
-import { AnimatedPopup, DialogBackdrop, DialogTitle } from "@omer-x/tailwind-ui-kit/dialog";
+import { BaseDialog } from "@omer-x/tailwind-ui-kit/dialog";
 
-<Dialog.Root>
-  <Dialog.Trigger render={<Button />}>Open</Dialog.Trigger>
-  <Dialog.Portal>
-    <Dialog.Backdrop render={<DialogBackdrop />} />
-    <Dialog.Popup render={<AnimatedPopup className="rounded-lg bg-white p-6 shadow-lg" />}>
-      <Dialog.Title render={<DialogTitle />}>Delete item?</Dialog.Title>
-      <Dialog.Close render={<Button />}>Cancel</Dialog.Close>
-    </Dialog.Popup>
-  </Dialog.Portal>
-</Dialog.Root>
+<BaseDialog>
+  <BaseDialog.Trigger render={<Button />}>Delete</BaseDialog.Trigger>
+  <BaseDialog.Popup className="rounded-lg bg-white p-6 shadow-lg">
+    <BaseDialog.Title>Delete item?</BaseDialog.Title>
+    <BaseDialog.Description>This can't be undone.</BaseDialog.Description>
+    <BaseDialog.Close render={<Button />}>Cancel</BaseDialog.Close>
+  </BaseDialog.Popup>
+</BaseDialog>
 ```
+
+The parts are reached with dot notation (`BaseDialog.Popup`), which only works in client components. Build dialogs in a `"use client"` file, e.g. your app's themed wrapper.
+
+| Part | Renders | Description |
+|------|---------|-------------|
+| `BaseDialog` | nothing | Groups the parts and holds the open state |
+| `BaseDialog.Trigger` | `<button>` | Opens the dialog. `data-popup-open` while its dialog is open |
+| `BaseDialog.Popup` | `<div>` | The dialog's window, portaled with a backdrop. Centered, with scale and fade transitions. Nested dialogs stack with an offset and scale down |
+| `BaseDialog.Title` | `<h2>` | The heading that names the dialog (`text-xl font-semibold`) |
+| `BaseDialog.Description` | `<p>` | Describes the dialog to assistive technology |
+| `BaseDialog.Close` | `<button>` | Closes the dialog |
+
+Every part takes `className` and `render`. `Trigger` and `Close` also take `nativeButton` (set it to `false` when `render` doesn't render a `<button>`).
+
+`BaseDialog` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` / `defaultOpen` | `boolean` | `false` | Controlled / initial open state |
+| `onOpenChange` | `(open, event) => void` | | Called with the new state and the DOM event that changed it (`undefined` when changed from code) |
+| `onOpenChangeComplete` | `(open) => void` | | Called after the open or close transition ends |
+| `modal` | `boolean \| "trap-focus"` | `true` | `true` traps focus, locks page scroll and blocks outside pointer input. `"trap-focus"` only traps focus. `false` leaves the page usable |
+| `disablePointerDismissal` | `boolean` | `false` | Keeps the dialog open on outside presses |
+| `handle` | `DialogHandle<Payload>` | | Connects triggers outside the dialog and opens it from code (see below) |
+| `triggerId` / `defaultTriggerId` | `string \| null` | | The trigger a controlled / initially open dialog belongs to |
+| `children` | `ReactNode \| ({ payload }) => ReactNode` | | The parts, or a function that gets the payload of the trigger that opened the dialog |
+
+`BaseDialog.Popup` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | Width: `xs` 288px, `sm` 320px, `md` 384px, `lg` 512px. Never wider than the viewport. Other widths go through `className` |
+| `initialFocus` | `DialogFocusTarget` | `true` | The element focused on open: `true` (first tabbable element), `false` (don't move focus), a ref, or a function of the interaction type (`"mouse"`, `"touch"`, `"pen"`, `"keyboard"`) |
+| `finalFocus` | `DialogFocusTarget` | `true` | The element focused on close. `true` is the trigger |
+| `container` | `HTMLElement \| ShadowRoot \| RefObject \| null` | `<body>` | Where the popup is portaled to |
+| `keepMounted` | `boolean` | `false` | Keeps the popup in the DOM while closed |
+| `backdrop` | `boolean` | `true` | Set to `false` for no backdrop. Nested dialogs never render one |
+| `renderBackdrop` | `RenderProp<"div", DialogBackdropState>` | | Style or replace the backdrop: a fixed full-screen black overlay (lighter in light mode, darker in dark mode) with a fade transition |
+| `render` | `RenderProp<"div", DialogPopupState>` | | The state is `{ open, nested, nestedDialogOpen }` |
+
+Data attributes: the popup and backdrop have `data-open` / `data-closed` and `data-starting-style` / `data-ending-style` during transitions. The popup also has `data-nested` (inside another dialog) and `data-nested-dialog-open` (a dialog inside it is open).
+
+**Nested dialogs:** put a `BaseDialog` inside another one's `Popup`. It stacks on top, and the outer popup gets a light overlay while the inner one is open.
+
+#### `createDialogHandle`
+
+Opens one dialog from triggers anywhere on the page, or from code. Each trigger can pass a `payload`, which the dialog's function children receive:
+
+```tsx
+import { BaseDialog, createDialogHandle } from "@omer-x/tailwind-ui-kit/dialog";
+
+const deleteDialog = createDialogHandle<{ id: string, name: string }>();
+
+// triggers anywhere on the page
+<BaseDialog.Trigger handle={deleteDialog} payload={{ id: p.id, name: p.name }} render={<Button />}>Delete</BaseDialog.Trigger>
+
+// one dialog on the page
+<BaseDialog handle={deleteDialog}>
+  {({ payload }) => payload && (
+    <BaseDialog.Popup size="sm">
+      <BaseDialog.Title>Delete {payload.name}?</BaseDialog.Title>
+    </BaseDialog.Popup>
+  )}
+</BaseDialog>
+
+// from code
+deleteDialog.openWithPayload({ id, name });
+```
+
+A `DialogHandle<Payload>` has `open(triggerId?)`, `openWithPayload(payload)`, `close()` and `isOpen`.
+
+- Calls are **ignored while the dialog isn't mounted**. Keep the `BaseDialog` with the handle rendered.
+- Call them **from event handlers or effects, never during render**.
 
 ### `@omer-x/tailwind-ui-kit/layout`
 
