@@ -212,6 +212,29 @@ With `BaseForm`'s `onlyDirty`, give the group an array default (`defaultValues={
 </BaseCheckboxGroup>
 ```
 
+#### `BaseFieldset`
+
+A Base UI [`Fieldset`](https://base-ui.com/react/components/fieldset): a native `<fieldset>` that groups related controls under a stylable legend. The legend is linked to the fieldset (`aria-labelledby`), so screen readers announce it as the group's name.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `legend` | `ReactNode` | | The caption, rendered before the children. Without it, no legend is rendered |
+| `legendClassName` | `string` | | Classes for the legend `<div>` (default `font-semibold`) |
+| `renderLegend` | `RenderProp<"div", FieldsetState>` | | Render another element for the legend (e.g. a heading) |
+| `disabled` | `boolean` | | Disables every control inside, `BaseFormField`s included |
+| `className` | `string` | | Classes for the `<fieldset>` (default `flex min-w-0 flex-col gap-3`) |
+| `render` | `RenderProp<"fieldset", FieldsetState>` | | Render another element for the fieldset |
+| …rest | | | `<fieldset>` props |
+
+Render functions get `FieldsetState`: `{ disabled }`. The fieldset and the legend set `data-disabled` when disabled.
+
+```tsx
+<BaseFieldset legend="Billing address" className="rounded border p-4" legendClassName="border-b pb-2">
+  <BaseFormField name="street" label="Street" schema={Schema.shape.street} />
+  <BaseFormField name="city" label="City" schema={Schema.shape.city} />
+</BaseFieldset>
+```
+
 #### `BaseForm`
 
 A Base UI [`Form`](https://base-ui.com/react/components/form) connected to an action through React's `useActionState`. Actions are made with [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) (v2), which defines the result shape. Install it next to the kit:
@@ -337,6 +360,7 @@ A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label,
 | `schema` | `ZodType` | Source of the HTML constraints applied to the control |
 | `label` | `string` | Label text. No label is rendered when omitted |
 | `control` | `RenderProp<"input", FieldState>` | The input to render, as Base UI's `Field.Control` (so it gets `aria-invalid`, `data-invalid`, … and is validated). Defaults to a plain `<input>`. Pass your themed input here |
+| `children` | `(constraints: FieldConstraints) => ReactNode` | Renders a control that isn't a single `<input>` (e.g. [`BaseAutocomplete`](#baseautocomplete)) instead of `control`. Gets the constraints read from `schema` (`required`, `minLength`, …); pass on the ones the control supports. The control takes the field's `name` by itself |
 | `renderLabel` | `RenderProp<"label", FieldState>` | Style the label |
 | `renderErrors` | `RenderProp<"div", FieldState>` | Style client-side and server-side error messages. Each error is its own element |
 | `className` | `string` | Classes for the field root (a flex column by default) |
@@ -371,6 +395,115 @@ export const UserSchema = z.object({
 ```
 
 The browser can check only the rules that map to HTML attributes (`required`, `minLength`, `maxLength`, `min`, `max`, …). Refinements, transforms, cross-field rules and async checks such as "username taken" only run on the server, and come back as `fieldErrors`. Users can also bypass browser checks, so **the server action must always validate the full schema**. The client constraints only give earlier feedback.
+
+#### `BaseAutocomplete`
+
+A Base UI [`Autocomplete`](https://base-ui.com/react/components/autocomplete): a text input that suggests matching items as you type. The input is free text; choosing an item fills it in. A simple one needs no more than this:
+
+```tsx
+import { BaseAutocomplete } from "@omer-x/tailwind-ui-kit/form";
+
+<BaseAutocomplete items={fruits}>
+  <BaseAutocomplete.Input aria-label="Fruit" className="border border-neutral-300" />
+  <BaseAutocomplete.Popup sideOffset={4} className="rounded-md bg-white py-1 shadow-lg">
+    <BaseAutocomplete.Empty className="px-3 not-empty:py-1.5">No fruits found</BaseAutocomplete.Empty>
+    <BaseAutocomplete.List>
+      {(fruit: string) => (
+        <BaseAutocomplete.Item key={fruit} value={fruit} className="px-3 py-1.5 data-highlighted:bg-blue-600">
+          {fruit}
+        </BaseAutocomplete.Item>
+      )}
+    </BaseAutocomplete.List>
+  </BaseAutocomplete.Popup>
+</BaseAutocomplete>
+```
+
+The parts are reached with dot notation, which only works in client components. Build autocompletes in a `"use client"` file, e.g. your app's themed wrapper.
+
+| Part | Renders | Description |
+|------|---------|-------------|
+| `BaseAutocomplete` | nothing | Groups the parts, holds the input's value and filters `items` |
+| `.Input` | `<input>` | The text input. Takes `size` (`"lg" \| "md" \| "sm" \| "xs"`, default `"md"`), the same sizes as `BaseInput` |
+| `.InputGroup` | `<div>` | Optional. Wraps the input with a trigger and a clear button (`relative flex items-center`). The popup is placed against it |
+| `.Trigger` | `<button>` | Opens the popup. `data-popup-open` while it's open |
+| `.Icon` | `<span>` | A decorative icon, hidden from assistive technology. Bring your own icon as children |
+| `.Clear` | `<button>` | Clears the input. Only rendered while the input has a value (`keepMounted` keeps it) |
+| `.Value` | nothing | The input's value, or a function of it, anywhere inside the root |
+| `.Popup` | `<div>` | The floating container, portaled and positioned. As wide as the input, never taller than the space left (max `24rem`), with scale and fade transitions |
+| `.Status` | `<div>` | A live region for screen readers ("Loading…", "12 results") |
+| `.Empty` | `<div>` | Its children show only when no item matches. Always rendered (it's a live region): style it with `not-empty:` / `empty:` |
+| `.List` | `<div>` | The scrollable list. Children can be a function that renders each filtered item (or group). `data-empty` when nothing matches |
+| `.Item` | `<div>` | An option (`flex items-center gap-2`). `value` is the item. `data-highlighted`, `data-disabled` |
+| `.Group` | `<div>` | A group of items. Pass the group's `items` to use `.Collection` inside |
+| `.GroupLabel` | `<div>` | Names a group |
+| `.Collection` | nothing | Renders the filtered items of the surrounding group with a function |
+| `.Separator` | `<div>` | A `role="separator"` line, with `data-orientation` |
+| `.Row` | `<div>` | A row of items when the root has `grid` |
+
+Every part takes `className` and a `render` prop. Render functions get the part's state (`AutocompleteInputState`, `AutocompleteItemState`, `AutocompletePopupState`, …), which is also set as data attributes: `data-open`, `data-popup-side`, `data-list-empty`, `data-highlighted`, `data-side`, `data-align`, `data-starting-style`, … The input, input group and trigger also carry the field's state (`data-invalid`, `data-dirty`, `data-touched`, `data-filled`, `data-focused`).
+
+`BaseAutocomplete` props:
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `items` | `Item[] \| { items: Item[] }[]` | The items, flat or in groups. Filtered by the input's value and passed to `List`'s function children |
+| `filteredItems` | same as `items` | Items you filtered yourself, shown instead |
+| `filter` | `(item, query, itemToString?) => boolean \| null` | Decides what matches. `null` turns filtering off. Defaults to a case-insensitive "contains" |
+| `limit` | `number` | Shows at most this many matches |
+| `mode` | `"list" \| "both" \| "inline" \| "none"` | `list` (default) filters; `both` also fills the input with the highlighted item; `inline` only fills; `none` does neither |
+| `itemToStringValue` | `(item) => string` | Text of an object item. `{ value, label }` objects use `label` without it |
+| `value` / `defaultValue` | `string` | The input's value, controlled / uncontrolled |
+| `onValueChange` | `(value, event) => void` | Called with the new value and the DOM event (none when changed from code) |
+| `open` / `defaultOpen` | `boolean` | The popup's state |
+| `onOpenChange` | `(open, event) => void` | Called with the new state and the DOM event |
+| `onOpenChangeComplete` | `(open) => void` | Called after the transition ends |
+| `openOnInputClick` | `boolean` | Opens the popup on click |
+| `autoHighlight` | `boolean \| "always"` | Highlights the first match while typing (`"always"`: also on open) |
+| `keepHighlight` | `boolean` | Keeps the highlight when the pointer leaves the list |
+| `highlightItemOnHover` | `boolean` | Default `true`. `false` lets `:hover` and `data-highlighted` differ |
+| `onItemHighlighted` | `(item, { reason, index }) => void` | `reason` is `"keyboard"`, `"pointer"` or `"none"` |
+| `loopFocus` | `boolean` | Default `true`. Arrow keys wrap around the list |
+| `submitOnItemClick` | `boolean` | Submits the form when an item is chosen (e.g. a search box) |
+| `grid` | `boolean` | Items in `Row`s, navigated with all four arrow keys |
+| `inline` | `boolean` | Renders the list in place, without a popup. Use with `open` |
+| `modal` | `boolean` | Locks page scroll and outside pointer input while open |
+| `virtualized` | `boolean` | For lists rendered by a virtualizer (give each item its `index`) |
+| `locale` | `Intl.LocalesArgument` | Locale of the default filter |
+| `name`, `form`, `id`, `required`, `disabled`, `readOnly` | | Form props. Inside `BaseFormField`, the field's `name` is used |
+| `inputRef` | `Ref<HTMLInputElement>` | The hidden input used for validation |
+| `actionsRef` | `RefObject<AutocompleteActions>` | `actionsRef.current?.close()` |
+
+`BaseAutocomplete.Popup` props, besides `<div>` props:
+
+| Prop | Description |
+|------|-------------|
+| `side`, `align` | Placement against the input (group). Default `"bottom"`, `"start"` |
+| `sideOffset`, `alignOffset` | Offsets in pixels, or a function of the placement and sizes |
+| `anchor`, `positionMethod`, `collisionBoundary`, `collisionPadding`, `collisionAvoidance`, `sticky`, `disableAnchorTracking` | Positioning control |
+| `renderPositioner` | Replaces the element that positions the popup, e.g. `<div className="z-50" />` |
+| `container`, `keepMounted` | Portal target (default `<body>`), and keeping the popup in the DOM while closed |
+| `backdrop`, `renderBackdrop` | Renders a `fixed inset-0` backdrop (off by default, use it with `modal`) |
+| `arrow`, `renderArrow`, `arrowPadding` | An arrow pointing at the input. Rendered when `arrow` (its content, e.g. an `<svg>`) or `renderArrow` is given |
+| `finalFocus` | The element focused when the popup closes |
+
+**Your own filtering.** `useAutocompleteFilter(options?)` returns locale-aware matchers (`contains`, `startsWith`, `endsWith`, accent- and case-insensitive by default). Pass one as `filter`, or filter items yourself and pass `filteredItems`:
+
+```tsx
+const filter = useAutocompleteFilter();
+<BaseAutocomplete items={fruits} filter={filter.startsWith}>…</BaseAutocomplete>
+```
+
+**In a form.** Put it in `BaseFormField`'s `children`. The field gives it its `name`, label, validation, server errors and `data-invalid`, and `onlyDirty` sees its value. Only `required` is checked in the browser; other schema rules are checked by the server:
+
+```tsx
+<BaseFormField name="fruit" label="Fruit" schema={Schema.shape.fruit}>
+  {constraints => (
+    <BaseAutocomplete items={fruits} required={constraints.required}>
+      …
+    </BaseAutocomplete>
+  )}
+</BaseFormField>
+```
 
 ### `@omer-x/tailwind-ui-kit/dialog`
 
@@ -679,6 +812,61 @@ Every part takes `className` and `render`.
 `BaseAccordion.Panel` takes `keepMounted` and `hiddenUntilFound` (overriding the accordion's) and `render` (`RenderProp<"div", AccordionPanelState>`, the item's state plus `transitionStatus`).
 
 Data attributes: the item, heading and panel have `data-open` and `data-index`. The trigger has `data-panel-open`. Disabled parts have `data-disabled`. The panel has `data-starting-style` / `data-ending-style` during its transition.
+
+#### `BaseCollapsible`
+
+A Base UI [`Collapsible`](https://base-ui.com/react/components/collapsible): a panel shown or hidden by a button.
+
+```tsx
+import { BaseCollapsible } from "@omer-x/tailwind-ui-kit/disclosure";
+
+<BaseCollapsible>
+  <BaseCollapsible.Trigger className="rounded-md px-3 py-1.5" icon={<ChevronDown />} iconClassName="in-data-panel-open:rotate-180">
+    Recovery keys
+  </BaseCollapsible.Trigger>
+  <BaseCollapsible.Panel>
+    <div className="p-4">alien-bean-pasta</div>
+  </BaseCollapsible.Panel>
+</BaseCollapsible>
+```
+
+Like `BaseAccordion`, the parts use dot notation, so build collapsibles in a `"use client"` file.
+
+| Part | Renders | Description |
+|------|---------|-------------|
+| `BaseCollapsible` | `<div>` | Groups the trigger with the panel and holds whether it is open |
+| `BaseCollapsible.Trigger` | `<button>` | Opens and closes the panel. An inline flex row with a focus outline |
+| `BaseCollapsible.Panel` | `<div>` | The content, with a height transition (shared with Accordion). **Put padding on an element inside it**, so it can shrink to zero |
+
+Every part takes `className` and `render`.
+
+`BaseCollapsible` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` / `defaultOpen` | `boolean` | `false` | Controlled / initial state of the panel |
+| `onOpenChange` | `(open, event) => void` | | Called with the new state and the DOM event that changed it (`undefined` when changed from code) |
+| `disabled` | `boolean` | `false` | Ignores user interaction |
+| `render` | `RenderProp<"div", CollapsibleState>` | | The state is `{ open, disabled }` |
+
+`BaseCollapsible.Trigger` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `icon` | `ReactNode` | | Shown after the text, in a `<span>` with a transform transition. Nothing is rendered without it |
+| `iconClassName` | `string` | | Classes for the icon's `<span>`, e.g. `in-data-panel-open:rotate-180` |
+| `render` | `RenderProp<"button", CollapsibleState>` | | Replaces the button |
+| `nativeButton` | `boolean` | `true` | Set to `false` when `render` doesn't render a `<button>` |
+
+`BaseCollapsible.Panel` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `keepMounted` | `boolean` | `false` | Keeps the closed panel in the DOM |
+| `hiddenUntilFound` | `boolean` | `false` | Keeps the closed panel hidden with `hidden="until-found"`, so the browser's page search finds and opens it. Overrides `keepMounted` |
+| `render` | `RenderProp<"div", CollapsiblePanelState>` | | The state is `{ open, disabled, transitionStatus }` |
+
+Data attributes: the root and panel have `data-open` / `data-closed`. The trigger has `data-panel-open`. Disabled parts have `data-disabled`. The panel has `data-starting-style` / `data-ending-style` during its transition.
 
 ### `@omer-x/tailwind-ui-kit/display`
 

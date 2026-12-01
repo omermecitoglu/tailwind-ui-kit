@@ -5,8 +5,34 @@ export { default as BaseCheckboxGroup } from "./BaseCheckboxGroup";
 export { default as BaseForm } from "./BaseForm";
 export { default as BaseFormField } from "./BaseFormField";
 export { default as useFormMessages } from "./useFormMessages";
-export type { FieldState } from "./BaseFormField";
+export type { FieldConstraints, FieldState } from "./BaseFormField";
 export type { SwitchState } from "./BaseSwitch";
 export type { CheckboxState } from "./BaseCheckbox";
 export type { CheckboxGroupState } from "./BaseCheckboxGroup";
 export type { DisplayedFormMessage, MessageFormatter } from "./FormContext";
+export { default as BaseAutocomplete } from "./BaseAutocomplete";
+export { default as useAutocompleteFilter } from "./useAutocompleteFilter";
+export type { AutocompleteActions, AutocompleteHighlightReason, AutocompleteItemGroup } from "./BaseAutocomplete";
+export type {
+  AutocompleteAlign,
+  AutocompleteInputState,
+  AutocompleteInteractionType,
+  AutocompleteSide,
+} from "./autocompleteTypes";
+export type { AutocompleteClearState } from "./BaseAutocompleteClear";
+export type { AutocompleteItemState } from "./BaseAutocompleteItem";
+export type { AutocompleteListState } from "./BaseAutocompleteList";
+export type {
+  AutocompleteArrowState,
+  AutocompleteBackdropState,
+  AutocompleteCollisionAvoidance,
+  AutocompleteFocusTarget,
+  AutocompleteOffsetFunction,
+  AutocompletePopupState,
+  AutocompletePositionerState,
+} from "./BaseAutocompletePopup";
+export type { AutocompleteSeparatorState } from "./BaseAutocompleteSeparator";
+export type { AutocompleteFilter, UseAutocompleteFilterOptions } from "./useAutocompleteFilter";
+export type { InputSize } from "./inputSizes";
+export { default as BaseFieldset } from "./BaseFieldset";
+export type { FieldsetState } from "./BaseFieldset";

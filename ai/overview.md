@@ -119,6 +119,8 @@ Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `tab
 - `BaseFormField` takes a Zod schema and derives native HTML constraints from it (`@omer-x/zod-to-form-constraints`). The documented pattern (decided in #9) is one Zod object schema per form as the single source of truth: the server action validates all of it, and fields get `Schema.shape.<field>`. Client constraints are only the HTML-mappable subset, so the server always revalidates. `zod` is a peer dependency (`^4`, the range `zod-to-form-constraints` and `next-form-actions` require) because the public `.d.ts` files import its types (#9).
 - `BaseButton` with `type="submit"` is pending while its form submits. It reads both `useFormStatus` (native form actions) and `FormContext` (`BaseForm`).
 - `BaseFormField` renders its control as Base UI's `Field.Control`, so Base UI's `Form` validates it on submit. A plain element would be invisible to it, and the form sets `noValidate` (#65).
+- Controls that aren't a single `<input>` (Autocomplete, and later Select, Combobox, …) go in `BaseFormField`'s `children` function instead of `control`. Base UI's own control registers with the surrounding `Field` (name, label, validation, server errors). It gets the schema's constraints, but only `required` is checked: Base UI validates these controls through a hidden input (#23).
+- Input-like controls share `BaseInput`'s sizes through `src/components/form/inputSizes.ts`.
 
 ## Tooling
 
@@ -129,7 +131,7 @@ Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `tab
 | Tests (Vitest + coverage): unit tests (`*.test.ts`) and every story with its `play` function, all in headless Chromium | `npm test` |
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
-- **Disclosure panels share one transition.** `src/components/disclosure/panelTransition.ts` animates the height through `--disclosure-panel-height`. Each panel maps Base UI's own variable onto it (`[--disclosure-panel-height:var(--accordion-panel-height)]`). Collapsible must reuse it.
+- **Disclosure panels share one transition.** `src/components/disclosure/panelTransition.ts` animates the height through `--disclosure-panel-height`. Each panel maps Base UI's own variable onto it (`[--disclosure-panel-height:var(--accordion-panel-height)]`). Collapsible maps `--collapsible-panel-height` the same way.
 - **Menus share their parts.** Base UI's Context Menu reuses Menu's parts (only Root and Trigger differ), so `src/components/menu/BaseMenu*.tsx` (Popup, items, groups, submenu, …) are built on `@base-ui/react/menu` and attached to `BaseContextMenu`. Menu and Menubar must attach the same parts, not new ones. Item layout lives in `menuItemStyles.ts`.
 - The kit ships no CSS files. Animations use Tailwind utilities (e.g. the ripple uses `starting:` + a transition), never CSS modules or custom `@keyframes`, so apps only need the `@source` line from the README (#6).
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
