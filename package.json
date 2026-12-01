@@ -69,6 +69,7 @@
     "test:watch": "vitest --coverage",
     "dev": "storybook dev -p 3000",
     "build": "tsdown",
+    "postbuild": "node scripts/check-public-types.ts",
     "build-storybook": "storybook build"
   },
   "dependencies": {
