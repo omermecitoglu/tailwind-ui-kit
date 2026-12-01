@@ -93,7 +93,7 @@ Components are grouped by purpose. Put a new component in its category, and crea
 | `providers` | App-wide providers (direction, CSP, toast, tooltip) |
 | `utils` | Composition helpers and kit-owned types |
 
-Only `layout`, `button`, `dialog`, `disclosure`, `display`, `form`, `table`, `page`, `elements`, `hooks` and `utils` exist so far.
+Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `table`, `page`, `elements`, `hooks` and `utils` exist so far.
 
 ## Adding a component
 
@@ -130,6 +130,7 @@ Only `layout`, `button`, `dialog`, `disclosure`, `display`, `form`, `table`, `pa
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
 - **Disclosure panels share one transition.** `src/components/disclosure/panelTransition.ts` animates the height through `--disclosure-panel-height`. Each panel maps Base UI's own variable onto it (`[--disclosure-panel-height:var(--accordion-panel-height)]`). Collapsible must reuse it.
+- **Menus share their parts.** Base UI's Context Menu reuses Menu's parts (only Root and Trigger differ), so `src/components/menu/BaseMenu*.tsx` (Popup, items, groups, submenu, …) are built on `@base-ui/react/menu` and attached to `BaseContextMenu`. Menu and Menubar must attach the same parts, not new ones. Item layout lives in `menuItemStyles.ts`.
 - The kit ships no CSS files. Animations use Tailwind utilities (e.g. the ripple uses `starting:` + a transition), never CSS modules or custom `@keyframes`, so apps only need the `@source` line from the README (#6).
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
 - Storybook's `.storybook/preview.css` defines the `dark` variant as `[data-theme=dark]`. Consumer apps define their own.
