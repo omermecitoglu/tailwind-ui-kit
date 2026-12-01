@@ -134,6 +134,7 @@ A Base UI [`Switch`](https://base-ui.com/react/components/switch) with its label
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `label` | `ReactNode` | | Text next to the switch (required) |
+| `labelClassName` | `string` | | Classes for the `<label>` around the switch and its text (default `flex items-center gap-2 text-sm font-normal`) |
 | `renderThumb` | `RenderProp<"span", SwitchState>` | | Style the thumb |
 | `value` | `string` | `"true"` | Submitted when checked |
 | `uncheckedValue` | `string` | `"false"` | Submitted when unchecked |
@@ -427,6 +428,8 @@ Pagination inside a `<nav>`. It shows previous/next arrows, the first and last p
 | `renderEllipsis` | render prop | Renders an ellipsis (a `<span aria-hidden>`) |
 | `aria-label` | `string` | The navigation's label. Default `"Pagination"` |
 | `previousLabel` / `nextLabel` | `string` | The arrows' accessible names. Default `"Previous page"` / `"Next page"` |
+| `previousContent` / `nextContent` | `ReactNode` | The arrows' content, e.g. icons. Default `«` / `»` |
+| `className` | `string` | Classes for the `<nav>`. Default `flex gap-3` |
 | …rest | `<nav>` props | |
 
 Style the current page with `aria-[current=page]:`.
