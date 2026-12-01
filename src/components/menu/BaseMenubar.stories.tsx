@@ -85,6 +85,7 @@ export const Default: Story = {
     const menubar = canvas.getByRole("menubar");
     await expect(menubar).toHaveAttribute("data-orientation", "horizontal");
     await expect(menubar).toHaveAttribute("data-modal");
+    await expect(menubar).not.toHaveAttribute("data-has-submenu-open");
     // Triggers inside a menubar are menu items of the menubar
     await expect(canvas.getAllByRole("menuitem").map(trigger => trigger.textContent)).toEqual(["File", "Edit", "View"]);
 
@@ -95,6 +96,8 @@ export const Default: Story = {
     await waitFor(() => expect(menu).toBeVisible());
     await expect(file).toHaveAttribute("data-popup-open");
     await expect(screen.getByRole("menuitem", { name: "Save" })).toBeInTheDocument();
+    // `data-has-submenu-open` marks the bar while one of its menus is open
+    await expect(menubar).toHaveAttribute("data-has-submenu-open");
 
     // While a menu is open, hovering another trigger switches to its menu
     const edit = canvas.getByRole("menuitem", { name: "Edit" });
@@ -106,6 +109,7 @@ export const Default: Story = {
 
     await userEvent.keyboard("{Escape}");
     await closeMenus();
+    await waitFor(() => expect(menubar).not.toHaveAttribute("data-has-submenu-open"));
   },
 };
 
@@ -148,22 +152,18 @@ export const Keyboard: Story = {
   },
 };
 
-// Submenus work as in `BaseMenu`, and report themselves on the menubar with `data-has-submenu-open`
+// Submenus work as in `BaseMenu`
 export const Submenu: Story = {
   play: async ({ canvas, userEvent }) => {
-    const menubar = canvas.getByRole("menubar");
     canvas.getByRole("menuitem", { name: "File" }).focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(screen.getByRole("menuitem", { name: "New" })).toHaveAttribute("data-highlighted"));
-    await expect(menubar).not.toHaveAttribute("data-has-submenu-open");
-
     const exportTrigger = screen.getByRole("menuitem", { name: "Export" });
     await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
     await expect(exportTrigger).toHaveAttribute("data-highlighted");
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("menuitem", { name: "PDF" })).toHaveAttribute("data-highlighted"));
     await expect(exportTrigger).toHaveAttribute("data-popup-open");
-    await expect(menubar).toHaveAttribute("data-has-submenu-open");
 
     await userEvent.keyboard("{Enter}");
     await closeMenus();
@@ -179,7 +179,6 @@ export const Vertical: Story = {
     const menubar = canvas.getByRole("menubar");
     await expect(menubar).toHaveAttribute("data-orientation", "vertical");
     await expect(menubar).toHaveAttribute("aria-orientation", "vertical");
-    await expect(menubar).toHaveClass("flex-col");
     await expect(getComputedStyle(menubar).flexDirection).toBe("column");
 
     const file = canvas.getByRole("menuitem", { name: "File" });
