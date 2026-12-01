@@ -15,7 +15,7 @@ type BaseSelectItemIndicatorProps = ComponentProps<"span"> & {
 
 /**
  * Marks the selected item (e.g. a check mark). Only rendered while the item is selected.
- * Renders a `<span>`, hidden from assistive technology. Bring your own icon as children.
+ * Renders a `<span>`. Bring your own icon as children, with `aria-hidden` so it stays out of the item's accessible name.
  */
 const BaseSelectItemIndicator = (props: BaseSelectItemIndicatorProps) => (
   <Select.ItemIndicator {...props} />

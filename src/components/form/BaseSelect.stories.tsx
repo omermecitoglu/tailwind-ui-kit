@@ -27,7 +27,7 @@ const labelStyles = "text-sm font-medium text-neutral-700";
 
 // Icons are your own: the kit bundles none
 const chevron = <BaseSelect.Icon className="text-neutral-500">▾</BaseSelect.Icon>;
-const check = <BaseSelect.ItemIndicator keepMounted className="w-4 data-[selected=false]:invisible">✓</BaseSelect.ItemIndicator>;
+const check = <BaseSelect.ItemIndicator keepMounted className="w-4 not-data-selected:invisible"><span aria-hidden>✓</span></BaseSelect.ItemIndicator>;
 
 const fruits = {
   apple: "Apple",
@@ -82,7 +82,11 @@ export const Default: Story = {
     await userEvent.click(trigger);
     // The popup fades in from `opacity: 0`, so visibility is only reached after the transition
     await waitFor(() => expect(screen.getByRole("listbox")).toBeVisible());
-    await expect(screen.getAllByRole("option").map(option => option.textContent)).toEqual(Object.values(fruits));
+    const options = screen.getAllByRole("option");
+    await expect(options).toHaveLength(Object.keys(fruits).length);
+    for (const [index, label] of Object.values(fruits).entries()) {
+      await expect(options[index]).toHaveAccessibleName(label);
+    }
     await expect(trigger).toHaveAttribute("data-popup-open");
     // Callbacks get the DOM event, not Base UI's event details (#55)
     await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event));
@@ -174,7 +178,8 @@ export const Groups: Story = {
     // Each group is named by its label and holds its own items
     const vegetables = screen.getByRole("group", { name: "Vegetables" });
     await expect(vegetables).toContainElement(screen.getByRole("option", { name: "Carrot" }));
-    await expect(screen.getByRole("separator")).toBeInTheDocument();
+    // A listbox can't hold separators, so the separator is `role="presentation"`
+    await expect(screen.getByRole("listbox").querySelector("[data-orientation=horizontal]")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("option", { name: "Celery" }));
     // Grouped `items` give the label of the selected value too

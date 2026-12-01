@@ -13,7 +13,10 @@ type BaseSelectSeparatorProps = ComponentProps<"div"> & {
   orientation?: "horizontal" | "vertical",
 };
 
-/** A line between items or groups. Renders a `<div>` with `role="separator"` and `data-orientation`. */
+/**
+ * A line between items or groups. Renders a `<div>` with `data-orientation`,
+ * and `role="presentation"` (a listbox can't hold separators).
+ */
 const BaseSelectSeparator = (props: BaseSelectSeparatorProps) => (
   <Select.Separator {...props} />
 );
