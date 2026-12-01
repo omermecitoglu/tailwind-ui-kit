@@ -231,7 +231,7 @@ export const LinkItems: Story = {
       <BaseMenu.Trigger render={<Button />}>Account</BaseMenu.Trigger>
       <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
         <BaseMenu.LinkItem className={itemStyles} render={<RouterLink to="#profile" />}>Profile</BaseMenu.LinkItem>
-        <BaseMenu.LinkItem className={itemStyles} href="#settings" closeOnClick>Settings</BaseMenu.LinkItem>
+        <BaseMenu.LinkItem className={itemStyles} href="#settings">Settings</BaseMenu.LinkItem>
       </BaseMenu.Popup>
     </BaseMenu>
   ),
@@ -242,9 +242,7 @@ export const LinkItems: Story = {
     await expect(profile).toHaveAttribute("href", "#profile");
     await expect(profile).toHaveAttribute("data-router-link");
     await expect(screen.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "#settings");
-
-    await userEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
-    await closeMenu();
+    // Links aren't clicked: the test page has `<base target="_parent">`, so following one closes the test runner
   },
 };
 
