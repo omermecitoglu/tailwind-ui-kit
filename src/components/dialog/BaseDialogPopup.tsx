@@ -1,8 +1,8 @@
 "use client";
 import { Dialog } from "@base-ui/react/dialog";
 import { cn } from "cn";
+import { type ComponentProps, type RefObject, cloneElement, isValidElement } from "react";
 import type { RenderProp } from "../../utils/render";
-import type { ComponentProps, RefObject } from "react";
 
 export type DialogPopupState = {
   open: boolean,
@@ -43,6 +43,7 @@ type BaseDialogPopupProps = ComponentProps<"div"> & {
   keepMounted?: boolean,
   /** Set to `false` to render no backdrop. Nested dialogs render none either way. */
   backdrop?: boolean,
+  /** A `className` on the element replaces the kit's conflicting classes (e.g. `opacity-50`). */
   renderBackdrop?: RenderProp<"div", DialogBackdropState>,
 };
 
@@ -53,6 +54,15 @@ const sizes = {
   lg: "w-lg",
 };
 
+/**
+ * Base UI only joins the `className` of a `render` element with the part's own, so conflicting
+ * Tailwind classes would win by their order in the CSS. Moves it into `cn` instead, last so it wins (#14).
+ */
+function splitClassName(render: RenderProp<"div", DialogBackdropState> | undefined) {
+  if (!isValidElement<{ className?: string }>(render) || !render.props.className) return { render, className: undefined };
+  return { render: cloneElement(render, { className: undefined }), className: render.props.className };
+}
+
 /** The dialog's window, with its portal and backdrop. Renders a `<div>`. */
 const BaseDialogPopup = ({
   size = "md",
@@ -62,52 +72,56 @@ const BaseDialogPopup = ({
   renderBackdrop,
   className,
   ...otherProps
-}: BaseDialogPopupProps) => (
-  <Dialog.Portal container={container} keepMounted={keepMounted}>
-    {backdrop && (
-      <Dialog.Backdrop
-        render={renderBackdrop}
+}: BaseDialogPopupProps) => {
+  const backdropElement = splitClassName(renderBackdrop);
+  return (
+    <Dialog.Portal container={container} keepMounted={keepMounted}>
+      {backdrop && (
+        <Dialog.Backdrop
+          render={backdropElement.render}
+          className={cn(
+            "fixed",
+            "inset-0",
+            "min-h-dvh",
+            "bg-black",
+            "opacity-20",
+            "transition-all",
+            "duration-150",
+            "data-ending-style:opacity-0",
+            "data-starting-style:opacity-0",
+            "dark:opacity-70",
+            "supports-[-webkit-touch-callout:none]:absolute",
+            backdropElement.className,
+          )}
+        />
+      )}
+      <Dialog.Popup
+        {...otherProps}
         className={cn(
           "fixed",
-          "inset-0",
-          "min-h-dvh",
-          "bg-black",
-          "opacity-20",
+          "top-[calc(50%+1.25rem*var(--nested-dialogs))]",
+          "left-1/2",
+          "-mt-8",
+          sizes[size],
+          "max-w-[calc(100vw-3rem)]",
+          "-translate-x-1/2",
+          "-translate-y-1/2",
+          "scale-[calc(1-0.1*var(--nested-dialogs))]",
           "transition-all",
           "duration-150",
+          "data-ending-style:scale-90",
           "data-ending-style:opacity-0",
+          "data-nested-dialog-open:after:absolute",
+          "data-nested-dialog-open:after:inset-0",
+          "data-nested-dialog-open:after:rounded-[inherit]",
+          "data-nested-dialog-open:after:bg-black/5",
+          "data-starting-style:scale-90",
           "data-starting-style:opacity-0",
-          "dark:opacity-70",
-          "supports-[-webkit-touch-callout:none]:absolute",
+          className,
         )}
       />
-    )}
-    <Dialog.Popup
-      {...otherProps}
-      className={cn(
-        "fixed",
-        "top-[calc(50%+1.25rem*var(--nested-dialogs))]",
-        "left-1/2",
-        "-mt-8",
-        sizes[size],
-        "max-w-[calc(100vw-3rem)]",
-        "-translate-x-1/2",
-        "-translate-y-1/2",
-        "scale-[calc(1-0.1*var(--nested-dialogs))]",
-        "transition-all",
-        "duration-150",
-        "data-ending-style:scale-90",
-        "data-ending-style:opacity-0",
-        "data-nested-dialog-open:after:absolute",
-        "data-nested-dialog-open:after:inset-0",
-        "data-nested-dialog-open:after:rounded-[inherit]",
-        "data-nested-dialog-open:after:bg-black/5",
-        "data-starting-style:scale-90",
-        "data-starting-style:opacity-0",
-        className,
-      )}
-    />
-  </Dialog.Portal>
-);
+    </Dialog.Portal>
+  );
+};
 
 export default BaseDialogPopup;
