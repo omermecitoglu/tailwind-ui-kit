@@ -4,12 +4,13 @@ import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 // Tests run in a real browser: forms, validation and layout depend on real browser behavior
-const browser = {
+// A function, because Vitest names each project's browser instance in place
+const browser = () => ({
   enabled: true,
   headless: true,
   provider: playwright(),
   instances: [{ browser: "chromium" as const }],
-};
+});
 
 export default defineConfig({
   test: {
@@ -23,7 +24,7 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["src/**/*.test.ts"],
-          browser,
+          browser: browser(),
         },
       },
       {
@@ -32,7 +33,7 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: path.join(import.meta.dirname, ".storybook") })],
         test: {
           name: "storybook",
-          browser,
+          browser: browser(),
         },
       },
     ],
