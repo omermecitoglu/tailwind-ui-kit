@@ -52,7 +52,7 @@ Base UI's part-per-element API is too verbose for everyday use. A simple dialog 
 - **Sizes** are `"lg" | "md" | "sm" | "xs"`, defaulting to `"md"`.
 - **Icons** are never bundled. Every icon slot is an optional `ReactNode` prop (e.g. `spinner`) that consumers provide, usually in their themed wrapper. When one is missing, nothing is rendered, and the state stays visible through a data attribute (`data-pending`, `data-checked`, …). The kit has no icon library dependency.
 - **No variants.** The kit doesn't define variant names (`primary`, `danger`, …). Apps define variants in their wrappers.
-- **Popup handles.** Every popup-like component (Dialog, Alert Dialog, Drawer, Popover, Menu, …) offers the same handle API: `create<Name>Handle<Payload>()` returns a kit-owned handle with `open`, `openWithPayload`, `close` and `isOpen`. Its root and detached triggers take `handle`, triggers take `payload`, and the root's children can be a function of `{ payload }`.
+- **Popup handles.** Every popup-like component (Dialog, Alert Dialog, Drawer, Popover, Menu, …) offers the same handle API: `create<Name>Handle<Payload>()` returns a kit-owned handle with `open`, `openWithPayload`, `close` and `isOpen`. Its root and detached triggers take `handle`, triggers take `payload`, and the root's children can be a function of `{ payload }`. Popups anchored to a trigger (Menu) have no `openWithPayload` and `open(triggerId)` needs a trigger id: Base UI can't place them without one. Their handle types carry `Payload` through a type-only symbol key.
 - **Client components.** Every exported component is a client component and its file starts with `"use client"`. `src/components/client-directive.test.ts` fails for any `.tsx` file under `src/components` (stories aside) without it, internal `Just*` elements included.
 - **One component per file**, exported as the default export, named after the file.
 - **Breaking changes update `MIGRATION.md` in the same PR**, with a before/after section and a short reason. The guide ships with the package (see #60).
@@ -93,7 +93,7 @@ Components are grouped by purpose. Put a new component in its category, and crea
 | `providers` | App-wide providers (direction, CSP, toast, tooltip) |
 | `utils` | Composition helpers and kit-owned types |
 
-Only `layout`, `button`, `dialog`, `disclosure`, `display`, `form`, `table`, `page`, `elements`, `hooks` and `utils` exist so far.
+Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `table`, `page`, `elements`, `hooks` and `utils` exist so far.
 
 ## Adding a component
 
@@ -132,6 +132,7 @@ Only `layout`, `button`, `dialog`, `disclosure`, `display`, `form`, `table`, `pa
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
 - **Disclosure panels share one transition.** `src/components/disclosure/panelTransition.ts` animates the height through `--disclosure-panel-height`. Each panel maps Base UI's own variable onto it (`[--disclosure-panel-height:var(--accordion-panel-height)]`). Collapsible maps `--collapsible-panel-height` the same way.
+- **Menu folds `FilterProvider` into its roots.** `BaseMenu` and `BaseMenu.Submenu` take `filterable` plus the filter props (`query`, not Base UI's `value`, to avoid a clash with radio values) and wrap themselves in `Menu.FilterProvider` (`splitFilterProps` in `src/components/menu/menuTypes.ts`). Checkbox and radio item indicators are props (`icon`, `renderIndicator`, `keepIndicatorMounted`), like `BaseCheckbox`.
 - The kit ships no CSS files. Animations use Tailwind utilities (e.g. the ripple uses `starting:` + a transition), never CSS modules or custom `@keyframes`, so apps only need the `@source` line from the README (#6).
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
 - Storybook's `.storybook/preview.css` defines the `dark` variant as `[data-theme=dark]`. Consumer apps define their own.
