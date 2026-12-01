@@ -123,6 +123,7 @@ Only `layout`, `button`, `dialog`, `menu`, `overlay`, `providers`, `navigation`,
 - `BaseSlider` gets its `min` / `max` from the schema through `Number(constraints.min)`: `FieldConstraints` types them as input attributes (`number | string`), and the slider takes numbers. Each thumb's `<input type="range">` submits under the field's name, so a range sends one value per thumb.
 - Select scroll arrows default to no content: the kit passes `null` children so Base UI's `▲`/`▼` glyphs never show (icons are never bundled).
 - Input-like controls share `BaseInput`'s sizes through `src/components/form/inputSizes.ts`.
+- `BaseNumberField` is a control with its own `<input>`, so it goes in `BaseFormField`'s `children` (the native field label still points at its input). Its stepper buttons are squares as tall as the input (`numberFieldButtonClassName(size)` in `numberFieldStyles.ts`). A hidden `<input type="number">` submits the value and carries `min` / `max` / `step` / `required` for validation.
 - Items of a group control (`BaseRadio`) render their `<label>` as Base UI's `Field.Item`. It gives each item its own label context, so inside `BaseFormField` the field label names the group and every item keeps its own name. `Field.Item` throws outside a `Field.Root`, so `BaseRadioGroup` adds a `contents` one unless `InsideFieldContext` (set by `FieldRoot`) says a field already wraps it.
 
 ## Tooling
