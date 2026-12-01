@@ -268,6 +268,7 @@ const RatingForm = () => {
         label="Rating"
         schema={ratingSchema}
         renderLabel={<div className="text-sm font-medium" />}
+        nativeLabel={false}
         renderErrors={<p className="text-sm text-red-600" />}
       >
         {constraints => (

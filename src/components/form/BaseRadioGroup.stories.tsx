@@ -195,6 +195,7 @@ const PlanForm = () => {
         label="Plan"
         schema={z.enum(["free", "pro", "team"])}
         renderLabel={<div className="text-sm font-medium" />}
+        nativeLabel={false}
         renderErrors={<p className="text-sm text-red-600" />}
       >
         {constraints => (
