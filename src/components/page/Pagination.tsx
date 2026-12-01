@@ -18,8 +18,14 @@ type PaginationProps = Omit<ComponentProps<"nav">, "children"> & PaginationOptio
   renderButton?: ComponentProps<typeof JustButton>["render"],
   /** Renders an ellipsis (a `<span>`) */
   renderEllipsis?: ComponentProps<typeof JustSpan>["render"],
+  /** The previous arrow's accessible name. */
   previousLabel?: string,
+  /** The next arrow's accessible name. */
   nextLabel?: string,
+  /** The previous arrow's content, e.g. an icon. Default `«` */
+  previousContent?: ReactNode,
+  /** The next arrow's content, e.g. an icon. Default `»` */
+  nextContent?: ReactNode,
 };
 
 const PaginationItemView = ({
@@ -29,10 +35,14 @@ const PaginationItemView = ({
   renderEllipsis,
   previousLabel,
   nextLabel,
+  previousContent,
+  nextContent,
 }: Pick<PaginationProps, "renderLink" | "renderButton" | "renderEllipsis"> & {
   item: PaginationItem,
   previousLabel: string,
   nextLabel: string,
+  previousContent: ReactNode,
+  nextContent: ReactNode,
 }) => {
   switch (item.type) {
     case "ellipsis":
@@ -45,7 +55,7 @@ const PaginationItemView = ({
     case "previous":
     case "next": {
       const label = item.type === "previous" ? previousLabel : nextLabel;
-      const children = item.type === "previous" ? "«" : "»";
+      const children = item.type === "previous" ? previousContent : nextContent;
       if (item.disabled) {
         return <JustButton render={renderButton} type="button" aria-label={label} disabled>{children}</JustButton>;
       }
@@ -75,6 +85,8 @@ const Pagination = ({
   renderEllipsis,
   previousLabel = "Previous page",
   nextLabel = "Next page",
+  previousContent = "«",
+  nextContent = "»",
   className,
   ...otherProps
 }: PaginationProps) => {
@@ -90,6 +102,8 @@ const Pagination = ({
           renderEllipsis={renderEllipsis}
           previousLabel={previousLabel}
           nextLabel={nextLabel}
+          previousContent={previousContent}
+          nextContent={nextContent}
         />
       ))}
     </nav>
