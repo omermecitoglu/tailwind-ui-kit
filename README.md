@@ -1320,7 +1320,7 @@ Every part takes `className` and `render`.
 | `keepMounted` | `boolean` | `false` | Keeps the panel in the DOM, hidden, while its tab is inactive |
 | `render` | `RenderProp<"div", TabsPanelState>` | | The state adds `hidden` and `transitionStatus` |
 
-Data attributes: every part has `data-orientation` and `data-activation-direction` (`left`, `right`, `up`, `down` or `none`: where the active tab moved). The active tab has `data-active`, a disabled one `data-disabled`. Panels have `data-index`, `data-hidden` while inactive (with `keepMounted`), and `data-starting-style` / `data-ending-style` during its transition.
+Data attributes: every part has `data-orientation` and `data-activation-direction` (`left`, `right`, `up`, `down` or `none`: where the active tab moved). The active tab has `data-active`, a disabled one `data-disabled`. Panels have `data-index`, `data-hidden` while inactive (with `keepMounted`), and `data-starting-style` / `data-ending-style` during their transition.
 
 ### `@omer-x/tailwind-ui-kit/disclosure`
 
