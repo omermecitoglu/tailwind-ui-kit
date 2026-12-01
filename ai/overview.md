@@ -122,6 +122,7 @@ Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `tab
 - Controls that aren't a single `<input>` (Autocomplete, Select, and later Combobox, …) go in `BaseFormField`'s `children` function instead of `control`. Base UI's own control registers with the surrounding `Field` (name, label, validation, server errors). It gets the schema's constraints, but only `required` is checked: Base UI validates these controls through a hidden input (#23).
 - Select scroll arrows default to no content: the kit passes `null` children so Base UI's `▲`/`▼` glyphs never show (icons are never bundled).
 - Input-like controls share `BaseInput`'s sizes through `src/components/form/inputSizes.ts`.
+- Items of a group control (`BaseRadio`) render their `<label>` as Base UI's `Field.Item`. It gives each item its own label context, so inside `BaseFormField` the field label names the group and every item keeps its own name. `Field.Item` throws outside a `Field.Root`, so `BaseRadioGroup` adds a `contents` one unless `InsideFieldContext` (set by `FieldRoot`) says a field already wraps it.
 
 ## Tooling
 
@@ -133,8 +134,9 @@ Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `tab
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
 - **Disclosure panels share one transition.** `src/components/disclosure/panelTransition.ts` animates the height through `--disclosure-panel-height`. Each panel maps Base UI's own variable onto it (`[--disclosure-panel-height:var(--accordion-panel-height)]`). Collapsible maps `--collapsible-panel-height` the same way.
+- **Buttons share their sizes.** `BaseButton` and `BaseToggle` take their layout, sizes, focus ring and cursor from `buttonClassName(size, iconOnly, className)` in `src/components/button/buttonStyles.ts`, and both ripple through `useRipples`.
 - **Bars share their styles.** Meter and Progress use `src/components/display/barStyles.ts` for the track (`barTrackClassName(size)`) and the indicator (`barIndicatorClassName`), so both look and size the same.
-- **Menus share their parts.** Base UI's Context Menu reuses Menu's parts (only Root and Trigger differ), so `src/components/menu/BaseMenu*.tsx` (Popup, items, groups, submenu, …) are built on `@base-ui/react/menu` and attached to `BaseContextMenu`. Menu and Menubar must attach the same parts, not new ones. Item layout lives in `menuItemStyles.ts`.
+- **Menus share their parts.** Base UI's Context Menu reuses Menu's parts (only Root and Trigger differ), so `src/components/menu/BaseMenu*.tsx` (Popup, items, groups, submenu, …) are built on `@base-ui/react/menu` and attached to `BaseContextMenu`. `BaseMenu` attaches the same parts, not new ones. `BaseMenubar` adds no menu parts: Base UI's Menu detects the menubar by context, so `BaseMenu` is reused as is and attached as `BaseMenubar.Menu`. Item layout lives in `menuItemStyles.ts`.
 - **Menu folds `FilterProvider` into its roots.** `BaseMenu` and `BaseMenu.Submenu` take `filterable` plus the filter props (`query`, not Base UI's `value`, to avoid a clash with radio values) and wrap themselves in `Menu.FilterProvider` (`splitFilterProps` in `src/components/menu/menuTypes.ts`).
 - The kit ships no CSS files. Animations use Tailwind utilities (e.g. the ripple uses `starting:` + a transition), never CSS modules or custom `@keyframes`, so apps only need the `@source` line from the README (#6).
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.

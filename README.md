@@ -113,6 +113,61 @@ A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a 
 <Button render={<Link href="/products/new" />} nativeButton={false}>New product</Button>
 ```
 
+#### `BaseToggle`
+
+A Base UI [`Toggle`](https://base-ui.com/react/components/toggle): a two-state button that is pressed or not. It shares `BaseButton`'s sizes and ripple effect.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `pressed` | `boolean` | | Whether it's pressed, when controlled |
+| `defaultPressed` | `boolean` | `false` | Whether it's pressed at first |
+| `onPressedChange` | `(pressed: boolean, event: Event) => void` | | Called with the new state and the DOM event that changed it |
+| `value` | `string` | | Identifies the toggle inside a `BaseToggleGroup` |
+| `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | Same heights, padding, font sizes and gaps as `BaseButton` |
+| `iconOnly` | `boolean` | `false` | A square toggle for a single icon. Requires `aria-label` |
+| `render` | `RenderProp<"button", ToggleState>` | | Render another element. The state is `{ pressed, disabled }` |
+| `nativeButton` | `boolean` | `true` | Set to `false` when `render` doesn't render a `<button>` |
+| …rest | `<button>` props | | `disabled`, `onClick`, `aria-label`, … (`type` is always `"button"`) |
+
+It sets `aria-pressed`, plus `data-pressed` while pressed, `data-disabled` and `data-icon-only`. Style the pressed look with `data-pressed:`. The ripple is skipped when `onClick` calls `preventDefault()`.
+
+```tsx
+<BaseToggle
+  iconOnly
+  aria-label="Favorite"
+  className="border border-neutral-400 data-pressed:bg-neutral-700 data-pressed:text-white"
+>
+  <StarIcon />
+</BaseToggle>
+```
+
+#### `BaseToggleGroup`
+
+A Base UI [`Toggle Group`](https://base-ui.com/react/components/toggle-group): shared state for the `BaseToggle`s inside it. Give every toggle a `value`. By default pressing one releases the others; arrow keys move focus between them.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `readonly string[]` | | The `value`s of the pressed toggles, when controlled |
+| `defaultValue` | `readonly string[]` | | The `value`s of the toggles pressed at first |
+| `onValueChange` | `(value: string[], event: Event) => void` | | Called with the pressed `value`s and the DOM event that changed them |
+| `multiple` | `boolean` | `false` | Lets several toggles be pressed at once |
+| `disabled` | `boolean` | `false` | Disables every toggle in the group |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Arrow-key direction, and the layout direction |
+| `loopFocus` | `boolean` | `true` | Moves focus from the last toggle back to the first with the arrow keys |
+| `className` | `string` | | Classes for the group `<div>` (default `flex`, `flex-col` when vertical) |
+| `render` | `RenderProp<"div", ToggleGroupState>` | | Render another element for the group |
+| …rest | `<div>` props | | Name the group with `aria-label` or `aria-labelledby` |
+
+Render functions get `ToggleGroupState`: `{ disabled, multiple, orientation }`. The group has `role="group"` and sets `data-orientation`, `data-disabled` and `data-multiple`. Each toggle keeps its own `data-pressed` / `data-disabled`.
+
+```tsx
+<BaseToggleGroup aria-label="Text alignment" defaultValue={["left"]} className="gap-1">
+  <Toggle value="left">Left</Toggle>
+  <Toggle value="center">Center</Toggle>
+  <Toggle value="right">Right</Toggle>
+</BaseToggleGroup>
+```
+
 ### `@omer-x/tailwind-ui-kit/form`
 
 #### `BaseInput`
@@ -210,6 +265,67 @@ With `BaseForm`'s `onlyDirty`, give the group an array default (`defaultValues={
   <BaseCheckbox value="email" label="Email" />
   <BaseCheckbox value="sms" label="SMS" />
 </BaseCheckboxGroup>
+```
+
+#### `BaseRadioGroup`
+
+A Base UI [`Radio Group`](https://base-ui.com/react/components/radio-group): shared state for the `BaseRadio`s inside it. Only one radio is selected at a time, and its `value` is submitted under the group's `name`. Arrow keys move the selection.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `name` | `string` | | Submitted name of the group |
+| `value` | `string` | | The `value` of the selected radio, when controlled |
+| `defaultValue` | `string` | | The `value` of the radio selected at first |
+| `onValueChange` | `(value: string, event: Event) => void` | | Called with the selected `value` and the DOM event that changed it |
+| `disabled` | `boolean` | | Disables every radio in the group |
+| `readOnly` | `boolean` | | Keeps the selection from changing |
+| `required` | `boolean` | | A radio must be selected before the form submits |
+| `form` | `string` | | The `id` of a `<form>` to submit with, when the group isn't inside it |
+| `inputRef` | `Ref<HTMLInputElement>` | | The hidden `<input>` of the selected (or first enabled) radio |
+| `className` | `string` | | Classes for the group `<div>` (default `flex flex-col gap-2`) |
+| `render` | `RenderProp<"div", RadioGroupState>` | | Render another element for the group |
+| …rest | | | `<div>` props. Give the group an accessible name with `aria-label` or `aria-labelledby` (inside `BaseFormField`, its `label` names the group) |
+
+Render functions get `RadioGroupState`: `{ disabled, readOnly, required }`. The group sets `data-disabled`, `data-readonly` and `data-required`.
+
+Inside `BaseForm`, use it alone with a `name`, or in `BaseFormField`'s `children` to get the field's name, label, `required` from the schema and server errors. With `onlyDirty`, give it a string default (`defaultValues={{ plan: "free" }}`). It is sent only when the selection differs from it.
+
+```tsx
+<BaseFormField name="plan" label="Plan" schema={Schema.shape.plan}>
+  {constraints => (
+    <BaseRadioGroup required={constraints.required} defaultValue="free">
+      <BaseRadio value="free" label="Free" />
+      <BaseRadio value="pro" label="Pro" />
+    </BaseRadioGroup>
+  )}
+</BaseFormField>
+```
+
+#### `BaseRadio`
+
+A Base UI [`Radio`](https://base-ui.com/react/components/radio-group) with its label, for use inside `BaseRadioGroup`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `ReactNode` | | Text next to the radio (required) |
+| `value` | `string` | | Submitted under the group's `name` when selected (required) |
+| `labelClassName` | `string` | | Classes for the `<label>` around the radio and its text (default `flex items-center gap-2 text-sm font-normal`) |
+| `icon` | `ReactNode` | | Shown inside the radio when selected, e.g. a dot (`<span className="size-1.5 rounded-full bg-white" />`). The kit bundles none |
+| `renderIndicator` | `RenderProp<"span", RadioState>` | | Style the indicator that holds the icon |
+| `keepIndicatorMounted` | `boolean` | `false` | Keep the indicator in the DOM when not selected (e.g. to animate it out) |
+| `className` | `string` | | Classes for the radio (default is a `size-4` `rounded-full` box with a focus ring offset) |
+| `render` | `RenderProp<"span", RadioState>` | | Render another element for the radio |
+| …rest | | | `disabled`, `readOnly`, `required`, `inputRef`, `nativeButton`, and `<span>` props |
+
+Render functions get `RadioState`: `{ checked, disabled, readOnly, required }`. The radio and the indicator set `data-checked` / `data-unchecked`, `data-disabled`, `data-readonly` and `data-required`. The indicator also sets `data-starting-style` / `data-ending-style` while it enters and leaves. The `<label>` sets `data-disabled` when the radio itself is `disabled`.
+
+```tsx
+<BaseRadio
+  value="pro"
+  label="Pro"
+  className="border border-neutral-400 data-checked:border-blue-600 data-checked:bg-blue-600"
+  icon={<span className="size-1.5 rounded-full bg-white" />}
+/>
 ```
 
 #### `BaseFieldset`
@@ -971,6 +1087,50 @@ A `MenuHandle<Payload>` has `open(triggerId)`, `close()` and `isOpen`. Unlike th
 - Calls are **ignored while the menu isn't mounted**. Keep the `BaseMenu` with the handle rendered.
 - Call them **from event handlers or effects, never during render**.
 
+#### `BaseMenubar`
+
+A Base UI [`Menubar`](https://base-ui.com/react/components/menubar): an application menu bar holding several `BaseMenu`s. Once one menu is open, hovering another trigger switches to its menu, and the arrow keys move between the triggers. `BaseMenu` is attached as `BaseMenubar.Menu`, so one import is enough:
+
+```tsx
+import { BaseMenubar } from "@omer-x/tailwind-ui-kit/menu";
+
+<BaseMenubar className="gap-1 rounded-md border p-1">
+  <BaseMenubar.Menu>
+    <BaseMenubar.Menu.Trigger className="rounded px-3 py-1 data-popup-open:bg-neutral-200">File</BaseMenubar.Menu.Trigger>
+    <BaseMenubar.Menu.Popup sideOffset={6} className="rounded-md border bg-white shadow-lg">
+      <BaseMenubar.Menu.Item className="data-highlighted:bg-neutral-100" onClick={save}>Save</BaseMenubar.Menu.Item>
+    </BaseMenubar.Menu.Popup>
+  </BaseMenubar.Menu>
+  <BaseMenubar.Menu>
+    <BaseMenubar.Menu.Trigger className="rounded px-3 py-1 data-popup-open:bg-neutral-200">Edit</BaseMenubar.Menu.Trigger>
+    <BaseMenubar.Menu.Popup sideOffset={6} className="rounded-md border bg-white shadow-lg">
+      <BaseMenubar.Menu.Item className="data-highlighted:bg-neutral-100" onClick={undo}>Undo</BaseMenubar.Menu.Item>
+    </BaseMenubar.Menu.Popup>
+  </BaseMenubar.Menu>
+</BaseMenubar>
+```
+
+`<BaseMenu>` inside a `<BaseMenubar>` works the same. Every menu part (`Popup`, items, submenus, …) behaves as described for `BaseMenu`, with these differences:
+
+- Triggers are items of the menubar (`role="menuitem"`), with one tab stop for the whole bar.
+- Popups open below a horizontal menubar's triggers and start-aligned (`side="bottom"`, `align="start"`), or beside a vertical one's.
+- The menubar's `modal` and `disabled` apply to every menu in it. `BaseMenu`'s own `modal` is ignored there.
+
+| Part | Renders | Description |
+|------|---------|-------------|
+| `BaseMenubar` | `<div>` | The bar (`role="menubar"`, `flex`, `flex-col` when vertical). `data-orientation`, `data-modal`, `data-has-submenu-open` (one of its menus is open) |
+| `BaseMenubar.Menu` | nothing | `BaseMenu`, with all its parts (`BaseMenubar.Menu.Trigger`, `BaseMenubar.Menu.Popup`, …) |
+
+`BaseMenubar` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | The direction of the bar, and the arrow keys that move between its triggers |
+| `modal` | `boolean` | `true` | Locks page scroll and blocks outside pointer input while a menu is open |
+| `disabled` | `boolean` | `false` | Disables every menu (`data-disabled` on the triggers) |
+| `loopFocus` | `boolean` | `true` | Arrow keys wrap from the last trigger to the first |
+| `render` | `RenderProp<"div", MenubarState>` | | The state is `{ orientation, modal, hasSubmenuOpen }` |
+
 ### `@omer-x/tailwind-ui-kit/disclosure`
 
 #### `BaseAccordion`
@@ -1299,7 +1459,7 @@ import { JustDiv } from "@omer-x/tailwind-ui-kit/elements";
 
 #### `useRipples`
 
-The ripple effect of `BaseButton`, for your own clickable elements. Returns `[handleClick, ripples]`: call `handleClick` from `onClick` and render `ripples` inside the element.
+The ripple effect of `BaseButton` and `BaseToggle`, for your own clickable elements. Returns `[handleClick, ripples]`: call `handleClick` from `onClick` and render `ripples` inside the element.
 
 - The element needs `relative` (the ripples are positioned absolutely and clipped to its rounded corners).
 - Ripples use `bg-current`, so they follow the text color. They start from the center on keyboard clicks and are hidden when the user prefers reduced motion.

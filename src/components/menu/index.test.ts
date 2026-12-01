@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BaseContextMenu, BaseMenu, createMenuHandle } from ".";
+import { BaseContextMenu, BaseMenu, BaseMenubar, createMenuHandle } from ".";
 
 describe("BaseContextMenu", () => {
   it("must be a function with its parts", () => {
@@ -49,6 +49,13 @@ describe("BaseMenu", () => {
     ]) {
       expect(typeof part).toBe("function");
     }
+  });
+});
+
+describe("BaseMenubar", () => {
+  it("must be a function with the menu attached", () => {
+    expect(typeof BaseMenubar).toBe("function");
+    expect(BaseMenubar.Menu).toBe(BaseMenu);
   });
 });
 
