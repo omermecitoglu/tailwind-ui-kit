@@ -102,6 +102,42 @@ Remove any `pending={isSubmitting}` you wired up by hand for submit buttons of `
 
 **Why:** screen readers announced a plain group of buttons and links, with no current page and unnamed arrows.
 
+## Dialog
+
+### `AnimatedPopup`, `DialogBackdrop` and `DialogTitle` are replaced by `BaseDialog` (mechanical, #52)
+
+The dialog entry point now wraps every part, so apps no longer import `@base-ui/react/dialog`. `BaseDialog.Popup` brings its portal and the backdrop that `DialogBackdrop` used to style, and `BaseDialog.Title` has `DialogTitle`'s typography:
+
+```diff
+- import { Dialog } from "@base-ui/react/dialog";
+- import { AnimatedPopup, DialogBackdrop, DialogTitle } from "@omer-x/tailwind-ui-kit/dialog";
++ import { BaseDialog } from "@omer-x/tailwind-ui-kit/dialog";
+
+- <Dialog.Root>
+-   <Dialog.Trigger render={<Button />}>Open</Dialog.Trigger>
+-   <Dialog.Portal>
+-     <Dialog.Backdrop render={<DialogBackdrop />} />
+-     <Dialog.Popup render={<AnimatedPopup className="rounded-lg bg-white p-6 shadow-lg" />}>
+-       <Dialog.Title render={<DialogTitle />}>Delete item?</Dialog.Title>
+-       <Dialog.Close render={<Button />}>Cancel</Dialog.Close>
+-     </Dialog.Popup>
+-   </Dialog.Portal>
+- </Dialog.Root>
++ <BaseDialog>
++   <BaseDialog.Trigger render={<Button />}>Open</BaseDialog.Trigger>
++   <BaseDialog.Popup className="rounded-lg bg-white p-6 shadow-lg">
++     <BaseDialog.Title>Delete item?</BaseDialog.Title>
++     <BaseDialog.Close render={<Button />}>Cancel</BaseDialog.Close>
++   </BaseDialog.Popup>
++ </BaseDialog>
+```
+
+- `Dialog.createHandle()` becomes `createDialogHandle()`. Its `open()` no longer needs an argument.
+- `onOpenChange` gets the DOM event instead of Base UI's event details.
+- Portal props (`container`, `keepMounted`) move to `BaseDialog.Popup`. Style the backdrop with its `renderBackdrop` prop, or turn it off with `backdrop={false}`.
+
+**Why:** apps had to import Base UI to build a dialog, which tied them to it.
+
 ## Form
 
 ### `BaseSwitch`: `onCheckedChange` gets the DOM event (mechanical, #55)
