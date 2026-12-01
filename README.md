@@ -1010,7 +1010,7 @@ import { BaseMenubar } from "@omer-x/tailwind-ui-kit/menu";
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseMenubar` | `<div>` | The bar (`role="menubar"`, `flex`, `flex-col` when vertical). `data-orientation`, `data-modal`, `data-has-submenu-open` (a submenu of one of its menus is open) |
+| `BaseMenubar` | `<div>` | The bar (`role="menubar"`, `flex`, `flex-col` when vertical). `data-orientation`, `data-modal`, `data-has-submenu-open` (one of its menus is open) |
 | `BaseMenubar.Menu` | nothing | `BaseMenu`, with all its parts (`BaseMenubar.Menu.Trigger`, `BaseMenubar.Menu.Popup`, …) |
 
 `BaseMenubar` props:
