@@ -1,55 +1,69 @@
 "use client";
 import { Menu } from "@base-ui/react/menu";
 import { cn } from "cn";
-import { itemClasses } from "./itemClasses";
+import {
+  menuIndicatorClassNames,
+  menuIndicatorItemClassNames,
+  menuIndicatorLabelClassNames,
+  menuItemClassNames,
+} from "./menuItemStyles";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps, ReactNode } from "react";
 
 export type MenuRadioItemState = {
+  /** Whether the item is the selected one. */
   checked: boolean,
   disabled: boolean,
-  /** Whether the item is highlighted with the keyboard or the pointer. */
+  /** Whether the item is highlighted by the pointer or the keyboard. */
   highlighted: boolean,
 };
 
-type BaseMenuRadioItemProps = ComponentProps<"div"> & {
-  render?: RenderProp<"div", MenuRadioItemState>,
+type BaseMenuRadioItemProps<Value = unknown> = ComponentProps<"div"> & {
   /** The value the `RadioGroup` gets when this item is selected. */
-  value: unknown,
-  /** Shown while selected, e.g. a dot. The indicator is rendered when this or `renderIndicator` is given. */
-  icon?: ReactNode,
-  /** Style or replace the indicator (a `<span>` before the children). */
+  value: Value,
+  render?: RenderProp<"div", MenuRadioItemState>,
+  /** Shown before the text when selected, e.g. a dot. */
+  indicator?: ReactNode,
   renderIndicator?: RenderProp<"span", MenuRadioItemState>,
-  /** Keeps the indicator in the DOM while unselected, e.g. to keep its space or animate it out. */
+  /** Keeps the indicator in the DOM when not selected, e.g. to animate it out with CSS. */
   keepIndicatorMounted?: boolean,
-  /** The text used for typeahead and filtering. Defaults to the item's text. */
-  label?: string,
-  /** Closes the menu when the item is clicked. @default false */
-  closeOnClick?: boolean,
+  /** Ignores user interaction. */
   disabled?: boolean,
+  /** The text used by keyboard text navigation. Defaults to the item's text. */
+  label?: string,
+  /**
+   * Closes the menu when the item is clicked.
+   * @default false
+   */
+  closeOnClick?: boolean,
   /** Set to `true` when `render` renders a `<button>`. */
   nativeButton?: boolean,
 };
 
 /**
- * An option of a `RadioGroup`. Renders a `<div>` with `role="menuitemradio"`,
+ * An option in a `RadioGroup`. Renders a `<div>` with `role="menuitemradio"`,
  * `data-checked` / `data-unchecked`, `data-highlighted` and `data-disabled`.
  */
-const BaseMenuRadioItem = ({
-  icon,
+const BaseMenuRadioItem = <Value,>({
+  indicator,
   renderIndicator,
   keepIndicatorMounted,
   className,
   children,
   ...otherProps
-}: BaseMenuRadioItemProps) => (
-  <Menu.RadioItem {...otherProps} className={cn(itemClasses, className)}>
-    {(typeof icon !== "undefined" || renderIndicator) && (
-      <Menu.RadioItemIndicator render={renderIndicator} keepMounted={keepIndicatorMounted}>
-        {icon}
-      </Menu.RadioItemIndicator>
-    )}
-    {children}
+}: BaseMenuRadioItemProps<Value>) => (
+  <Menu.RadioItem
+    {...otherProps}
+    className={cn(menuItemClassNames, menuIndicatorItemClassNames, className)}
+  >
+    <Menu.RadioItemIndicator
+      keepMounted={keepIndicatorMounted}
+      render={renderIndicator}
+      className={cn(menuIndicatorClassNames)}
+    >
+      {indicator}
+    </Menu.RadioItemIndicator>
+    <span className={cn(menuIndicatorLabelClassNames)}>{children}</span>
   </Menu.RadioItem>
 );
 

@@ -46,6 +46,10 @@
       "types": "./dist/components/dialog/index.d.ts",
       "import": "./dist/components/dialog/index.js"
     },
+    "./menu": {
+      "types": "./dist/components/menu/index.d.ts",
+      "import": "./dist/components/menu/index.js"
+    },
     "./disclosure": {
       "types": "./dist/components/disclosure/index.d.ts",
       "import": "./dist/components/disclosure/index.js"

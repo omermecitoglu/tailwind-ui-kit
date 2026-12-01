@@ -1,5 +1,6 @@
 "use client";
 import { Menu } from "@base-ui/react/menu";
+import BaseMenuArrow from "./BaseMenuArrow";
 import BaseMenuCheckboxItem from "./BaseMenuCheckboxItem";
 import BaseMenuClear from "./BaseMenuClear";
 import BaseMenuEmpty from "./BaseMenuEmpty";
@@ -61,6 +62,7 @@ const BaseMenu = <Payload,>(props: BaseMenuProps<Payload>) => {
 export default Object.assign(BaseMenu, {
   Trigger: BaseMenuTrigger,
   Popup: BaseMenuPopup,
+  Arrow: BaseMenuArrow,
   Viewport: BaseMenuViewport,
   Item: BaseMenuItem,
   LinkItem: BaseMenuLinkItem,

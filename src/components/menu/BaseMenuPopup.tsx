@@ -2,9 +2,12 @@
 import { Menu } from "@base-ui/react/menu";
 import { cn } from "cn";
 import { splitClassName } from "../../utils/split-class-name";
-import type { MenuAlign, MenuInteractionType, MenuSide } from "./menuTypes";
 import type { RenderProp } from "../../utils/render";
-import type { ComponentProps, ReactNode, RefObject } from "react";
+import type { ComponentProps, RefObject } from "react";
+
+export type MenuSide = "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end";
+
+export type MenuAlign = "start" | "center" | "end";
 
 export type MenuPopupState = {
   open: boolean,
@@ -15,33 +18,28 @@ export type MenuPopupState = {
 };
 
 export type MenuPositionerState = MenuPopupState & {
-  /** Whether the trigger the popup is placed against is scrolled out of view. */
+  /** Whether the anchor is scrolled out of view. */
   anchorHidden: boolean,
-};
-
-export type MenuArrowState = {
-  open: boolean,
-  side: MenuSide,
-  align: MenuAlign,
-  /** Whether the arrow can't point at the center of the trigger. */
-  uncentered: boolean,
 };
 
 export type MenuBackdropState = {
   open: boolean,
 };
 
+/** How the menu was closed. Empty when it's unknown. */
+export type MenuInteractionType = "mouse" | "touch" | "pen" | "keyboard" | "";
+
 /**
  * - `true`: the default (the trigger, or the element focused before the menu opened).
  * - `false`: don't move focus.
  * - a ref: focus that element.
- * - a function: return an element, `true` for the default, or `false` / `undefined` to not move focus.
+ * - a function: return an element, `true` / `null` for the default, or `false` / `undefined` to not move focus.
  */
 export type MenuFocusTarget = boolean |
   RefObject<HTMLElement | null> |
   ((interactionType: MenuInteractionType) => boolean | HTMLElement | null | void);
 
-/** Computes an offset from the popup's placement and the sizes of the trigger and the popup. */
+/** Computes an offset from the popup's placement and the sizes of the anchor and the popup. */
 export type MenuOffsetFunction = (data: {
   side: MenuSide,
   align: MenuAlign,
@@ -64,126 +62,125 @@ type Rect = { x: number, y: number, width: number, height: number };
 
 type BaseMenuPopupProps = ComponentProps<"div"> & {
   render?: RenderProp<"div", MenuPopupState>,
+  /** The side of the anchor the popup is placed on. It flips when there's no room. Submenus default to `"inline-end"`. */
+  side?: MenuSide,
+  /** How the popup is aligned to that side. Submenus default to `"start"`. */
+  align?: MenuAlign,
+  /** The gap between the anchor and the popup, in pixels, or a function of the placement and sizes. */
+  sideOffset?: number | MenuOffsetFunction,
+  /** Moves the popup along the anchor's side, in pixels, or a function of the placement and sizes. */
+  alignOffset?: number | MenuOffsetFunction,
+  /**
+   * The space kept between the popup and the edges of the viewport, in pixels.
+   * @default 5
+   */
+  collisionPadding?: number | { top?: number, right?: number, bottom?: number, left?: number },
+  /** The area the popup stays inside. @default "clipping-ancestors" */
+  collisionBoundary?: "clipping-ancestors" | Element | Element[] | Rect,
+  collisionAvoidance?: MenuCollisionAvoidance,
+  /** The element the popup is placed against. Defaults to the trigger. */
+  anchor?: Element | RefObject<Element | null> | (() => Element | null) | null,
+  /** Stops following the anchor when it moves (e.g. on scroll). */
+  disableAnchorTracking?: boolean,
+  /**
+   * The minimum distance between an `Arrow` and the popup's corners, in pixels.
+   * @default 5
+   */
+  arrowPadding?: number,
+  /** Keeps the popup in view while its anchor scrolls out of view. */
+  sticky?: boolean,
+  /**
+   * The CSS `position` of the positioner. Use `"fixed"` when the anchor is inside a fixed container.
+   * @default "absolute"
+   */
+  positionMethod?: "absolute" | "fixed",
+  /** Classes for the positioner, the `<div>` around the popup that places it. */
+  positionerClassName?: string,
+  /** Style or replace the positioner. A `className` on the element wins over the kit's conflicting classes. */
+  renderPositioner?: RenderProp<"div", MenuPositionerState>,
   /** The element focused when the menu closes. */
   finalFocus?: MenuFocusTarget,
-  // Portal
   /** Where the popup is portaled to. Defaults to `<body>`. */
   container?: HTMLElement | ShadowRoot | RefObject<HTMLElement | ShadowRoot | null> | null,
   /** Keeps the popup in the DOM while the menu is closed. */
   keepMounted?: boolean,
-  // Positioner
-  /** The element the popup is placed against. Defaults to the trigger. */
-  anchor?: Element | RefObject<Element | null> | (() => Element | null) | null,
-  /** @default "absolute" */
-  positionMethod?: "absolute" | "fixed",
-  /** Defaults to `"bottom"`, and to `"inline-end"` in submenus. */
-  side?: MenuSide,
-  /** Distance from the trigger in pixels. @default 0 */
-  sideOffset?: number | MenuOffsetFunction,
-  /** Defaults to `"center"`, and to `"start"` in submenus. */
-  align?: MenuAlign,
-  /** Shift along the side in pixels. @default 0 */
-  alignOffset?: number | MenuOffsetFunction,
-  /** @default "clipping-ancestors" */
-  collisionBoundary?: "clipping-ancestors" | Element | Element[] | Rect,
-  /** Space kept from the boundary's edges, in pixels. @default 5 */
-  collisionPadding?: number | { top?: number, right?: number, bottom?: number, left?: number },
-  collisionAvoidance?: MenuCollisionAvoidance,
-  /** Keeps the popup in view while the trigger is scrolled out of view. */
-  sticky?: boolean,
-  /** Minimum distance between the arrow and the popup's corners, in pixels. @default 5 */
-  arrowPadding?: number,
-  /** Stops following the trigger when it moves (e.g. on scroll). */
-  disableAnchorTracking?: boolean,
-  /** Replaces the element that positions the popup. Give it e.g. a `z-index`. */
-  renderPositioner?: RenderProp<"div", MenuPositionerState>,
-  // Backdrop
-  /** Renders a `fixed inset-0` backdrop under the popup. Off by default. */
+  /** Renders a backdrop behind the popup. It is a transparent full-screen layer until you style it. */
   backdrop?: boolean,
-  /** A `className` on the element replaces the kit's conflicting classes. */
+  /** Style or replace the backdrop. A `className` on the element wins over the kit's conflicting classes. */
   renderBackdrop?: RenderProp<"div", MenuBackdropState>,
-  // Arrow
-  /** The arrow's content (e.g. an `<svg>`). The arrow is rendered when this or `renderArrow` is given. */
-  arrow?: ReactNode,
-  renderArrow?: RenderProp<"div", MenuArrowState>,
 };
 
 /**
- * The floating container of the items, with its portal, positioner and an optional backdrop and arrow.
- * Never taller than the space left in the viewport. Renders a `<div>`.
+ * The menu's popup, with its portal and positioner (and an optional backdrop).
+ * Renders a `<div>` with `data-side`, `data-align`, `data-open` / `data-closed` and transition attributes.
  */
 const BaseMenuPopup = ({
+  side,
+  align,
+  sideOffset,
+  alignOffset,
+  collisionPadding,
+  collisionBoundary,
+  collisionAvoidance,
+  anchor,
+  disableAnchorTracking,
+  arrowPadding,
+  sticky,
+  positionMethod,
+  positionerClassName,
+  renderPositioner,
   container,
   keepMounted,
-  anchor,
-  positionMethod,
-  side,
-  sideOffset,
-  align,
-  alignOffset,
-  collisionBoundary,
-  collisionPadding,
-  collisionAvoidance,
-  sticky,
-  arrowPadding,
-  disableAnchorTracking,
-  renderPositioner,
   backdrop = false,
   renderBackdrop,
-  arrow,
-  renderArrow,
   className,
-  children,
   ...otherProps
 }: BaseMenuPopupProps) => {
   const backdropElement = splitClassName(renderBackdrop);
+  const positionerElement = splitClassName(renderPositioner);
   return (
     <Menu.Portal container={container} keepMounted={keepMounted}>
       {backdrop && (
         <Menu.Backdrop
           render={backdropElement.render}
-          className={cn("fixed inset-0", backdropElement.className)}
+          className={cn("fixed", "inset-0", backdropElement.className)}
         />
       )}
       <Menu.Positioner
-        anchor={anchor}
-        positionMethod={positionMethod}
         side={side}
-        sideOffset={sideOffset}
         align={align}
+        sideOffset={sideOffset}
         alignOffset={alignOffset}
-        collisionBoundary={collisionBoundary}
         collisionPadding={collisionPadding}
+        collisionBoundary={collisionBoundary}
         collisionAvoidance={collisionAvoidance}
-        sticky={sticky}
-        arrowPadding={arrowPadding}
+        anchor={anchor}
         disableAnchorTracking={disableAnchorTracking}
-        render={renderPositioner}
-        className="outline-none"
+        arrowPadding={arrowPadding}
+        sticky={sticky}
+        positionMethod={positionMethod}
+        render={positionerElement.render}
+        className={cn("z-50", "outline-hidden", positionerClassName, positionerElement.className)}
       >
         <Menu.Popup
           {...otherProps}
           className={cn(
-            "flex",
-            "flex-col",
             "max-h-(--available-height)",
-            "max-w-(--available-width)",
+            "min-w-32",
             "origin-(--transform-origin)",
-            "outline-none",
-            "transition-[opacity,scale]",
-            "duration-150",
+            "overflow-y-auto",
+            "py-1",
+            "outline-hidden",
+            "transition-[scale,opacity]",
+            "duration-100",
+            "ease-out",
             "data-ending-style:scale-95",
             "data-ending-style:opacity-0",
             "data-starting-style:scale-95",
             "data-starting-style:opacity-0",
             className,
           )}
-        >
-          {(typeof arrow !== "undefined" || renderArrow) && (
-            <Menu.Arrow render={renderArrow}>{arrow}</Menu.Arrow>
-          )}
-          {children}
-        </Menu.Popup>
+        />
       </Menu.Positioner>
     </Menu.Portal>
   );

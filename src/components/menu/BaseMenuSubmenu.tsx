@@ -6,13 +6,13 @@ import type { ComponentProps, ReactNode } from "react";
 type BaseMenuSubmenuProps = MenuRootSharedProps & {
   /** Called with the new state and the DOM event that changed it (none when it was changed from code). */
   onOpenChange?: (open: boolean, event: Event | undefined) => void,
-  /** Makes Escape close the whole menu instead of only this submenu. */
+  /** Closes the whole menu on Escape, instead of only the submenu. */
   closeParentOnEsc?: boolean,
-  /** A `BaseMenu.SubmenuTrigger` and a `BaseMenu.Popup`. */
+  /** A `SubmenuTrigger` and a `Popup`. */
   children?: ReactNode,
 };
 
-/** Groups the parts of a submenu: put it inside a `BaseMenu.Popup`. Renders no element. */
+/** Groups a submenu's trigger and popup. Put it among the items of a menu. Renders no element. */
 const BaseMenuSubmenu = (props: BaseMenuSubmenuProps) => {
   const { filterProps, rootProps: { onOpenChange, onItemHighlighted, ...otherProps } } = splitFilterProps(props);
   const root = (

@@ -1,14 +1,5 @@
 import type { RefObject } from "react";
 
-/** The side of the trigger the popup is placed on. */
-export type MenuSide = "top" | "bottom" | "left" | "right" | "inline-end" | "inline-start";
-
-/** How the popup is aligned along its side. */
-export type MenuAlign = "start" | "center" | "end";
-
-/** How the menu was opened or closed. Empty when it's unknown (e.g. opened from code). */
-export type MenuInteractionType = "mouse" | "touch" | "pen" | "keyboard" | "";
-
 /** Why the highlighted item changed: arrow keys, the pointer, or anything else (filtering, opening, …). */
 export type MenuHighlightReason = "keyboard" | "pointer" | "none";
 

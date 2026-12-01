@@ -1,14 +1,19 @@
 "use client";
 import { Menu } from "@base-ui/react/menu";
 import { cn } from "cn";
-import { itemClasses } from "./itemClasses";
+import {
+  menuIndicatorClassNames,
+  menuIndicatorItemClassNames,
+  menuIndicatorLabelClassNames,
+  menuItemClassNames,
+} from "./menuItemStyles";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps, ReactNode } from "react";
 
 export type MenuCheckboxItemState = {
   checked: boolean,
   disabled: boolean,
-  /** Whether the item is highlighted with the keyboard or the pointer. */
+  /** Whether the item is highlighted by the pointer or the keyboard. */
   highlighted: boolean,
 };
 
@@ -17,18 +22,21 @@ type BaseMenuCheckboxItemProps = Omit<ComponentProps<"div">, "defaultChecked"> &
   checked?: boolean,
   defaultChecked?: boolean,
   /** Called with the new state and the DOM event that changed it. */
-  onCheckedChange?: (checked: boolean, event: Event | undefined) => void,
-  /** Shown while checked, e.g. a check mark. The indicator is rendered when this or `renderIndicator` is given. */
-  icon?: ReactNode,
-  /** Style or replace the indicator (a `<span>` before the children). */
+  onCheckedChange?: (checked: boolean, event: Event) => void,
+  /** Shown before the text when checked, e.g. a check mark. */
+  indicator?: ReactNode,
   renderIndicator?: RenderProp<"span", MenuCheckboxItemState>,
-  /** Keeps the indicator in the DOM while unchecked, e.g. to keep its space or animate it out. */
+  /** Keeps the indicator in the DOM when unchecked, e.g. to animate it out with CSS. */
   keepIndicatorMounted?: boolean,
-  /** The text used for typeahead and filtering. Defaults to the item's text. */
-  label?: string,
-  /** Closes the menu when the item is clicked. @default false */
-  closeOnClick?: boolean,
+  /** Ignores user interaction. */
   disabled?: boolean,
+  /** The text used by keyboard text navigation. Defaults to the item's text. */
+  label?: string,
+  /**
+   * Closes the menu when the item is clicked.
+   * @default false
+   */
+  closeOnClick?: boolean,
   /** Set to `true` when `render` renders a `<button>`. */
   nativeButton?: boolean,
 };
@@ -38,10 +46,10 @@ type BaseMenuCheckboxItemProps = Omit<ComponentProps<"div">, "defaultChecked"> &
  * `data-checked` / `data-unchecked`, `data-highlighted` and `data-disabled`.
  */
 const BaseMenuCheckboxItem = ({
-  onCheckedChange,
-  icon,
+  indicator,
   renderIndicator,
   keepIndicatorMounted,
+  onCheckedChange,
   className,
   children,
   ...otherProps
@@ -49,14 +57,16 @@ const BaseMenuCheckboxItem = ({
   <Menu.CheckboxItem
     {...otherProps}
     onCheckedChange={onCheckedChange && ((checked, details) => onCheckedChange(checked, details.event))}
-    className={cn(itemClasses, className)}
+    className={cn(menuItemClassNames, menuIndicatorItemClassNames, className)}
   >
-    {(typeof icon !== "undefined" || renderIndicator) && (
-      <Menu.CheckboxItemIndicator render={renderIndicator} keepMounted={keepIndicatorMounted}>
-        {icon}
-      </Menu.CheckboxItemIndicator>
-    )}
-    {children}
+    <Menu.CheckboxItemIndicator
+      keepMounted={keepIndicatorMounted}
+      render={renderIndicator}
+      className={cn(menuIndicatorClassNames)}
+    >
+      {indicator}
+    </Menu.CheckboxItemIndicator>
+    <span className={cn(menuIndicatorLabelClassNames)}>{children}</span>
   </Menu.CheckboxItem>
 );
 

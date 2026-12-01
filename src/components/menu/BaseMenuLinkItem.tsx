@@ -1,27 +1,30 @@
 "use client";
 import { Menu } from "@base-ui/react/menu";
 import { cn } from "cn";
-import { itemClasses } from "./itemClasses";
+import { menuItemClassNames } from "./menuItemStyles";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 
 export type MenuLinkItemState = {
-  /** Whether the link is highlighted with the keyboard or the pointer. */
+  /** Whether the item is highlighted by the pointer or the keyboard. */
   highlighted: boolean,
 };
 
 type BaseMenuLinkItemProps = ComponentProps<"a"> & {
-  /** Renders your router's link instead of an `<a>`, e.g. `render={<Link href="/settings" />}`. */
+  /** Replaces the `<a>`, e.g. with your router's link component. */
   render?: RenderProp<"a", MenuLinkItemState>,
-  /** The text used for typeahead and filtering. Defaults to the link's text. */
+  /** The text used by keyboard text navigation. Defaults to the item's text. */
   label?: string,
-  /** Closes the menu when the link is clicked. @default false */
+  /**
+   * Closes the menu when the link is clicked.
+   * @default false
+   */
   closeOnClick?: boolean,
 };
 
-/** A link in the menu. Renders an `<a>` with `role="menuitem"` and `data-highlighted`. */
+/** A link in a menu. Renders an `<a>`, with `data-highlighted`. */
 const BaseMenuLinkItem = ({ className, ...otherProps }: BaseMenuLinkItemProps) => (
-  <Menu.LinkItem {...otherProps} className={cn(itemClasses, className)} />
+  <Menu.LinkItem {...otherProps} className={cn(menuItemClassNames, className)} />
 );
 
 export default BaseMenuLinkItem;

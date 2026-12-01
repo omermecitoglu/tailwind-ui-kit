@@ -34,3 +34,5 @@ export type {
 export type { AutocompleteSeparatorState } from "./BaseAutocompleteSeparator";
 export type { AutocompleteFilter, UseAutocompleteFilterOptions } from "./useAutocompleteFilter";
 export type { InputSize } from "./inputSizes";
+export { default as BaseFieldset } from "./BaseFieldset";
+export type { FieldsetState } from "./BaseFieldset";

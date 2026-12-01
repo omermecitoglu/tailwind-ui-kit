@@ -17,7 +17,6 @@ const itemStyles = cn(
   "px-3 py-1.5 data-highlighted:bg-blue-600 data-highlighted:text-white",
   "data-disabled:text-neutral-400",
 );
-const indicator = <span className="flex w-3 justify-center" />;
 const groupLabelStyles = "px-3 py-1 text-xs font-semibold text-neutral-500 uppercase";
 const separatorStyles = "my-1 h-px bg-neutral-200";
 
@@ -94,7 +93,7 @@ export const Keyboard: Story = {
 
 const onShowGridChange = fn();
 
-// Indicators are your own icons: the kit bundles none. Without `icon`, `data-checked` still shows the state.
+// Indicators are your own icons: the kit bundles none. Without `indicator`, `data-checked` still shows the state.
 export const CheckboxAndRadioItems: Story = {
   render: () => (
     <BaseMenu>
@@ -104,13 +103,11 @@ export const CheckboxAndRadioItems: Story = {
           className={itemStyles}
           defaultChecked
           onCheckedChange={onShowGridChange}
-          icon="✓"
-          renderIndicator={indicator}
-          keepIndicatorMounted
+          indicator="✓"
         >
           Show grid
         </BaseMenu.CheckboxItem>
-        <BaseMenu.CheckboxItem className={itemStyles} icon="✓" renderIndicator={indicator} keepIndicatorMounted>
+        <BaseMenu.CheckboxItem className={itemStyles} indicator="✓">
           Show rulers
         </BaseMenu.CheckboxItem>
         <BaseMenu.Separator className={separatorStyles} />
@@ -122,9 +119,7 @@ export const CheckboxAndRadioItems: Story = {
                 key={value}
                 value={value}
                 className={cn(itemStyles, "capitalize")}
-                icon="•"
-                renderIndicator={indicator}
-                keepIndicatorMounted
+                indicator="•"
               >
                 {value}
               </BaseMenu.RadioItem>
@@ -190,9 +185,8 @@ export const Submenu: Story = {
       <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
         <BaseMenu.Item className={itemStyles}>New</BaseMenu.Item>
         <BaseMenu.Submenu>
-          <BaseMenu.SubmenuTrigger className={cn(itemStyles, "justify-between data-popup-open:bg-neutral-100")}>
-            <span>Share</span>
-            <span aria-hidden>›</span>
+          <BaseMenu.SubmenuTrigger className={cn(itemStyles, "data-popup-open:bg-neutral-100")} icon="›">
+            Share
           </BaseMenu.SubmenuTrigger>
           <BaseMenu.Popup className={popupStyles} renderPositioner={positioner}>
             <BaseMenu.Item className={itemStyles}>Email</BaseMenu.Item>
@@ -261,7 +255,7 @@ export const Filterable: Story = {
   render: () => (
     <BaseMenu filterable>
       <BaseMenu.Trigger render={<Button />}>Labels</BaseMenu.Trigger>
-      <BaseMenu.Popup className={cn(popupStyles, "w-56 pt-0")} sideOffset={4} renderPositioner={positioner}>
+      <BaseMenu.Popup className={cn(popupStyles, "flex w-56 flex-col pt-0")} sideOffset={4} renderPositioner={positioner}>
         <div className="relative flex items-center border-b border-neutral-200">
           <BaseMenu.Input
             aria-label="Search labels"
