@@ -170,8 +170,11 @@ export const Groups: Story = {
     await userEvent.type(canvas.getByRole("combobox", { name: "Food" }), "c");
     await waitFor(() => expect(screen.getAllByRole("option").map(option => option.textContent))
       .toEqual(["Cherry", "Carrot", "Celery"]));
-    await expect(screen.getByText("Fruits")).toBeVisible();
-    await expect(screen.getByText("Vegetables")).toBeVisible();
+    // Each group is named by its label and holds its own filtered items
+    const fruitGroup = screen.getByRole("group", { name: "Fruits" });
+    const vegetableGroup = screen.getByRole("group", { name: "Vegetables" });
+    await expect(fruitGroup).toContainElement(screen.getByRole("option", { name: "Cherry" }));
+    await expect(vegetableGroup).toContainElement(screen.getByRole("option", { name: "Carrot" }));
   },
 };
 
