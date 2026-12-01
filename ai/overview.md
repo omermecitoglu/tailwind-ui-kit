@@ -121,9 +121,10 @@ Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so 
 |------|---------|
 | Storybook (dev, port 3000) | `npm run dev` |
 | Build (`tsdown`, unbundled ESM + `.d.ts` into `dist/`) | `npm run build` |
-| Tests (Vitest + coverage) | `npm test` |
+| Tests (Vitest + coverage): unit tests (`*.test.ts`) and every story, run in headless Chromium, with its `play` function | `npm test` |
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
 - Storybook's `.storybook/preview.css` defines the `dark` variant as `[data-theme=dark]`. Consumer apps define their own.
 - Releases are automated with semantic-release from Conventional Commits. Only pushes to `alpha` trigger a release (`release.yml`), which publishes a prerelease. `merge.yml` merges `alpha` into `main` every night, but `main` does not publish.
+- Story tests use `@storybook/addon-vitest` with Vitest browser mode (Playwright, Chromium). The first run needs `npx playwright install chromium`. CI installs it in `release.yml`.
