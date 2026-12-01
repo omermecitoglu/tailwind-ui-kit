@@ -1253,9 +1253,9 @@ import { TooltipProvider } from "@omer-x/tailwind-ui-kit/providers";
 | `closeDelay` | `number` | `0` | The wait before closing a tooltip, in ms. A trigger's own `closeDelay` wins |
 | `timeout` | `number` | `400` | A tooltip opened within this time after another one closed opens without a delay, in ms |
 
-#### `BaseToastProvider`
+#### `ToastProvider`
 
-Holds the toasts of the app (or a part of it). [`useToast`](#usetoast) and [`BaseToast.Viewport`](#basetoast) work inside it. Renders no element.
+Holds the toasts of the app (or a part of it). [`useToast`](#usetoast) and [`BaseToast.Viewport`](#basetoast) work inside it. Renders no element and is also available as `BaseToast.Provider`.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
@@ -1500,7 +1500,7 @@ Render functions get `MeterState`, which is empty for now. The meter sets no dat
 
 #### `BaseToast`
 
-A Base UI [`Toast`](https://base-ui.com/react/components/toast): short notifications that stack in a corner of the screen and close by themselves. Toasts live in a [`BaseToastProvider`](#basetoastprovider), are created with [`useToast`](#usetoast) (or a [`createToastManager`](#createtoastmanager) manager outside React) and are shown by one `BaseToast.Viewport`, which renders each toast with your parts.
+A Base UI [`Toast`](https://base-ui.com/react/components/toast): short notifications that stack in a corner of the screen and close by themselves. Toasts live in a [`ToastProvider`](#toastprovider), are created with [`useToast`](#usetoast) (or a [`createToastManager`](#createtoastmanager) manager outside React) and are shown by one `BaseToast.Viewport`, which renders each toast with your parts.
 
 Theme it once, next to the provider:
 
@@ -1508,11 +1508,11 @@ Theme it once, next to the provider:
 // src/components/Toasts.tsx
 "use client";
 import { BaseToast } from "@omer-x/tailwind-ui-kit/feedback";
-import { BaseToastProvider } from "@omer-x/tailwind-ui-kit/providers";
+import { ToastProvider } from "@omer-x/tailwind-ui-kit/providers";
 import type { ReactNode } from "react";
 
 const Toasts = ({ children }: { children: ReactNode }) => (
-  <BaseToastProvider>
+  <ToastProvider>
     {children}
     <BaseToast.Viewport>
       {toast => (
@@ -1529,7 +1529,7 @@ const Toasts = ({ children }: { children: ReactNode }) => (
         </BaseToast>
       )}
     </BaseToast.Viewport>
-  </BaseToastProvider>
+  </ToastProvider>
 );
 
 export default Toasts;
@@ -1590,7 +1590,7 @@ add({ title: "Copied", positionerProps: { anchor: buttonRef.current, side: "top"
 
 #### `useToast`
 
-Shows, updates and closes the toasts of the surrounding `BaseToastProvider`. Pass a type for your toasts' custom `data`: `useToast<{ icon: string }>()`.
+Shows, updates and closes the toasts of the surrounding `ToastProvider`. Pass a type for your toasts' custom `data`: `useToast<{ icon: string }>()`.
 
 ```ts
 const { toasts, add, update, close, promise } = useToast();
@@ -1637,7 +1637,7 @@ toastManager.add({ title: "Session expired", type: "error" });
 ```
 
 ```tsx
-<BaseToastProvider manager={toastManager}>…</BaseToastProvider>
+<ToastProvider manager={toastManager}>…</ToastProvider>
 ```
 
 `useToast` inside that provider manages the same toasts.
