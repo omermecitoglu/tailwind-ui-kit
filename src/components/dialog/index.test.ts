@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BaseDialog, createDialogHandle } from ".";
+import { BaseAlertDialog, BaseDialog, createAlertDialogHandle, createDialogHandle } from ".";
 
 describe("BaseDialog", () => {
   it("must be a function with its parts", () => {
@@ -13,5 +13,26 @@ describe("BaseDialog", () => {
 describe("createDialogHandle", () => {
   it("must not be open before a dialog is mounted", () => {
     expect(createDialogHandle().isOpen).toBe(false);
+  });
+});
+
+describe("BaseAlertDialog", () => {
+  it("must be a function with its parts", () => {
+    expect(typeof BaseAlertDialog).toBe("function");
+    for (const part of [
+      BaseAlertDialog.Trigger,
+      BaseAlertDialog.Popup,
+      BaseAlertDialog.Title,
+      BaseAlertDialog.Description,
+      BaseAlertDialog.Close,
+    ]) {
+      expect(typeof part).toBe("function");
+    }
+  });
+});
+
+describe("createAlertDialogHandle", () => {
+  it("must not be open before an alert dialog is mounted", () => {
+    expect(createAlertDialogHandle().isOpen).toBe(false);
   });
 });
