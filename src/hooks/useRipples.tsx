@@ -1,6 +1,4 @@
-import { cn } from "cn";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import styles from "../styles/ripple.module.css";
 
 type Ripple = { x: number, y: number, size: number, id: number };
 
@@ -42,7 +40,8 @@ export function useRipples() {
       {ripples.map(ripple => (
         <span
           key={ripple.id}
-          className={cn(styles.animation, "absolute rounded-full bg-current opacity-10")}
+          // Inserted at its `starting:` (@starting-style) values, then grows and fades out once
+          className="absolute rounded-full bg-current scale-400 opacity-0 transition-[scale,opacity] duration-600 ease-linear starting:scale-0 starting:opacity-10"
           style={{
             left: ripple.x,
             top: ripple.y,
