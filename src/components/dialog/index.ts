@@ -1,9 +1,16 @@
 export { default as BaseAlertDialog } from "./BaseAlertDialog";
 export { default as BaseDialog } from "./BaseDialog";
+export { default as BaseDrawer } from "./BaseDrawer";
 export { default as createAlertDialogHandle } from "./createAlertDialogHandle";
 export { default as createDialogHandle } from "./createDialogHandle";
+export { default as createDrawerHandle } from "./createDrawerHandle";
 export type { AlertDialogHandle } from "./createAlertDialogHandle";
 export type { DialogHandle } from "./createDialogHandle";
+export type { DrawerHandle } from "./createDrawerHandle";
 export type { DialogBackdropState, DialogFocusTarget, DialogInteractionType, DialogPopupState } from "./BaseDialogPopup";
 export type { DialogCloseState } from "./BaseDialogClose";
 export type { DialogTriggerState } from "./BaseDialogTrigger";
+export type { DrawerBackdropState, DrawerPopupState, DrawerViewportState } from "./BaseDrawerPopup";
+export type { DrawerIndentState } from "./BaseDrawerIndent";
+export type { DrawerSwipeAreaState } from "./BaseDrawerSwipeArea";
+export type { DrawerSnapPoint, DrawerSwipeDirection } from "./drawerContext";

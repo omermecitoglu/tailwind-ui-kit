@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BaseAlertDialog, BaseDialog, createAlertDialogHandle, createDialogHandle } from ".";
+import { BaseAlertDialog, BaseDialog, BaseDrawer, createAlertDialogHandle, createDialogHandle, createDrawerHandle } from ".";
 
 describe("BaseDialog", () => {
   it("must be a function with its parts", () => {
@@ -34,5 +34,31 @@ describe("BaseAlertDialog", () => {
 describe("createAlertDialogHandle", () => {
   it("must not be open before an alert dialog is mounted", () => {
     expect(createAlertDialogHandle().isOpen).toBe(false);
+  });
+});
+
+describe("BaseDrawer", () => {
+  it("must be a function with its parts", () => {
+    expect(typeof BaseDrawer).toBe("function");
+    for (const part of [
+      BaseDrawer.Provider,
+      BaseDrawer.IndentBackground,
+      BaseDrawer.Indent,
+      BaseDrawer.Trigger,
+      BaseDrawer.SwipeArea,
+      BaseDrawer.Popup,
+      BaseDrawer.Content,
+      BaseDrawer.Title,
+      BaseDrawer.Description,
+      BaseDrawer.Close,
+    ]) {
+      expect(typeof part).toBe("function");
+    }
+  });
+});
+
+describe("createDrawerHandle", () => {
+  it("must not be open before a drawer is mounted", () => {
+    expect(createDrawerHandle().isOpen).toBe(false);
   });
 });
