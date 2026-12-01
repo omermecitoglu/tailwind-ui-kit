@@ -1023,6 +1023,127 @@ import { BaseMenubar } from "@omer-x/tailwind-ui-kit/menu";
 | `loopFocus` | `boolean` | `true` | Arrow keys wrap from the last trigger to the first |
 | `render` | `RenderProp<"div", MenubarState>` | | The state is `{ orientation, modal, hasSubmenuOpen }` |
 
+### `@omer-x/tailwind-ui-kit/overlay`
+
+#### `BaseTooltip`
+
+A Base UI [`Tooltip`](https://base-ui.com/react/components/tooltip): a popup that shows a hint when its trigger is hovered or focused. `Popup` brings its portal and positioner, so a tooltip needs no more than this:
+
+```tsx
+import { BaseTooltip } from "@omer-x/tailwind-ui-kit/overlay";
+
+<BaseTooltip>
+  <BaseTooltip.Trigger render={<Button />}>Save</BaseTooltip.Trigger>
+  <BaseTooltip.Popup className="rounded bg-neutral-900 px-2 py-1 text-xs text-white" sideOffset={8}>
+    Saves your changes
+    <BaseTooltip.Arrow className="size-2 rotate-45 bg-neutral-900 data-[side=top]:-bottom-1 data-[side=bottom]:-top-1" />
+  </BaseTooltip.Popup>
+</BaseTooltip>
+```
+
+The parts use dot notation, so build tooltips in a `"use client"` file. A tooltip is only a visual hint: it isn't announced to screen readers, so keep the trigger's accessible name (text or `aria-label`) meaningful without it.
+
+| Part | Renders | Description |
+|------|---------|-------------|
+| `BaseTooltip` | nothing | Groups the parts and holds the open state |
+| `BaseTooltip.Trigger` | `<button>` | Opens the tooltip on hover (after `delay`) or keyboard focus. `data-popup-open` while its tooltip is open, `data-trigger-disabled` when `disabled` |
+| `BaseTooltip.Popup` | `<div>` | The tooltip, portaled and placed against the trigger, with scale and fade transitions (skipped while `data-instant`) |
+| `BaseTooltip.Arrow` | `<div>` | An arrow pointing at the trigger, inside `Popup`. `data-side`, `data-align`, `data-uncentered`. Draw it yourself |
+| `BaseTooltip.Viewport` | `<div>` | Animates the content when one tooltip is opened by several triggers and its content depends on the trigger. `data-activation-direction`, `data-transitioning` |
+| `BaseTooltip.Provider` | nothing | The same component as [`TooltipProvider`](#tooltipprovider) |
+
+`BaseTooltip` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` / `defaultOpen` | `boolean` | `false` | Controlled / initial open state |
+| `onOpenChange` | `(open, event) => void` | | Called with the new state and the DOM event that changed it (`undefined` when changed from code) |
+| `onOpenChangeComplete` | `(open) => void` | | Called after the open or close transition ends |
+| `disableHoverablePopup` | `boolean` | `false` | Closes the tooltip as soon as the pointer leaves the trigger, even onto the popup |
+| `trackCursorAxis` | `"none" \| "x" \| "y" \| "both"` | `"none"` | Makes the popup follow the pointer along this axis |
+| `disabled` | `boolean` | `false` | No trigger opens the tooltip |
+| `actionsRef` | `RefObject<TooltipActions>` | | `actionsRef.current?.close()` |
+| `handle` | `TooltipHandle<Payload>` | | Connects triggers outside the tooltip and opens it from code (see below) |
+| `triggerId` / `defaultTriggerId` | `string \| null` | | The trigger a controlled / initially open tooltip belongs to |
+| `children` | `ReactNode \| ({ payload }) => ReactNode` | | The parts, or a function that gets the payload of the trigger that opened the tooltip |
+
+`BaseTooltip.Trigger` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `delay` | `number` | `600` | The wait before opening on hover, in ms. Overrides `TooltipProvider`'s |
+| `closeDelay` | `number` | `0` | The wait before closing, in ms. Overrides `TooltipProvider`'s |
+| `closeOnClick` | `boolean` | `true` | Closes the tooltip when the trigger is clicked |
+| `disabled` | `boolean` | `false` | Stops this trigger from opening the tooltip. The element stays enabled: to disable the button too, pass `disabled` to the `render` element |
+| `handle` / `payload` | `TooltipHandle<Payload>` / `Payload` | | Connects a trigger outside its `BaseTooltip`, and the payload it passes (see below) |
+| `render` | `RenderProp<"button", TooltipTriggerState>` | | The state is `{ open }`. Use it to render your themed button, or any other element |
+
+`BaseTooltip.Popup` props:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `side` / `align` | `TooltipSide` / `TooltipAlign` | `"top"` / `"center"` | Where the popup sits against the trigger (`"top"`, `"bottom"`, `"left"`, `"right"`, `"inline-start"`, `"inline-end"` / `"start"`, `"center"`, `"end"`). It flips when there's no room |
+| `sideOffset` / `alignOffset` | `number \| TooltipOffsetFunction` | | Offsets from the anchor, in pixels, or a function of the placement and sizes |
+| `collisionPadding` | `number \| { top, right, bottom, left }` | `5` | Space kept from the viewport edges |
+| `collisionBoundary` / `collisionAvoidance` | | `"clipping-ancestors"` | The area the popup stays inside, and how it avoids its edges (flip or shift) |
+| `anchor` | `Element \| RefObject \| () => Element \| null` | the trigger | The element the popup is placed against |
+| `disableAnchorTracking` | `boolean` | `false` | Stops following the anchor when it moves |
+| `arrowPadding` | `number` | `5` | Minimum distance between an `Arrow` and the popup's corners |
+| `sticky` | `boolean` | `false` | Stays in view while the anchor scrolls away |
+| `positionMethod` | `"absolute" \| "fixed"` | `"absolute"` | Use `"fixed"` when the anchor is inside a fixed container |
+| `positionerClassName` / `renderPositioner` | `string` / `RenderProp<"div", TooltipPositionerState>` | | Style or replace the positioner, the `<div>` around the popup that places it (`z-50`) |
+| `container` | `HTMLElement \| ShadowRoot \| RefObject \| null` | `<body>` | Where the popup is portaled to |
+| `keepMounted` | `boolean` | `false` | Keeps the popup in the DOM while closed |
+| `render` | `RenderProp<"div", TooltipPopupState>` | | The state is `{ open, side, align, instant }` |
+
+Data attributes: the popup has `data-open` / `data-closed`, `data-side`, `data-align` and `data-starting-style` / `data-ending-style` during transitions. `data-instant` is set when the transition should be skipped: `"delay"` (another tooltip was just open), `"focus"` (opened by keyboard focus) or `"dismiss"` (closed by Escape or a click). The popup's own transition is turned off then (`data-instant:transition-none`).
+
+#### `createTooltipHandle`
+
+Opens one tooltip from triggers anywhere on the page, or from code. Each trigger can pass a `payload`, which the tooltip's function children receive:
+
+```tsx
+import { BaseTooltip, createTooltipHandle } from "@omer-x/tailwind-ui-kit/overlay";
+
+const shortcutTooltip = createTooltipHandle<{ id: string, keys: string }>();
+
+// triggers anywhere on the page
+<BaseTooltip.Trigger id={`shortcut-${s.id}`} handle={shortcutTooltip} payload={s} render={<Button />}>{s.label}</BaseTooltip.Trigger>
+
+// one tooltip on the page
+<BaseTooltip handle={shortcutTooltip}>
+  {({ payload }) => payload && (
+    <BaseTooltip.Popup>{payload.keys}</BaseTooltip.Popup>
+  )}
+</BaseTooltip>
+
+// from code
+shortcutTooltip.open("shortcut-copy");
+```
+
+A `TooltipHandle<Payload>` has `open(triggerId)`, `close()` and `isOpen`. Like `MenuHandle`, it has no `openWithPayload`: a tooltip is placed against its trigger, so `open` needs the `id` of a trigger with the same handle.
+
+- Calls are **ignored while the tooltip isn't mounted**. Keep the `BaseTooltip` with the handle rendered.
+- Call them **from event handlers or effects, never during render**.
+
+### `@omer-x/tailwind-ui-kit/providers`
+
+#### `TooltipProvider`
+
+Shares the hover delay between the tooltips inside it: once one tooltip is shown, the next one opens instantly. Place it once around your app (or a toolbar) in a `"use client"` file. It renders no element and is also available as `BaseTooltip.Provider`.
+
+```tsx
+import { TooltipProvider } from "@omer-x/tailwind-ui-kit/providers";
+
+<TooltipProvider delay={300}>{children}</TooltipProvider>
+```
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `delay` | `number` | `600` | The wait before opening a tooltip on hover, in ms. A trigger's own `delay` wins |
+| `closeDelay` | `number` | `0` | The wait before closing a tooltip, in ms. A trigger's own `closeDelay` wins |
+| `timeout` | `number` | `400` | A tooltip opened within this time after another one closed opens without a delay, in ms |
+
 ### `@omer-x/tailwind-ui-kit/disclosure`
 
 #### `BaseAccordion`
