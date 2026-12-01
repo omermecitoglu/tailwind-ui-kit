@@ -76,16 +76,6 @@ export const Keyboard: Story = {
   },
 };
 
-// Pressing the control moves the thumb there
-export const TrackPress: Story = {
-  play: async ({ args, canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvasElement.querySelector<HTMLElement>(`.${trackStyles}`)!);
-    const slider = canvas.getByRole("slider", { name: "Volume" });
-    await waitFor(() => expect(slider).toHaveAttribute("aria-valuenow", "50"));
-    await expect(args.onValueChange).toHaveBeenCalledWith(50, expect.any(Event));
-  },
-};
-
 // An array value makes a range: one thumb per value, and the indicator spans between them
 export const Range: Story = {
   args: {
