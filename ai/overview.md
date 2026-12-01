@@ -115,7 +115,7 @@ Only `layout`, `button`, `dialog`, `form`, `table`, `page` and `utils` exist so 
 - `onResult` is called from the action wrapper when the action returns: once per submission, never on mount.
 - `resetOnSuccess` remounts the children (a `key` that changes on success).
 - `onlyDirty` submits only fields that differ from `defaultValues` (`src/utils/dirty-form.ts`).
-- `BaseFormField` takes a Zod schema and derives native HTML constraints from it (`@omer-x/zod-to-form-constraints`).
+- `BaseFormField` takes a Zod schema and derives native HTML constraints from it (`@omer-x/zod-to-form-constraints`). `zod` is a peer dependency (`^4`, the range `zod-to-form-constraints` and `next-form-actions` require) because the public `.d.ts` files import its types (#9).
 - `BaseButton` with `type="submit"` is pending while its form submits. It reads both `useFormStatus` (native form actions) and `FormContext` (`BaseForm`).
 - `BaseFormField` renders its control as Base UI's `Field.Control`, so Base UI's `Form` validates it on submit. A plain element would be invisible to it, and the form sets `noValidate` (#65).
 
