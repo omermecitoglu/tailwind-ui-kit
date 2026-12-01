@@ -774,7 +774,7 @@ Parts besides the shared ones (`Popup`, `Arrow`, `Item`, `LinkItem`, `Separator`
 | `BaseMenu` | nothing | Groups the parts and holds the open state |
 | `BaseMenu.Trigger` | `<button>` | Opens the menu. `data-popup-open` while its menu is open. Takes `handle`, `payload`, `openOnHover` (also open on hover), `delay` / `closeDelay` (hover delays in ms, default `100` / `0`) and `nativeButton` |
 | `BaseMenu.Input` | `<input>` | The search box of a `filterable` menu (`role="searchbox"`) |
-| `BaseMenu.Clear` | `<button>` | Clears the search box. Only rendered while there's a query |
+| `BaseMenu.Clear` | `<button>` | Clears the search box. Only rendered while there's a query. A pointer shortcut: out of the tab order and `aria-hidden` |
 | `BaseMenu.Empty` | `<div>` | Shown only when no item matches (`role="status"`). Not rendered otherwise |
 | `BaseMenu.List` | `<div>` | Holds the items when the popup has other content too (the search box). Scrolls when the popup runs out of space (`min-h-0 flex-1 overflow-y-auto`) |
 | `BaseMenu.Viewport` | `<div>` | Animates the content when one menu is opened by several triggers and its content depends on the trigger. `data-activation-direction`, `data-transitioning` |
