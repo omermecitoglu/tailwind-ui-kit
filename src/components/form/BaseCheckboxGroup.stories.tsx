@@ -1,30 +1,41 @@
-import { Checkbox } from "@base-ui/react/checkbox";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
 import BaseButton from "../button/BaseButton";
+import BaseCheckbox from "./BaseCheckbox";
 import BaseCheckboxGroup from "./BaseCheckboxGroup";
 import BaseForm from "./BaseForm";
 import type { FormAction } from "@omer-x/next-form-actions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
-// TODO: switch to the kit's BaseCheckbox (#25) once it lands. Apps never import Base UI.
+const CheckIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2.5} className="size-3" aria-hidden>
+    <path d="M3.5 8.5l3 3 6-7" />
+  </svg>
+);
+
+const DashIcon = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2.5} className="size-3" aria-hidden data-testid="dash">
+    <path d="M4 8h8" />
+  </svg>
+);
+
+// An app's themed checkbox, built on the kit's `BaseCheckbox`
 const DressedCheckbox = ({ value, label, parent = false }: { value?: string, label: string, parent?: boolean }) => (
-  <label className="flex items-center gap-2 text-sm">
-    <Checkbox.Root
-      value={value}
-      parent={parent}
-      className={[
-        "flex size-4 items-center justify-center rounded border border-neutral-400 bg-white",
-        "data-checked:border-blue-600 data-checked:bg-blue-600",
-        "data-indeterminate:border-blue-600 data-indeterminate:bg-blue-600",
-        "data-disabled:opacity-50",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500",
-      ].join(" ")}
-    >
-      <Checkbox.Indicator className="size-2 rounded-sm bg-white" />
-    </Checkbox.Root>
-    {label}
-  </label>
+  <BaseCheckbox
+    value={value}
+    label={label}
+    parent={parent}
+    className={[
+      "rounded border border-neutral-400 bg-white",
+      "data-checked:border-blue-600 data-checked:bg-blue-600",
+      "data-indeterminate:border-blue-600 data-indeterminate:bg-blue-600",
+      "data-disabled:opacity-50",
+      "focus-visible:outline-blue-500",
+    ].join(" ")}
+    renderIndicator={<span className="text-white" />}
+    icon={<CheckIcon />}
+    indeterminateIcon={<DashIcon />}
+  />
 );
 
 const channels = [
@@ -103,6 +114,7 @@ export const SelectAll: Story = {
   play: async ({ canvas, userEvent }) => {
     const all = canvas.getByRole("checkbox", { name: "All channels" });
     await expect(all).toHaveAttribute("data-indeterminate");
+    await expect(canvas.getByTestId("dash")).toBeVisible();
     await userEvent.click(all);
     for (const channel of channels) {
       await expect(canvas.getByRole("checkbox", { name: channel.label })).toHaveAttribute("data-checked");
