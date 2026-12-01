@@ -262,7 +262,7 @@ export const Filterable: Story = {
           />
           <BaseMenu.Clear aria-label="Clear" className="absolute right-2 px-1 text-neutral-500">×</BaseMenu.Clear>
         </div>
-        <BaseMenu.Empty className="px-3 text-neutral-500 not-empty:py-1.5">No labels found</BaseMenu.Empty>
+        <BaseMenu.Empty className="px-3 py-1.5 text-neutral-500">No labels found</BaseMenu.Empty>
         <BaseMenu.List className="pt-1">
           {labels.map(label => (
             <BaseMenu.CheckboxItem key={label} className={itemStyles}>{label}</BaseMenu.CheckboxItem>
@@ -281,7 +281,7 @@ export const Filterable: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, "xyz");
     await waitFor(() => expect(screen.queryAllByRole("menuitemcheckbox")).toHaveLength(0));
-    await expect(screen.getByText("No labels found")).toBeInTheDocument();
+    await screen.findByText("No labels found");
 
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     await waitFor(() => expect(screen.getAllByRole("menuitemcheckbox")).toHaveLength(labels.length));
@@ -310,11 +310,13 @@ const HandleDemo = () => (
     <BaseMenu handle={rowMenu}>
       {({ payload }) => payload && (
         <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
-          <BaseMenu.GroupLabel className={groupLabelStyles}>{payload.name}</BaseMenu.GroupLabel>
-          <BaseMenu.Item className={itemStyles} onClick={() => onRename(payload.id)}>Rename</BaseMenu.Item>
-          <BaseMenu.Item className={itemStyles} onClick={() => rowMenu.close()} closeOnClick={false}>
-            Close
-          </BaseMenu.Item>
+          <BaseMenu.Group>
+            <BaseMenu.GroupLabel className={groupLabelStyles}>{payload.name}</BaseMenu.GroupLabel>
+            <BaseMenu.Item className={itemStyles} onClick={() => onRename(payload.id)}>Rename</BaseMenu.Item>
+            <BaseMenu.Item className={itemStyles} onClick={() => rowMenu.close()} closeOnClick={false}>
+              Close
+            </BaseMenu.Item>
+          </BaseMenu.Group>
         </BaseMenu.Popup>
       )}
     </BaseMenu>
