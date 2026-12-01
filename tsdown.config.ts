@@ -21,4 +21,7 @@ export default defineConfig({
     ],
   },
   tsconfig: "tsconfig.app.json",
+  // unbundle keeps one output file per source file, so "use client" survives;
+  // Rolldown warns about it anyway.
+  suppressWarnings: /MODULE_LEVEL_DIRECTIVE/,
 });
