@@ -1,3 +1,4 @@
+"use client";
 import { cn } from "cn";
 import { type ComponentProps, type ReactElement, type ReactNode } from "react";
 import JustButton from "../elements/JustButton";
