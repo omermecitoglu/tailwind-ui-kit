@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { type ReactNode, useRef } from "react";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import BaseButton from "../button/BaseButton";
-import BaseToastProvider from "../providers/BaseToastProvider";
+import ToastProvider from "../providers/ToastProvider";
 import BaseToast from "./BaseToast";
 import createToastManager from "./createToastManager";
 import useToast from "./useToast";
@@ -53,10 +53,10 @@ type DemoProps = {
 };
 
 const ToastDemo = ({ options, timeout, limit }: DemoProps) => (
-  <BaseToastProvider timeout={timeout} limit={limit}>
+  <ToastProvider timeout={timeout} limit={limit}>
     <AddButton options={options}>Show toast</AddButton>
     <Toasts />
-  </BaseToastProvider>
+  </ToastProvider>
 );
 
 const meta = {
@@ -94,14 +94,14 @@ export const Default: Story = {
 // `type` is set as `data-type` on the toast and its parts, so apps style message types with data attributes
 export const Types: Story = {
   render: () => (
-    <BaseToastProvider timeout={0}>
+    <ToastProvider timeout={0}>
       <div className="flex gap-2">
         {(["success", "warning", "error"] as const).map(type => (
           <AddButton key={type} options={{ type, title: `A ${type}`, description: "Something happened." }}>{type}</AddButton>
         ))}
       </div>
       <Toasts />
-    </BaseToastProvider>
+    </ToastProvider>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "error" }));
@@ -144,11 +144,11 @@ export const Timeout: Story = {
 export const Limit: Story = {
   args: { limit: 1, timeout: 0 },
   render: args => (
-    <BaseToastProvider limit={args.limit} timeout={args.timeout}>
+    <ToastProvider limit={args.limit} timeout={args.timeout}>
       <AddButton options={{ title: "First" }}>First</AddButton>
       <AddButton options={{ title: "Second" }}>Second</AddButton>
       <Toasts />
-    </BaseToastProvider>
+    </ToastProvider>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "First" }));
@@ -172,10 +172,10 @@ const PromiseButton = () => {
 // `promise` shows a loading toast that turns into a success (or error) toast
 export const PromiseToast: Story = {
   render: () => (
-    <BaseToastProvider>
+    <ToastProvider>
       <PromiseButton />
       <Toasts />
-    </BaseToastProvider>
+    </ToastProvider>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Upload" }));
@@ -203,10 +203,10 @@ const UpdateButtons = () => {
 // `update` changes a toast in place
 export const Update: Story = {
   render: () => (
-    <BaseToastProvider>
+    <ToastProvider>
       <UpdateButtons />
       <Toasts />
-    </BaseToastProvider>
+    </ToastProvider>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Add" }));
@@ -222,10 +222,10 @@ const manager = createToastManager();
 
 export const Manager: Story = {
   render: () => (
-    <BaseToastProvider manager={manager} timeout={0}>
+    <ToastProvider manager={manager} timeout={0}>
       <Button onClick={() => manager.add({ title: "From a manager" })}>Show toast</Button>
       <Toasts />
-    </BaseToastProvider>
+    </ToastProvider>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Show toast" }));
@@ -251,7 +251,7 @@ const AnchoredButton = () => {
 // A toast with `positionerProps.anchor` is placed against that element; `BaseToast.Arrow` points at it
 export const Anchored: Story = {
   render: () => (
-    <BaseToastProvider timeout={0}>
+    <ToastProvider timeout={0}>
       <div className="pt-24">
         <AnchoredButton />
       </div>
@@ -263,7 +263,7 @@ export const Anchored: Story = {
           </BaseToast>
         )}
       </BaseToast.Viewport>
-    </BaseToastProvider>
+    </ToastProvider>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Copy" }));

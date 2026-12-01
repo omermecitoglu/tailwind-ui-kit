@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { BaseToastProvider } from "../providers";
+import { ToastProvider } from "../providers";
 import { BaseToast, createToastManager, useToast } from ".";
 
 describe("BaseToast", () => {
   it("must be a function with its parts", () => {
     expect(typeof BaseToast).toBe("function");
     for (const part of [
+      BaseToast.Provider,
       BaseToast.Viewport,
       BaseToast.Content,
       BaseToast.Title,
@@ -19,7 +20,7 @@ describe("BaseToast", () => {
   });
 
   it("must export its provider and hooks", () => {
-    expect(typeof BaseToastProvider).toBe("function");
+    expect(typeof ToastProvider).toBe("function");
     expect(typeof useToast).toBe("function");
   });
 });

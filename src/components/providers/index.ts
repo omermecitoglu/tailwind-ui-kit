@@ -1,2 +1,2 @@
-export { default as BaseToastProvider } from "./BaseToastProvider";
+export { default as ToastProvider } from "./ToastProvider";
 export { default as TooltipProvider } from "./TooltipProvider";

@@ -7,7 +7,7 @@ export type UseToastReturn<Data extends object = object> = ToastManager<Data> & 
   toasts: ToastObject<Data>[],
 };
 
-/** Shows, updates and closes toasts. Call it inside `BaseToastProvider`. */
+/** Shows, updates and closes toasts. Call it inside `ToastProvider`. */
 export default function useToast<Data extends object = object>(): UseToastReturn<Data> {
   return Toast.useToastManager() as unknown as UseToastReturn<Data>;
 }

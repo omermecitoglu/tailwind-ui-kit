@@ -20,7 +20,7 @@ type BaseToastViewportProps<Data extends object> = Omit<ComponentProps<"div">, "
 };
 
 /**
- * The region the toasts are shown in, with its portal. Put it once inside `BaseToastProvider`.
+ * The region the toasts are shown in, with its portal. Put it once inside `ToastProvider`.
  * Renders a `<div>` fixed to the bottom right corner (move it with `className`) with `data-expanded`.
  * F6 moves focus into it.
  */

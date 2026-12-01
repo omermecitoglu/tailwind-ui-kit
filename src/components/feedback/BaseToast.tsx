@@ -2,6 +2,7 @@
 import { Toast } from "@base-ui/react/toast";
 import { cn } from "cn";
 import { splitClassName } from "../../utils/split-class-name";
+import ToastProvider from "../providers/ToastProvider";
 import BaseToastAction from "./BaseToastAction";
 import BaseToastArrow from "./BaseToastArrow";
 import BaseToastClose from "./BaseToastClose";
@@ -87,6 +88,7 @@ const BaseToast = ({
 };
 
 export default Object.assign(BaseToast, {
+  Provider: ToastProvider,
   Viewport: BaseToastViewport,
   Content: BaseToastContent,
   Title: BaseToastTitle,

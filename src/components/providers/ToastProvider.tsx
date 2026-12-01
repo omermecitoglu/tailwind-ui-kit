@@ -3,7 +3,7 @@ import { Toast } from "@base-ui/react/toast";
 import type { ToastManager } from "../feedback/toastTypes";
 import type { ComponentProps, ReactNode } from "react";
 
-type BaseToastProviderProps<Data extends object> = {
+type ToastProviderProps<Data extends object> = {
   children?: ReactNode,
   /**
    * Milliseconds before a toast closes by itself. `0` keeps toasts open until they are closed.
@@ -25,8 +25,8 @@ type BaseUIToastManager = ComponentProps<typeof Toast.Provider>["toastManager"];
  * Holds the toasts of an app (or a part of it). `useToast` and `BaseToast.Viewport` work inside it.
  * Renders no element.
  */
-const BaseToastProvider = <Data extends object = object>({ manager, ...otherProps }: BaseToastProviderProps<Data>) => (
+const ToastProvider = <Data extends object = object>({ manager, ...otherProps }: ToastProviderProps<Data>) => (
   <Toast.Provider {...otherProps} toastManager={manager as BaseUIToastManager} />
 );
 
-export default BaseToastProvider;
+export default ToastProvider;
