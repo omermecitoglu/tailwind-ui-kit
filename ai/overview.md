@@ -124,6 +124,7 @@ Only `layout`, `button`, `dialog`, `menu`, `overlay`, `providers`, `navigation`,
 - Select scroll arrows default to no content: the kit passes `null` children so Base UI's `▲`/`▼` glyphs never show (icons are never bundled).
 - Input-like controls share `BaseInput`'s sizes through `src/components/form/inputSizes.ts`.
 - `BaseNumberField` is a control with its own `<input>`, so it goes in `BaseFormField`'s `children` (the native field label still points at its input). Its stepper buttons are squares as tall as the input (`numberFieldButtonClassName(size)` in `numberFieldStyles.ts`). A hidden `<input type="number">` submits the value and carries `min` / `max` / `step` / `required` for validation.
+- `BaseOTPField` goes in `BaseFormField`'s `children` like `BaseNumberField`. Base UI names only the first slot through the label and ignores `aria-label` on it, so the kit names the other slots with `getSlotLabel` (English default). `zod-to-form-constraints` derives `required` for strings only from `.min()`, so OTP schemas use `.min(n).max(n)`, not `.length(n)`.
 - Items of a group control (`BaseRadio`) render their `<label>` as Base UI's `Field.Item`. It gives each item its own label context, so inside `BaseFormField` the field label names the group and every item keeps its own name. `Field.Item` throws outside a `Field.Root`, so `BaseRadioGroup` adds a `contents` one unless `InsideFieldContext` (set by `FieldRoot`) says a field already wraps it.
 
 ## Tooling
