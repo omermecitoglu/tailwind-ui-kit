@@ -210,8 +210,9 @@ export const Submenu: Story = {
     await expect(share).toHaveAttribute("data-popup-open");
     await expect(screen.getAllByRole("menu")).toHaveLength(2);
 
-    // Choosing an item in the submenu closes the whole menu
-    await userEvent.click(screen.getByRole("menuitem", { name: "Copy link" }));
+    // Choosing an item in the submenu closes the whole menu. The submenu ignores the pointer
+    // (`pointer-events: none`) until it has opened, so retry the click until it lands.
+    await waitFor(() => userEvent.click(screen.getByRole("menuitem", { name: "Copy link" })));
     await closeMenu();
   },
 };
