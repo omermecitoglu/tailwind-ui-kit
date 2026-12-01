@@ -1,3 +1,4 @@
+"use client";
 import { type RenderProp, useRender } from "../../utils/render";
 import type { ComponentProps } from "react";
 

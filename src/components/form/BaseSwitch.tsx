@@ -1,3 +1,4 @@
+"use client";
 import { Switch } from "@base-ui/react/switch";
 import { cn } from "cn";
 import { type ComponentProps, type ReactNode, type Ref } from "react";

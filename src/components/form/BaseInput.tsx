@@ -1,3 +1,4 @@
+"use client";
 import { cn } from "cn";
 import { type ComponentProps } from "react";
 import JustInput from "../elements/JustInput";

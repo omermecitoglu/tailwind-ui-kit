@@ -1,3 +1,4 @@
+"use client";
 import { Field } from "@base-ui/react/field";
 import { getFieldConstraints } from "@omer-x/zod-to-form-constraints";
 import { cn } from "cn";
