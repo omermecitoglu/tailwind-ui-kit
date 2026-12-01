@@ -34,21 +34,17 @@ npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1
 
 ## Setup
 
-### 1. Let Tailwind scan the package
-
 Tailwind v4 does not scan `node_modules`, so the classes used inside the components won't be generated unless you add an `@source` line to your global CSS. The path is relative to the CSS file:
 
 ```css
 /* src/app/globals.css */
 @import "tailwindcss";
-@source "../../node_modules/@omer-x/tailwind-ui-kit";
+@source "../../node_modules/@omer-x/tailwind-ui-kit/dist";
 ```
 
+That's the only setup. The kit ships no CSS files: everything, including the ripple animation, is Tailwind utilities.
+
 Some components use the `dark:` variant (e.g. the backdrop of `BaseDialog.Popup`). They follow whatever `dark` variant your app defines.
-
-### 2. Your bundler must support CSS modules
-
-The ripple effect imports a CSS module from `node_modules`. Next.js and Vite handle this out of the box.
 
 ## Theming: wrap once, use everywhere
 
