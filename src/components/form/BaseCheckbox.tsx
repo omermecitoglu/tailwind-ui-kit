@@ -33,6 +33,11 @@ type BaseCheckboxProps = Omit<ComponentProps<"span">, "onChange" | "defaultCheck
   defaultChecked?: boolean,
   /** Shows the mixed state. It doesn't change `checked`. */
   indeterminate?: boolean,
+  /**
+   * Makes this the "select all" checkbox of a `BaseCheckboxGroup` with `allValues`.
+   * It checks or clears the whole group, is indeterminate when only some boxes are checked, and isn't submitted.
+   */
+  parent?: boolean,
   /** Called with the new state and the DOM event that changed it. */
   onCheckedChange?: (checked: boolean, event: Event) => void,
   disabled?: boolean,
@@ -57,6 +62,7 @@ const BaseCheckbox = ({
   value = "true",
   uncheckedValue = "false",
   indeterminate,
+  parent,
   className,
   ...otherProps
 }: BaseCheckboxProps) => (
@@ -66,6 +72,7 @@ const BaseCheckbox = ({
       value={value}
       uncheckedValue={uncheckedValue}
       indeterminate={indeterminate}
+      parent={parent}
       onCheckedChange={onCheckedChange && ((checked, details) => onCheckedChange(checked, details.event))}
       className={cn(
         "flex",
@@ -86,7 +93,13 @@ const BaseCheckbox = ({
         className="flex size-full items-center justify-center"
         render={renderIndicator}
       >
-        {indeterminate ? (indeterminateIcon ?? icon) : icon}
+        {parent ? (
+          // The group decides when a parent is indeterminate, so pick the icon from the indicator's data attribute
+          <>
+            <span className="contents in-data-indeterminate:hidden">{icon}</span>
+            <span className="hidden in-data-indeterminate:contents">{indeterminateIcon ?? icon}</span>
+          </>
+        ) : (indeterminate ? (indeterminateIcon ?? icon) : icon)}
       </Checkbox.Indicator>
     </Checkbox.Root>
     {label}

@@ -166,6 +166,7 @@ A Base UI [`Checkbox`](https://base-ui.com/react/components/checkbox) with its l
 | `renderIndicator` | `RenderProp<"span", CheckboxState>` | | Style the indicator that holds the icon |
 | `keepIndicatorMounted` | `boolean` | `false` | Keep the indicator in the DOM when unchecked (e.g. to animate it out) |
 | `indeterminate` | `boolean` | `false` | Show the mixed state (`aria-checked="mixed"`). It doesn't change `checked` |
+| `parent` | `boolean` | `false` | Make it the "select all" checkbox of a `BaseCheckboxGroup` with `allValues`. It checks or clears the whole group, is indeterminate when only some are checked, and isn't submitted |
 | `value` | `string` | `"true"` | Submitted when checked |
 | `uncheckedValue` | `string` | `"false"` | Submitted when unchecked |
 | `onCheckedChange` | `(checked: boolean, event: Event) => void` | | Called with the new state and the DOM event that changed it |
@@ -194,7 +195,7 @@ A Base UI [`Checkbox Group`](https://base-ui.com/react/components/checkbox-group
 | `value` | `string[]` | | The `value`s of the checked boxes, when controlled |
 | `defaultValue` | `string[]` | | The `value`s of the boxes checked at first |
 | `onValueChange` | `(value: string[], event: Event) => void` | | Called with the new checked `value`s and the DOM event that changed it |
-| `allValues` | `string[]` | | Every child `value`. Needed by a parent ("select all") checkbox, which is then indeterminate when only some are checked |
+| `allValues` | `string[]` | | Every child `value`. Needed by a `BaseCheckbox` with `parent` ("select all") |
 | `disabled` | `boolean` | | Disables every checkbox in the group |
 | `className` | `string` | | Classes for the group `<div>` (default `flex flex-col gap-2`) |
 | `render` | `RenderProp<"div", CheckboxGroupState>` | | Render another element for the group |
