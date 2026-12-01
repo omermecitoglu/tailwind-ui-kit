@@ -1,16 +1,13 @@
 "use client";
-import { type ReactNode } from "react";
+import { type ComponentProps } from "react";
 
-type TdxProps = {
-  className?: string,
-  children?: ReactNode,
-};
+type TdxProps = ComponentProps<"td">;
 
 const Tdx = ({
-  className,
   children,
+  ...props
 }: TdxProps) => (
-  <td className={className}>
+  <td {...props}>
     <div className="table w-full table-fixed">
       <span className="table-cell truncate">
         {children}
