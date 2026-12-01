@@ -249,7 +249,7 @@ export const Vertical: Story = {
   ),
   play: async ({ canvasElement, canvas, userEvent }) => {
     const root = canvasElement.querySelector("[data-orientation=vertical]")!;
-    await expect(root).toHaveClass("flex");
+    await expect(root).toHaveStyle({ display: "flex" });
     await expect(canvas.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
     await expect(canvas.getByRole("tablist")).toHaveClass("flex-col");
 
@@ -315,6 +315,7 @@ export const KeepMounted: Story = {
     await userEvent.click(canvas.getByRole("tab", { name: "Details" }));
     await expect(overview).toHaveAttribute("data-state", "off");
     await expect(details).toBeVisible();
-    await expect(canvas.getByText("The overview panel.")).not.toBeVisible();
+    // The panel stays visible until its ending transition is over
+    await waitFor(() => expect(canvas.getByText("The overview panel.")).not.toBeVisible());
   },
 };
