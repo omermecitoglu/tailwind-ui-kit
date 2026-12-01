@@ -169,23 +169,27 @@ export const CheckboxAndRadioItems: Story = {
   },
 };
 
+const onEmailClick = fn();
+
+const ShareMenu = (args: Parameters<typeof BaseContextMenu>[0]) => (
+  <BaseContextMenu {...args}>
+    <BaseContextMenu.Trigger className={triggerStyles}>Right click here</BaseContextMenu.Trigger>
+    <BaseContextMenu.Popup className={popupStyles}>
+      <BaseContextMenu.Item className={itemStyles}>Copy</BaseContextMenu.Item>
+      <BaseContextMenu.Submenu>
+        <BaseContextMenu.SubmenuTrigger className={itemStyles} icon={<Chevron />}>Share</BaseContextMenu.SubmenuTrigger>
+        <BaseContextMenu.Popup className={popupStyles}>
+          <BaseContextMenu.Item className={itemStyles} onClick={onEmailClick}>Email</BaseContextMenu.Item>
+          <BaseContextMenu.Item className={itemStyles}>Messages</BaseContextMenu.Item>
+        </BaseContextMenu.Popup>
+      </BaseContextMenu.Submenu>
+    </BaseContextMenu.Popup>
+  </BaseContextMenu>
+);
+
 // A `Submenu` holds a `SubmenuTrigger` and its own `Popup`
 export const Submenu: Story = {
-  render: args => (
-    <BaseContextMenu {...args}>
-      <BaseContextMenu.Trigger className={triggerStyles}>Right click here</BaseContextMenu.Trigger>
-      <BaseContextMenu.Popup className={popupStyles}>
-        <BaseContextMenu.Item className={itemStyles}>Copy</BaseContextMenu.Item>
-        <BaseContextMenu.Submenu>
-          <BaseContextMenu.SubmenuTrigger className={itemStyles} icon={<Chevron />}>Share</BaseContextMenu.SubmenuTrigger>
-          <BaseContextMenu.Popup className={popupStyles}>
-            <BaseContextMenu.Item className={itemStyles}>Email</BaseContextMenu.Item>
-            <BaseContextMenu.Item className={itemStyles}>Messages</BaseContextMenu.Item>
-          </BaseContextMenu.Popup>
-        </BaseContextMenu.Submenu>
-      </BaseContextMenu.Popup>
-    </BaseContextMenu>
-  ),
+  render: args => <ShareMenu {...args} />,
   play: async ({ canvas, userEvent }) => {
     openMenu(canvas.getByText("Right click here"));
     const share = await screen.findByRole("menuitem", { name: "Share" });
@@ -194,8 +198,25 @@ export const Submenu: Story = {
     await waitFor(() => expect(email).toBeVisible());
     await expect(screen.getAllByRole("menu")).toHaveLength(2);
     await expect(share).toHaveAttribute("data-popup-open");
+  },
+};
 
-    await userEvent.click(screen.getByRole("menuitem", { name: "Email" }));
+// Arrow keys move into the submenu, and Enter picks an item and closes every menu
+export const SubmenuKeyboard: Story = {
+  render: args => <ShareMenu {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    onEmailClick.mockClear();
+    openMenu(canvas.getByText("Right click here"));
+    const share = await screen.findByRole("menuitem", { name: "Share" });
+
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    await waitFor(() => expect(share).toHaveAttribute("data-highlighted"));
+    await userEvent.keyboard("{ArrowRight}");
+    const email = await screen.findByRole("menuitem", { name: "Email" });
+    await waitFor(() => expect(email).toHaveAttribute("data-highlighted"));
+
+    await userEvent.keyboard("{Enter}");
+    await expect(onEmailClick).toHaveBeenCalledTimes(1);
     await closeMenu();
   },
 };
