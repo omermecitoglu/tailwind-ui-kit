@@ -32,6 +32,9 @@ jobs:
       - name: Run linter
         run: npm run lint
 
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
       - name: Run tests
         run: npm test
 
