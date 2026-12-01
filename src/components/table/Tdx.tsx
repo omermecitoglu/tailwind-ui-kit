@@ -1,19 +1,10 @@
 "use client";
-import { type ComponentProps } from "react";
+import TableCell from "./TableCell";
+import type { ComponentProps } from "react";
 
-type TdxProps = ComponentProps<"td">;
-
-const Tdx = ({
-  children,
-  ...props
-}: TdxProps) => (
-  <td {...props}>
-    <div className="table w-full table-fixed">
-      <span className="table-cell truncate">
-        {children}
-      </span>
-    </div>
-  </td>
-);
+/**
+ * @deprecated Use `<TableCell overflow="truncate">` instead.
+ */
+const Tdx = (props: ComponentProps<"td">) => <TableCell overflow="truncate" {...props} />;
 
 export default Tdx;
