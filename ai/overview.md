@@ -132,6 +132,7 @@ Only `layout`, `button`, `dialog`, `menu`, `disclosure`, `display`, `form`, `tab
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
 
 - **Disclosure panels share one transition.** `src/components/disclosure/panelTransition.ts` animates the height through `--disclosure-panel-height`. Each panel maps Base UI's own variable onto it (`[--disclosure-panel-height:var(--accordion-panel-height)]`). Collapsible maps `--collapsible-panel-height` the same way.
+- **Bars share their styles.** Meter and Progress use `src/components/display/barStyles.ts` for the track (`barTrackClassName(size)`) and the indicator (`barIndicatorClassName`), so both look and size the same.
 - **Menus share their parts.** Base UI's Context Menu reuses Menu's parts (only Root and Trigger differ), so `src/components/menu/BaseMenu*.tsx` (Popup, items, groups, submenu, …) are built on `@base-ui/react/menu` and attached to `BaseContextMenu`. Menu and Menubar must attach the same parts, not new ones. Item layout lives in `menuItemStyles.ts`.
 - The kit ships no CSS files. Animations use Tailwind utilities (e.g. the ripple uses `starting:` + a transition), never CSS modules or custom `@keyframes`, so apps only need the `@source` line from the README (#6).
 - The build is unbundled (`bundle: false`). Each source file becomes its own output file, so file-level directives like `"use client"` are preserved. `esbuild-fix-imports-plugin` adds the `.js` extensions to imports.
