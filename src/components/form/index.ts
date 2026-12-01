@@ -57,3 +57,5 @@ export { default as BaseRadioGroup } from "./BaseRadioGroup";
 export { default as BaseRadio } from "./BaseRadio";
 export type { RadioGroupState } from "./BaseRadioGroup";
 export type { RadioState } from "./BaseRadio";
+export { default as BaseSlider } from "./BaseSlider";
+export type { SliderOrientation, SliderSize, SliderState } from "./BaseSlider";
