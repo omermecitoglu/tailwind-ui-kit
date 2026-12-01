@@ -293,6 +293,25 @@ Error texts come from `BaseForm`'s `formatMessage`. Render functions get `FieldS
 />
 ```
 
+**One schema for the server and the client.** Define one Zod object schema per form. Use it to validate in the server action, and pass its fields to `BaseFormField`. The browser checks then always match the server rules:
+
+```ts
+// src/schemas/user.ts
+import { z } from "zod";
+
+export const UserSchema = z.object({
+  username: z.string().min(3).max(20),
+  email: z.email(),
+});
+```
+
+```tsx
+<BaseFormField name="username" label="Username" schema={UserSchema.shape.username} control={<Input />} />
+<BaseFormField name="email" label="Email" schema={UserSchema.shape.email} control={<Input type="email" />} />
+```
+
+The browser can check only the rules that map to HTML attributes (`required`, `minLength`, `maxLength`, `min`, `max`, …). Refinements, transforms, cross-field rules and async checks such as "username taken" only run on the server, and come back as `fieldErrors`. Users can also bypass browser checks, so **the server action must always validate the full schema**. The client constraints only give earlier feedback.
+
 ### `@omer-x/tailwind-ui-kit/dialog`
 
 #### `BaseDialog`
