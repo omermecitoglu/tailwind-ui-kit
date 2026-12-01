@@ -52,6 +52,7 @@ Base UI's part-per-element API is too verbose for everyday use. A simple dialog 
 - **Sizes** are `"lg" | "md" | "sm" | "xs"`, defaulting to `"md"`.
 - **Icons** are never bundled. Every icon slot is an optional `ReactNode` prop (e.g. `spinner`) that consumers provide, usually in their themed wrapper. When one is missing, nothing is rendered, and the state stays visible through a data attribute (`data-pending`, `data-checked`, …). The kit has no icon library dependency.
 - **No variants.** The kit doesn't define variant names (`primary`, `danger`, …). Apps define variants in their wrappers.
+- **Popup handles.** Every popup-like component (Dialog, Alert Dialog, Drawer, Popover, Menu, …) offers the same handle API: `create<Name>Handle<Payload>()` returns a kit-owned handle with `open`, `openWithPayload`, `close` and `isOpen`. Its root and detached triggers take `handle`, triggers take `payload`, and the root's children can be a function of `{ payload }`.
 - **Client components.** Every exported component is a client component and its file starts with `"use client"`.
 - **One component per file**, exported as the default export, named after the file.
 - **Breaking changes update `MIGRATION.md` in the same PR**, with a before/after section and a short reason. The guide ships with the package (see #60).
