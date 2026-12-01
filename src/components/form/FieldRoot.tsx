@@ -2,6 +2,7 @@
 import { Field } from "@base-ui/react/field";
 import { type ReactNode, use, useEffect } from "react";
 import { FormContext } from "./FormContext";
+import { InsideFieldContext } from "./InsideFieldContext";
 
 type FieldRootProps = {
   name: string,
@@ -25,7 +26,9 @@ const FieldRoot = ({
 
   return (
     <Field.Root name={name} className={className}>
-      {children}
+      <InsideFieldContext value>
+        {children}
+      </InsideFieldContext>
     </Field.Root>
   );
 };
