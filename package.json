@@ -54,6 +54,10 @@
       "types": "./dist/components/display/index.d.ts",
       "import": "./dist/components/display/index.js"
     },
+    "./menu": {
+      "types": "./dist/components/menu/index.d.ts",
+      "import": "./dist/components/menu/index.js"
+    },
     "./form": {
       "types": "./dist/components/form/index.d.ts",
       "import": "./dist/components/form/index.js"
