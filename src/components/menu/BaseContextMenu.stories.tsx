@@ -207,12 +207,21 @@ export const SubmenuKeyboard: Story = {
   play: async ({ canvas, userEvent }) => {
     onEmailClick.mockClear();
     openMenu(canvas.getByText("Right click here"));
-    const share = await screen.findByRole("menuitem", { name: "Share" });
+    const menu = await screen.findByRole("menu");
+    const copy = screen.getByRole("menuitem", { name: "Copy" });
+    const share = screen.getByRole("menuitem", { name: "Share" });
 
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    // Keys pressed before the menu takes focus are lost, so wait for it first
+    await waitFor(() => expect(menu).toContainElement(document.activeElement as HTMLElement));
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(copy).toHaveAttribute("data-highlighted"));
+    await userEvent.keyboard("{ArrowDown}");
     await waitFor(() => expect(share).toHaveAttribute("data-highlighted"));
+
     await userEvent.keyboard("{ArrowRight}");
     const email = await screen.findByRole("menuitem", { name: "Email" });
+    const submenu = email.closest<HTMLElement>("[role='menu']");
+    await waitFor(() => expect(submenu).toContainElement(document.activeElement as HTMLElement));
     await waitFor(() => expect(email).toHaveAttribute("data-highlighted"));
 
     await userEvent.keyboard("{Enter}");
