@@ -7,6 +7,7 @@ A Base UI [`Switch`](https://base-ui.com/react/components/switch) with its label
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `label` | `ReactNode` | | Text next to the switch (required) |
+| `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | Track and thumb size (track 44×24, 36×20, 28×16, 24×14; thumb 18, 14, 12, 10) |
 | `labelClassName` | `string` | | Classes for the `<label>` around the switch and its text (default `flex items-center gap-2 text-sm font-normal`) |
 | `renderThumb` | `RenderProp<"span", SwitchState>` | | Style the thumb |
 | `value` | `string` | `"true"` | Submitted when checked |
@@ -14,6 +15,8 @@ A Base UI [`Switch`](https://base-ui.com/react/components/switch) with its label
 | `onCheckedChange` | `(checked: boolean, event: Event) => void` | | Called with the new state and the DOM event that changed it |
 | `render` | `RenderProp<"span", SwitchState>` | | Render another element for the track |
 | …rest | | | `name`, `checked`, `defaultChecked`, `disabled`, `readOnly`, `required`, `form`, `inputRef`, `nativeButton`, and `<span>` props |
+
+The checked thumb's travel is calculated from the track: it is a size container (`@container`), and the thumb moves by its inner width minus the thumb's own width. A border or padding on the track, or a thumb resized through `renderThumb`, still ends flush with the inner edge. In right-to-left layouts the thumb moves the other way.
 
 Render functions get `SwitchState`: `{ checked, disabled, readOnly, required }`.
 
