@@ -17,7 +17,11 @@ export function useRipples() {
   }, []);
 
   const handleClick = (e: MouseEvent<Element>) => {
+    // No ripples at all for users who prefer reduced motion, so callers never have to check it
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const rect = e.currentTarget.getBoundingClientRect();
+    // Grows to 4x this size, which covers the farthest corner from any click point (radius 2·max ≥ diagonal)
     const size = Math.max(rect.width, rect.height);
 
     // Keyboard-triggered clicks (space/enter) have no pointer position: start from the center
@@ -36,7 +40,7 @@ export function useRipples() {
   };
 
   const ripplesNode = (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit] motion-reduce:hidden">
+    <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit]">
       {ripples.map(ripple => (
         <span
           key={ripple.id}

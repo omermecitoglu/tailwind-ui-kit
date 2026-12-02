@@ -115,6 +115,22 @@ export const RippleCoverage: Story = {
   },
 };
 
+export const RipplesWithReducedMotion: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    // The hook renders no ripples at all when the user prefers reduced motion
+    const matchMedia = window.matchMedia;
+    window.matchMedia = query => ({ media: query, matches: query === "(prefers-reduced-motion: reduce)" }) as MediaQueryList;
+    try {
+      const button = canvas.getByRole("button", { name: "Button" });
+      await userEvent.click(button);
+      await expect(args.onClick).toHaveBeenCalledOnce();
+      await expect(button.querySelector("span")).not.toBeInTheDocument();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  },
+};
+
 export const Pending: Story = {
   args: { pending: true, children: "Pending" },
   play: async ({ canvas, userEvent, args }) => {
