@@ -100,7 +100,9 @@ const BaseForm = <Data,>({
         startTransition(() => formAction(formData));
       }}
     >
-      <FormContext value={{ fieldErrors, messages, submissionId, formatMessage, pending, registerField, unregisterField }}>
+      <FormContext
+        value={{ result: state, fieldErrors, messages, submissionId, formatMessage, pending, registerField, unregisterField }}
+      >
         {/* Remounting resets every field, including the state of controlled components inside the form */}
         <Fragment key={resetCount}>
           {children}

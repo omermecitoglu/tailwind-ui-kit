@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { FieldError, FormMessage } from "@omer-x/next-form-actions";
+import type { FieldError, FormActionState, FormMessage } from "@omer-x/next-form-actions";
 
 /**
  * Turns an error code (a server error code, a browser validity state or a form message text)
@@ -20,6 +20,7 @@ export type DisplayedFormMessage = {
 };
 
 interface FormContextInterface {
+  result: FormActionState<unknown>,
   fieldErrors: Record<string, FieldError[]>,
   messages: DisplayedFormMessage[],
   submissionId: number,
@@ -30,6 +31,7 @@ interface FormContextInterface {
 }
 
 export const FormContext = createContext<FormContextInterface>({
+  result: { status: "idle" },
   fieldErrors: {},
   messages: [],
   submissionId: 0,
