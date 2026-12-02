@@ -95,6 +95,26 @@ export const Ripples: Story = {
   },
 };
 
+export const RippleCoverage: Story = {
+  args: { children: "A wide button with a long label" },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button");
+    const rect = button.getBoundingClientRect();
+    // A click near a corner must still reach the farthest corner when the ripple is fully grown
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX: rect.left + 2, clientY: rect.top + 2 }));
+    const ripple = await waitFor(() => {
+      const span = button.querySelector("span");
+      if (!span) throw new Error("no ripple");
+      return span;
+    });
+    ripple.getAnimations().forEach(animation => animation.finish());
+    const circle = ripple.getBoundingClientRect();
+    const radius = circle.width / 2;
+    const distance = Math.hypot(rect.right - (circle.left + radius), rect.bottom - (circle.top + radius));
+    await expect(distance).toBeLessThanOrEqual(radius);
+  },
+};
+
 export const Pending: Story = {
   args: { pending: true, children: "Pending" },
   play: async ({ canvas, userEvent, args }) => {
