@@ -21,11 +21,11 @@ Inside a form, put it in `BaseFormField`'s `children` (or directly in `BaseField
 const EventSchema = z.object({ startsAt: z.iso.datetime() });
 
 <BaseFormField name="startsAt" label="Starts at" schema={EventSchema.shape.startsAt}>
-  {() => <BaseDateTimePicker defaultValue={event.startsAt} required />}
+  {constraints => <BaseDateTimePicker defaultValue={event.startsAt} required={constraints.required} />}
 </BaseFormField>
 ```
 
-The schema validates the ISO value, which is what the action receives. The visible input takes only `required` from it (no `min` / `max`). `zod-to-form-constraints` doesn't derive `required` from `z.iso.datetime()` yet (#119), so pass it yourself for now.
+The schema validates the ISO value, which is what the action receives. The visible input takes only `required` from it (no `min` / `max`).
 
 An empty picker submits `""`. For an optional date, accept it in the schema: `z.iso.datetime().or(z.literal("")).optional()`, or turn it into `undefined` with `z.preprocess`.
 

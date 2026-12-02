@@ -158,8 +158,7 @@ const EventForm = () => {
         schema={eventSchema.shape.startsAt}
         renderErrors={<p className="text-sm text-red-600" />}
       >
-        {/* `required` by hand until the schema sets it (#119) */}
-        {() => <BaseDateTimePicker required className={inputStyles} />}
+        {constraints => <BaseDateTimePicker required={constraints.required} className={inputStyles} />}
       </BaseFormField>
       <BaseButton type="submit" className="bg-neutral-200">Save</BaseButton>
       <output aria-label="sent">{sent}</output>
