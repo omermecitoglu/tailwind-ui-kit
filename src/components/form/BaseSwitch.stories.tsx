@@ -51,3 +51,59 @@ export const LabelClassName: Story = {
     await expect(label).not.toHaveClass("gap-2", "text-sm", "font-normal");
   },
 };
+
+// The thumb's right edge touches the track's inner right edge when checked (#61)
+async function expectThumbAtInnerEnd(toggle: HTMLElement) {
+  const thumb = toggle.firstElementChild as HTMLElement;
+  // Wait for the transition to finish
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const track = toggle.getBoundingClientRect();
+  const style = getComputedStyle(toggle);
+  const innerRight = track.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+  await expect(thumb.getBoundingClientRect().right).toBeCloseTo(innerRight, 1);
+}
+
+// All four sizes, checked (#61)
+export const Sizes: Story = {
+  render: args => (
+    <div className="flex flex-col gap-3">
+      {(["xs", "sm", "md", "lg"] as const).map(size => (
+        <BaseSwitch key={size} {...args} size={size} label={size} defaultChecked />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const size of ["xs", "sm", "md", "lg"]) {
+      await expectThumbAtInnerEnd(canvas.getByRole("switch", { name: size }));
+    }
+  },
+};
+
+// A border on the track doesn't change where the checked thumb stops (#61)
+export const BorderedTrack: Story = {
+  args: {
+    defaultChecked: true,
+    className: "rounded-full border-2 border-neutral-500 bg-neutral-300 data-checked:bg-blue-600",
+  },
+  play: async ({ canvas }) => {
+    await expectThumbAtInnerEnd(canvas.getByRole("switch", { name: "Active" }));
+  },
+};
+
+// The checked thumb moves to the left in right-to-left layouts (#61)
+export const RightToLeft: Story = {
+  args: { defaultChecked: true },
+  render: args => (
+    <div dir="rtl">
+      <BaseSwitch {...args} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const toggle = canvas.getByRole("switch", { name: "Active" });
+    const thumb = toggle.firstElementChild as HTMLElement;
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const style = getComputedStyle(toggle);
+    const innerLeft = toggle.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+    await expect(thumb.getBoundingClientRect().left).toBeCloseTo(innerLeft, 1);
+  },
+};
