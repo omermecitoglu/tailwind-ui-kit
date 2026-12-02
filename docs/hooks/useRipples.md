@@ -5,7 +5,7 @@ Import from `@omer-x/tailwind-ui-kit/hooks`. See the [README](../../README.md) f
 The ripple effect of `BaseButton` and `BaseToggle`, for your own clickable elements. Returns `[handleClick, ripples]`: call `handleClick` from `onClick` and render `ripples` inside the element.
 
 - The element needs `relative` (the ripples are positioned absolutely and clipped to its rounded corners).
-- Ripples use `bg-current`, so they follow the text color. They start from the center on keyboard clicks and are hidden when the user prefers reduced motion.
+- Ripples use `bg-current`, so they follow the text color. They grow from the click point until they cover the whole element, start from the center on keyboard clicks, and are not rendered at all when the user prefers reduced motion.
 
 ```tsx
 import { useRipples } from "@omer-x/tailwind-ui-kit/hooks";
