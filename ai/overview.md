@@ -138,6 +138,7 @@ Only `layout`, `button`, `dialog`, `menu`, `overlay`, `providers`, `navigation`,
 | Build (`tsdown`, unbundled ESM + `.d.ts` into `dist/`) | `npm run build` |
 | Tests (Vitest + coverage): unit tests (`*.test.ts`) and every story with its `play` function, all in headless Chromium | `npm test` |
 | Lint (`@omer-x/eslint-config`) | `npm run lint` |
+| Type-check (`tsc`, no output). The build and tests don't check types | `npm run typecheck` |
 
 - **Disclosure panels share one transition.** `src/components/disclosure/panelTransition.ts` animates the height through `--disclosure-panel-height`. Each panel maps Base UI's own variable onto it (`[--disclosure-panel-height:var(--accordion-panel-height)]`). Collapsible maps `--collapsible-panel-height` the same way.
 - **Buttons share their sizes.** `BaseButton` and `BaseToggle` take their layout, sizes, focus ring and cursor from `buttonClassName(size, iconOnly, className)` in `src/components/button/buttonStyles.ts`, and both ripple through `useRipples`.
@@ -160,4 +161,4 @@ Only `layout`, `button`, `dialog`, `menu`, `overlay`, `providers`, `navigation`,
 - Releases are automated with semantic-release from Conventional Commits. Only pushes to `alpha` trigger a release (`release.yml`), which publishes a prerelease. `merge.yml` merges `alpha` into `main` every night, but `main` does not publish.
 - Tests use Vitest browser mode (Playwright, Chromium), and stories run through `@storybook/addon-vitest`. jsdom isn't used: form validation and layout need a real browser. The first local run needs `npx playwright install chromium`.
 - In `play` functions, `userEvent` sets values from script, so the browser never flags `tooShort` / `tooLong` (it only does for real user edits). Test those constraints by hand.
-- `test.yml` runs lint, tests and both builds on every pull request to `alpha` and `main`. `release.yml` runs them again before publishing.
+- `test.yml` runs lint, the type-check, tests and both builds on every pull request to `alpha` and `main`. `release.yml` runs them again before publishing.
