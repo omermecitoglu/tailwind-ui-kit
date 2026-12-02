@@ -12,7 +12,7 @@ Each breaking change has its own section with before / after code and the reason
 The kit's peer dependencies are now:
 
 ```sh
-npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1 zod@4 @omer-x/next-form-actions@^2.0.0-alpha.1
+npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1 zod@4 @omer-x/next-form-actions@^2.0.0-alpha.2
 ```
 
 - `zod` (v4) is declared now. Fields already used it for their `schema` prop, but it wasn't listed (#9).
@@ -271,7 +271,7 @@ The `control` you pass is rendered as Base UI's field control, so it now gets `a
 The action now returns the typed `FormActionState` of `@omer-x/next-form-actions` v2 instead of a flat `Record<string, string>`. Install it, and migrate your actions with [its own guide](https://github.com/omermecitoglu/next-form-actions/blob/main/MIGRATION.md).
 
 ```sh
-npm install @omer-x/next-form-actions@^2.0.0-alpha.1
+npm install @omer-x/next-form-actions@^2.0.0-alpha.2
 ```
 
 ```diff

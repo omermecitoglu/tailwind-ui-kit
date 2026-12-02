@@ -118,7 +118,7 @@
   },
   "peerDependencies": {
     "@base-ui/react": "^1",
-    "@omer-x/next-form-actions": "^2.0.0-alpha.1",
+    "@omer-x/next-form-actions": "^2.0.0-alpha.2",
     "react": "^19",
     "react-dom": "^19",
     "tailwindcss": "^4",
@@ -126,7 +126,7 @@
   },
   "devDependencies": {
     "@omer-x/eslint-config": "^2.3.3",
-    "@omer-x/next-form-actions": "^2.0.0-alpha.1",
+    "@omer-x/next-form-actions": "^2.0.0-alpha.2",
     "@storybook/addon-vitest": "^10.6.9",
     "@storybook/react-vite": "^10.6.9",
     "@tailwindcss/vite": "^4.3.5",
