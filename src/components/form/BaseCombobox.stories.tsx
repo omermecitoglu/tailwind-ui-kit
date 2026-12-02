@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { useState } from "react";
-import { expect, fn, screen, waitFor } from "storybook/test";
+import { type Mock, expect, fn, screen, waitFor } from "storybook/test";
 import { z } from "zod";
 import BaseButton from "../button/BaseButton";
 import BaseCombobox from "./BaseCombobox";
@@ -226,7 +226,7 @@ export const Creatable: Story = {
     await userEvent.type(input, " Kiwi ");
     const create = await screen.findByRole("option", { name: "Create \"Kiwi\"" });
     // Clearing the input deselected; choosing "create" must not change the value
-    const calls = args.onValueChange.mock.calls.length;
+    const calls = (args.onValueChange as Mock).mock.calls.length;
     await userEvent.click(create);
     // The text is trimmed, and the "create" option never becomes the value
     await expect(args.onCreate).toHaveBeenCalledWith("Kiwi");
