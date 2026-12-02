@@ -125,6 +125,8 @@ There is no root entry point. Import from the subpaths below. Each component has
 
 - [`BasePopover`](docs/overlay/BasePopover.md) — A Base UI [`Popover`](https://base-ui.com/react/components/popover)
 - [`createPopoverHandle`](docs/overlay/createPopoverHandle.md) — Opens one popover from triggers anywhere on the page, or from code
+- [`BasePreviewCard`](docs/overlay/BasePreviewCard.md) — A Base UI [`Preview Card`](https://base-ui.com/react/components/preview-card)
+- [`createPreviewCardHandle`](docs/overlay/createPreviewCardHandle.md) — Opens one preview card from links anywhere on the page, or from code
 - [`BaseTooltip`](docs/overlay/BaseTooltip.md) — A Base UI [`Tooltip`](https://base-ui.com/react/components/tooltip)
 - [`createTooltipHandle`](docs/overlay/createTooltipHandle.md) — Opens one tooltip from triggers anywhere on the page, or from code
 
