@@ -9,7 +9,7 @@ A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a 
 | `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | Height, padding, font size and gap |
 | `pending` | `boolean` | `false` | Shows the spinner, blocks clicks and keeps the button focusable |
 | `spinner` | `ReactNode` | | Shown while pending. Without it nothing is shown, and `data-pending` still marks the state |
-| `iconOnly` | `boolean` | `false` | A square button for a single icon. Requires `aria-label`. While pending, the spinner replaces the icon |
+| `iconOnly` | `boolean` | `false` | A square button for a single icon. Requires `aria-label`. While pending, the spinner replaces the icon (other buttons show it before their children) |
 | `render` | `RenderProp<"button", ButtonState>` | | Render another element, e.g. your app's link. The state is `{ disabled }` |
 | `nativeButton` | `boolean` | `true` | Set to `false` when `render` doesn't render a `<button>` |
 | `focusableWhenDisabled` | `boolean` | `false` | Keeps a disabled button in the tab order |
@@ -17,6 +17,7 @@ A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a 
 
 - **Pending** means the `pending` prop is set, **or** the button has `type="submit"` and its form is submitting (a `BaseForm` or a form with a native action). Either way the button shows `spinner`, ignores clicks, keeps keyboard focus, and sets `aria-busy="true"` and `data-pending`.
 - Children are laid out with flex and a size-based gap, so icons and text line up without extra markup.
+- **The spinner** is placed before the children, in the same flex row: a pending "Save" button shows the spinner and "Save" side by side. Only `iconOnly` buttons swap the icon for the spinner. To hide the label while pending, style it with the `data-pending` attribute (e.g. a `group` on the button and `group-data-pending:hidden` on the label).
 - The ripple uses `bg-current`, so it follows the button's text color. It is skipped when `onClick` calls `preventDefault()`, and hidden when the user prefers reduced motion.
 - The kit bundles no icons. Pass your own `spinner` (and icons as children), usually once in your themed wrapper.
 
@@ -24,6 +25,13 @@ A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a 
 <Button size="sm" pending={isSaving}>Save</Button>
 <Button iconOnly aria-label="Delete"><TrashIcon /></Button>
 ```
+
+**Default classes.** A `className` replaces the kit's conflicting classes (`cn` merges them), and keeps the rest:
+
+- **Size:** `h-*`, `text-*`, `leading-*`, `gap-*` and `px-*` from `size` (`md`: `h-10 text-sm leading-6 gap-3 px-4`). `iconOnly` sets `aspect-square px-0` instead of `px-*`.
+- **Layout:** `relative flex items-center justify-center rounded-md font-medium select-none`. Keep `relative`: the ripple is placed against it.
+- **States:** `outline-0 transition-colors`, `focus-visible:outline-2 focus-visible:outline-offset-2`, `cursor-pointer` and `data-disabled:cursor-default`.
+- **No colors:** background, text, hover and focus outline colors are all yours (see the README's theming example).
 
 **Links that look like buttons:** render your app's own link (so typed routes keep working) and set `nativeButton={false}`:
 
