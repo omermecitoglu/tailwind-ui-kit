@@ -1,7 +1,8 @@
-/** Classes for the backdrop of a dialog, alert dialog or drawer: a fixed, full-screen black overlay that fades. */
+/** Classes for the backdrop of a dialog, alert dialog or drawer: a fixed, full-screen black overlay that fades, at `z-50`. */
 export const backdropClassNames = [
   "fixed",
   "inset-0",
+  "z-50",
   "min-h-dvh",
   "bg-black",
   "opacity-20",

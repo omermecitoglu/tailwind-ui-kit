@@ -123,6 +123,7 @@ const BaseSelectPopup = ({
   ...otherProps
 }: BaseSelectPopupProps) => {
   const backdropElement = splitClassName(renderBackdrop);
+  const positionerElement = splitClassName(renderPositioner);
   return (
     <Select.Portal container={container}>
       {backdrop && (
@@ -145,8 +146,8 @@ const BaseSelectPopup = ({
         sticky={sticky}
         arrowPadding={arrowPadding}
         disableAnchorTracking={disableAnchorTracking}
-        render={renderPositioner}
-        className="outline-none select-none"
+        render={positionerElement.render}
+        className={cn("z-50", "outline-none", "select-none", positionerElement.className)}
       >
         <Select.Popup
           {...otherProps}

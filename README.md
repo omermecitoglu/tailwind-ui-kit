@@ -46,6 +46,20 @@ That's the only setup. The kit ships no CSS files: everything, including the rip
 
 Some components use the `dark:` variant (e.g. the backdrop of `BaseDialog.Popup`). They follow whatever `dark` variant your app defines.
 
+### Stacking
+
+The floating parts are portaled to the end of `<body>` and get these z-indexes:
+
+| Layer | z-index |
+|---|---|
+| Dialogs, alert dialogs and drawers (backdrop, popup / viewport) | `z-50` |
+| Tooltips, popovers, preview cards, menus, select / combobox / autocomplete lists, navigation menu | `z-50` |
+| Toasts (viewport and anchored toasts) | `z-60` |
+
+Within the same z-index, the part opened last paints on top, so a tooltip or menu opened from a dialog shows above it. Toasts stay above dialogs, so a toast shown from a form in a modal isn't dimmed by its backdrop.
+
+Keep your app's own positioned layers (sticky headers, sidebars, …) **below `z-50`**, or they cover open dialogs. To change a layer, pass a `z-*` class: `className` on a popup, `renderBackdrop` / `renderViewport` on a dialog or drawer, `positionerClassName` / `renderPositioner` on a positioned popup.
+
 ## Theming: wrap once, use everywhere
 
 Create your themed versions in your app and import those instead of the base components:

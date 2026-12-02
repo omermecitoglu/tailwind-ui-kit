@@ -84,7 +84,7 @@ Every part takes `className` and a `render` prop. Render functions get the part'
 | `side`, `align` | Placement against the input (group). Default `"bottom"`, `"start"` |
 | `sideOffset`, `alignOffset` | Offsets in pixels, or a function of the placement and sizes |
 | `anchor`, `positionMethod`, `collisionBoundary`, `collisionPadding`, `collisionAvoidance`, `sticky`, `disableAnchorTracking` | Positioning control |
-| `renderPositioner` | Replaces the element that positions the popup, e.g. `<div className="z-50" />` |
+| `renderPositioner` | Style or replace the element that positions the popup (`z-50`). A `className` on the element wins over the kit's conflicting classes, e.g. `<div className="z-40" />` |
 | `container`, `keepMounted` | Portal target (default `<body>`), and keeping the popup in the DOM while closed |
 | `backdrop`, `renderBackdrop` | Renders a `fixed inset-0` backdrop (off by default, use it with `modal`) |
 | `arrow`, `renderArrow`, `arrowPadding` | An arrow pointing at the input. Rendered when `arrow` (its content, e.g. an `<svg>`) or `renderArrow` is given |

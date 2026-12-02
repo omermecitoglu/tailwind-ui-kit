@@ -136,6 +136,7 @@ const BaseAutocompletePopup = ({
   ...otherProps
 }: BaseAutocompletePopupProps) => {
   const backdropElement = splitClassName(renderBackdrop);
+  const positionerElement = splitClassName(renderPositioner);
   return (
     <Autocomplete.Portal container={container} keepMounted={keepMounted}>
       {backdrop && (
@@ -157,8 +158,8 @@ const BaseAutocompletePopup = ({
         sticky={sticky}
         arrowPadding={arrowPadding}
         disableAnchorTracking={disableAnchorTracking}
-        render={renderPositioner}
-        className="outline-none"
+        render={positionerElement.render}
+        className={cn("z-50", "outline-none", positionerElement.className)}
       >
         <Autocomplete.Popup
           {...otherProps}

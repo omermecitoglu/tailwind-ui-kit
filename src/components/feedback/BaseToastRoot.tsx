@@ -72,7 +72,7 @@ const BaseToastRoot = ({
     <Toast.Positioner
       toast={baseUIToast}
       render={positionerElement.render}
-      className={cn("z-50", positionerClassName, positionerElement.className)}
+      className={cn("z-60", positionerClassName, positionerElement.className)}
     >
       {root}
     </Toast.Positioner>

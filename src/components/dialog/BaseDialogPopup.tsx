@@ -79,6 +79,7 @@ const BaseDialogPopup = ({
         {...otherProps}
         className={cn(
           "fixed",
+          "z-50",
           "top-[calc(50%+1.25rem*var(--nested-dialogs))]",
           "left-1/2",
           "-mt-8",

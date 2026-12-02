@@ -87,7 +87,7 @@ Every part takes `className` and a `render` prop. Render functions get the part'
 | `inputRef` | `Ref<HTMLInputElement>` | The hidden input that holds the value for the form |
 | `actionsRef` | `RefObject<ComboboxActions>` | `actionsRef.current?.close()` |
 
-`BaseCombobox.Popup` takes the same props as [`BaseAutocomplete.Popup`](BaseAutocomplete.md): placement (`side`, `align`, offsets, collision handling), `renderPositioner` (e.g. `<div className="z-50" />`), `container`, `keepMounted`, `backdrop`, `arrow` and `finalFocus`.
+`BaseCombobox.Popup` takes the same props as [`BaseAutocomplete.Popup`](BaseAutocomplete.md): placement (`side`, `align`, offsets, collision handling), `renderPositioner` (the positioner is `z-50`; e.g. `<div className="z-40" />` to change it), `container`, `keepMounted`, `backdrop`, `arrow` and `finalFocus`.
 
 **Groups.** Pass groups as `items`. `List` renders each group, `Collection` its filtered items:
 

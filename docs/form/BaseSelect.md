@@ -77,7 +77,7 @@ Every part takes `className` and a `render` prop. Render functions get the part'
 | `side`, `align` | Placement against the trigger. Default `"bottom"`, `"center"` |
 | `sideOffset`, `alignOffset` | Offsets in pixels, or a function of the placement and sizes |
 | `anchor`, `positionMethod`, `collisionBoundary`, `collisionPadding`, `collisionAvoidance`, `sticky`, `disableAnchorTracking` | Positioning control |
-| `renderPositioner` | Replaces the element that positions the popup, e.g. `<div className="z-50" />` |
+| `renderPositioner` | Style or replace the element that positions the popup (`z-50`). A `className` on the element wins over the kit's conflicting classes, e.g. `<div className="z-40" />` |
 | `container` | Portal target (default `<body>`) |
 | `backdrop`, `renderBackdrop` | Renders a `fixed inset-0` backdrop (off by default) |
 | `arrow`, `renderArrow`, `arrowPadding` | An arrow pointing at the trigger. Rendered when `arrow` (its content, e.g. an `<svg>`) or `renderArrow` is given. Only shows while the popup is beside the trigger |
