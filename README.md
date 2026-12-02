@@ -106,6 +106,7 @@ There is no root entry point. Import from the subpaths below. Each component has
 - [`BaseSlider`](docs/form/BaseSlider.md) — A Base UI [`Slider`](https://base-ui.com/react/components/slider)
 - [`BaseNumberField`](docs/form/BaseNumberField.md) — A Base UI [`Number Field`](https://base-ui.com/react/components/number-field) with increment / decrement buttons and an optional scrub area, sized like `BaseInput`
 - [`BaseOTPField`](docs/form/BaseOTPField.md) — A Base UI [`OTP Field`](https://base-ui.com/react/components/otp-field) for one-time codes: one slot per character, optional groups with a separator, sized like `BaseInput`
+- [`BaseDateTimePicker`](docs/form/BaseDateTimePicker.md) — A `datetime-local` input that shows local time and submits an ISO 8601 instant, sized like `BaseInput`
 
 ### `@omer-x/tailwind-ui-kit/dialog`
 
