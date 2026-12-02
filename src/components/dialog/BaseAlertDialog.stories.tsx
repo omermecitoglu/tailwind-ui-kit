@@ -1,8 +1,8 @@
 import { cn } from "cn";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import BaseButton from "../button/BaseButton";
-import BaseAlertDialog from "./BaseAlertDialog";
-import BaseDialog from "./BaseDialog";
+import * as BaseAlertDialog from "./BaseAlertDialog";
+import * as BaseDialog from "./BaseDialog";
 import createAlertDialogHandle from "./createAlertDialogHandle";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -22,12 +22,12 @@ const closeAlertDialog = async () => {
 
 const meta = {
   title: "Dialog/BaseAlertDialog",
-  component: BaseAlertDialog,
+  component: BaseAlertDialog.Root,
   args: {
     onOpenChange: fn(),
   },
   render: args => (
-    <BaseAlertDialog {...args}>
+    <BaseAlertDialog.Root {...args}>
       <BaseAlertDialog.Trigger render={<Button />}>Discard draft</BaseAlertDialog.Trigger>
       <BaseAlertDialog.Popup size="sm" className={popupStyles} renderBackdrop={<div data-testid="backdrop" />}>
         <BaseAlertDialog.Title>Discard draft?</BaseAlertDialog.Title>
@@ -37,9 +37,9 @@ const meta = {
           <BaseAlertDialog.Close render={<Button className={dangerStyles} />}>Discard</BaseAlertDialog.Close>
         </div>
       </BaseAlertDialog.Popup>
-    </BaseAlertDialog>
+    </BaseAlertDialog.Root>
   ),
-} satisfies Meta<typeof BaseAlertDialog>;
+} satisfies Meta<typeof BaseAlertDialog.Root>;
 
 export default meta;
 
@@ -102,14 +102,14 @@ export const Handle: Story = {
       <Button className={`mt-2 ${buttonStyles}`} onClick={() => removeAlert.openWithPayload({ id: "3", name: "Gamma" })}>
         Open from code
       </Button>
-      <BaseAlertDialog handle={removeAlert}>
+      <BaseAlertDialog.Root handle={removeAlert}>
         {({ payload }) => payload && (
           <BaseAlertDialog.Popup size="sm" className={popupStyles}>
             <BaseAlertDialog.Title>{`Remove ${payload.name}?`}</BaseAlertDialog.Title>
             <BaseAlertDialog.Close render={<Button />}>Cancel</BaseAlertDialog.Close>
           </BaseAlertDialog.Popup>
         )}
-      </BaseAlertDialog>
+      </BaseAlertDialog.Root>
     </>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -132,19 +132,19 @@ export const Handle: Story = {
 // An alert dialog opened from a dialog stacks on top of it, like a nested dialog
 export const InsideDialog: Story = {
   render: () => (
-    <BaseDialog>
+    <BaseDialog.Root>
       <BaseDialog.Trigger render={<Button />}>Edit</BaseDialog.Trigger>
       <BaseDialog.Popup className={popupStyles}>
         <BaseDialog.Title>Edit item</BaseDialog.Title>
-        <BaseAlertDialog>
+        <BaseAlertDialog.Root>
           <BaseAlertDialog.Trigger render={<Button />}>Delete</BaseAlertDialog.Trigger>
           <BaseAlertDialog.Popup size="sm" className={popupStyles}>
             <BaseAlertDialog.Title>Delete item?</BaseAlertDialog.Title>
             <BaseAlertDialog.Close render={<Button />}>Cancel</BaseAlertDialog.Close>
           </BaseAlertDialog.Popup>
-        </BaseAlertDialog>
+        </BaseAlertDialog.Root>
       </BaseDialog.Popup>
-    </BaseDialog>
+    </BaseDialog.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));

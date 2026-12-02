@@ -2,7 +2,7 @@
 import { Meter } from "@base-ui/react/meter";
 import { cn } from "cn";
 import { barIndicatorClassName } from "./barStyles";
-import type { MeterState } from "./BaseMeter";
+import type { MeterState } from "./BaseMeterRoot";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 

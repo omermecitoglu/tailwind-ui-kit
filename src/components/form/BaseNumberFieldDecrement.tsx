@@ -2,7 +2,7 @@
 import { NumberField } from "@base-ui/react/number-field";
 import { cn } from "cn";
 import { numberFieldButtonClassName } from "./numberFieldStyles";
-import type { NumberFieldState } from "./BaseNumberField";
+import type { NumberFieldState } from "./BaseNumberFieldRoot";
 import type { InputSize } from "./inputSizes";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";

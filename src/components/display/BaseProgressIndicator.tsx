@@ -2,7 +2,7 @@
 import { Progress } from "@base-ui/react/progress";
 import { cn } from "cn";
 import { barIndicatorClassName } from "./barStyles";
-import type { ProgressState } from "./BaseProgress";
+import type { ProgressState } from "./BaseProgressRoot";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 

@@ -1,5 +1,5 @@
-export { default as BaseTooltip } from "./BaseTooltip";
-export type { TooltipActions } from "./BaseTooltip";
+export * as BaseTooltip from "./BaseTooltip";
+export type { TooltipActions } from "./BaseTooltipRoot";
 export { default as createTooltipHandle } from "./createTooltipHandle";
 export type { TooltipHandle } from "./createTooltipHandle";
 export type { TooltipTriggerState } from "./BaseTooltipTrigger";
@@ -14,8 +14,8 @@ export type {
 } from "./BaseTooltipPopup";
 export type { TooltipArrowState } from "./BaseTooltipArrow";
 export type { TooltipViewportState } from "./BaseTooltipViewport";
-export { default as BasePopover } from "./BasePopover";
-export type { PopoverActions } from "./BasePopover";
+export * as BasePopover from "./BasePopover";
+export type { PopoverActions } from "./BasePopoverRoot";
 export { default as createPopoverHandle } from "./createPopoverHandle";
 export type { PopoverHandle } from "./createPopoverHandle";
 export type { PopoverTriggerState } from "./BasePopoverTrigger";
@@ -34,8 +34,8 @@ export type {
 export type { PopoverArrowState } from "./BasePopoverArrow";
 export type { PopoverViewportState } from "./BasePopoverViewport";
 export type { PopoverCloseState } from "./BasePopoverClose";
-export { default as BasePreviewCard } from "./BasePreviewCard";
-export type { PreviewCardActions } from "./BasePreviewCard";
+export * as BasePreviewCard from "./BasePreviewCard";
+export type { PreviewCardActions } from "./BasePreviewCardRoot";
 export { default as createPreviewCardHandle } from "./createPreviewCardHandle";
 export type { PreviewCardHandle } from "./createPreviewCardHandle";
 export type { PreviewCardTriggerState } from "./BasePreviewCardTrigger";

@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
-import BaseTabs from "./BaseTabs";
+import * as BaseTabs from "./BaseTabs";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // A neutral, Bootstrap-like look ("nav-tabs"), the way an app themes the tabs in its own wrapper
@@ -44,20 +44,20 @@ const Panels = () => sections.map(section => (
 
 const meta = {
   title: "Navigation/BaseTabs",
-  component: BaseTabs,
+  component: BaseTabs.Root,
   args: {
     className: "w-96",
     onValueChange: fn(),
   },
   render: args => (
-    <BaseTabs {...args}>
+    <BaseTabs.Root {...args}>
       <BaseTabs.List className={listStyles}>
         <Tabs />
       </BaseTabs.List>
       <Panels />
-    </BaseTabs>
+    </BaseTabs.Root>
   ),
-} satisfies Meta<typeof BaseTabs>;
+} satisfies Meta<typeof BaseTabs.Root>;
 
 export default meta;
 
@@ -95,12 +95,12 @@ export const Default: Story = {
 // Without `defaultValue`, the first enabled tab is picked: `onValueChange` gets it with no event
 export const AutomaticSelection: Story = {
   render: args => (
-    <BaseTabs {...args}>
+    <BaseTabs.Root {...args}>
       <BaseTabs.List className={listStyles}>
         <Tabs disabled="overview" />
       </BaseTabs.List>
       <Panels />
-    </BaseTabs>
+    </BaseTabs.Root>
   ),
   play: async ({ args, canvas }) => {
     await expect(canvas.getByRole("tab", { name: "Overview" })).toHaveAttribute("data-disabled");
@@ -114,12 +114,12 @@ export const DisabledTab: Story = {
     defaultValue: "overview",
   },
   render: args => (
-    <BaseTabs {...args}>
+    <BaseTabs.Root {...args}>
       <BaseTabs.List className={listStyles}>
         <Tabs disabled="details" />
       </BaseTabs.List>
       <Panels />
-    </BaseTabs>
+    </BaseTabs.Root>
   ),
   play: async ({ args, canvas, userEvent }) => {
     const details = canvas.getByRole("tab", { name: "Details" });
@@ -156,12 +156,12 @@ export const ActivateOnFocus: Story = {
     defaultValue: "overview",
   },
   render: args => (
-    <BaseTabs {...args}>
+    <BaseTabs.Root {...args}>
       <BaseTabs.List className={listStyles} activateOnFocus>
         <Tabs />
       </BaseTabs.List>
       <Panels />
-    </BaseTabs>
+    </BaseTabs.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     canvas.getByRole("tab", { name: "Overview" }).focus();
@@ -177,7 +177,7 @@ export const Pills: Story = {
     defaultValue: "overview",
   },
   render: args => (
-    <BaseTabs {...args}>
+    <BaseTabs.Root {...args}>
       <BaseTabs.List className={pillListStyles}>
         {sections.map(section => (
           <BaseTabs.Tab key={section.value} value={section.value} className={pillTabStyles}>{section.title}</BaseTabs.Tab>
@@ -185,7 +185,7 @@ export const Pills: Story = {
         <BaseTabs.Indicator className={pillIndicatorStyles} data-testid="indicator" />
       </BaseTabs.List>
       <Panels />
-    </BaseTabs>
+    </BaseTabs.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     const indicator = canvas.getByTestId("indicator");
@@ -209,7 +209,7 @@ export const Underline: Story = {
     defaultValue: "overview",
   },
   render: args => (
-    <BaseTabs {...args}>
+    <BaseTabs.Root {...args}>
       <BaseTabs.List className="border-b border-neutral-300">
         {sections.map(section => (
           <BaseTabs.Tab
@@ -223,7 +223,7 @@ export const Underline: Story = {
         <BaseTabs.Indicator className="top-auto -bottom-px h-0.5 bg-blue-600" data-testid="indicator" />
       </BaseTabs.List>
       <Panels />
-    </BaseTabs>
+    </BaseTabs.Root>
   ),
   play: async ({ canvas }) => {
     const indicator = canvas.getByTestId("indicator");
@@ -239,7 +239,7 @@ export const Vertical: Story = {
     className: "w-120",
   },
   render: args => (
-    <BaseTabs {...args}>
+    <BaseTabs.Root {...args}>
       <BaseTabs.List className="w-36 shrink-0 gap-1">
         {sections.map(section => (
           <BaseTabs.Tab key={section.value} value={section.value} className={cn(pillTabStyles, "justify-start")}>
@@ -249,7 +249,7 @@ export const Vertical: Story = {
         <BaseTabs.Indicator className={pillIndicatorStyles} />
       </BaseTabs.List>
       <Panels />
-    </BaseTabs>
+    </BaseTabs.Root>
   ),
   play: async ({ canvasElement, canvas, userEvent }) => {
     const root = canvasElement.querySelector("[data-orientation=vertical]")!;
@@ -268,12 +268,12 @@ const ControlledDemo = () => {
   return (
     <>
       <span data-testid="value">{value}</span>
-      <BaseTabs value={value} onValueChange={setValue} className="w-96">
+      <BaseTabs.Root value={value} onValueChange={setValue} className="w-96">
         <BaseTabs.List className={listStyles}>
           <Tabs />
         </BaseTabs.List>
         <Panels />
-      </BaseTabs>
+      </BaseTabs.Root>
     </>
   );
 };
@@ -295,7 +295,7 @@ export const KeepMounted: Story = {
     defaultValue: "overview",
   },
   render: args => (
-    <BaseTabs {...args}>
+    <BaseTabs.Root {...args}>
       <BaseTabs.List className={listStyles}>
         <BaseTabs.Tab
           value="overview"
@@ -308,7 +308,7 @@ export const KeepMounted: Story = {
       </BaseTabs.List>
       <BaseTabs.Panel value="overview" className={panelStyles} keepMounted>The overview panel.</BaseTabs.Panel>
       <BaseTabs.Panel value="details" className={panelStyles} keepMounted>The details panel.</BaseTabs.Panel>
-    </BaseTabs>
+    </BaseTabs.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     const overview = canvas.getByRole("tab", { name: "Overview" });

@@ -4,7 +4,7 @@ export type { ScrollAreaOrientation, ScrollAreaSize, ScrollbarState } from "./Ba
 export type { ScrollAreaThumbState } from "./BaseScrollAreaThumb";
 export { default as BaseSeparator } from "./BaseSeparator";
 export type { SeparatorState } from "./BaseSeparator";
-export { default as BaseToolbar } from "./BaseToolbar";
+export * as BaseToolbar from "./BaseToolbar";
 export type { ToolbarLinkState } from "./BaseToolbarLink";
 export type { ToolbarItemState, ToolbarOrientation, ToolbarState } from "./BaseToolbarRoot";
 export { default as Container } from "./Container";

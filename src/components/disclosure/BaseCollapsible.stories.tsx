@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
-import BaseCollapsible from "./BaseCollapsible";
+import * as BaseCollapsible from "./BaseCollapsible";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // A neutral, Bootstrap-like look, the way an app themes the collapsible in its own wrapper
@@ -21,22 +21,22 @@ const Chevron = () => (
 
 const meta = {
   title: "Disclosure/BaseCollapsible",
-  component: BaseCollapsible,
+  component: BaseCollapsible.Root,
   args: {
     className: rootStyles,
     onOpenChange: fn(),
   },
   render: args => (
-    <BaseCollapsible {...args}>
+    <BaseCollapsible.Root {...args}>
       <BaseCollapsible.Trigger className={triggerStyles} icon={<Chevron />} iconClassName="in-data-panel-open:rotate-180">
         Recovery keys
       </BaseCollapsible.Trigger>
       <BaseCollapsible.Panel>
         <div className={cardStyles}>alien-bean-pasta</div>
       </BaseCollapsible.Panel>
-    </BaseCollapsible>
+    </BaseCollapsible.Root>
   ),
-} satisfies Meta<typeof BaseCollapsible>;
+} satisfies Meta<typeof BaseCollapsible.Root>;
 
 export default meta;
 
@@ -93,12 +93,12 @@ const ControlledDemo = () => {
   return (
     <>
       <span data-testid="open">{String(open)}</span>
-      <BaseCollapsible open={open} onOpenChange={setOpen} className={rootStyles}>
+      <BaseCollapsible.Root open={open} onOpenChange={setOpen} className={rootStyles}>
         <BaseCollapsible.Trigger className={triggerStyles}>Recovery keys</BaseCollapsible.Trigger>
         <BaseCollapsible.Panel>
           <div className={cardStyles}>alien-bean-pasta</div>
         </BaseCollapsible.Panel>
-      </BaseCollapsible>
+      </BaseCollapsible.Root>
     </>
   );
 };
@@ -115,7 +115,7 @@ export const Controlled: Story = {
 // The state reaches `render` functions
 export const RenderTrigger: Story = {
   render: args => (
-    <BaseCollapsible {...args}>
+    <BaseCollapsible.Root {...args}>
       <BaseCollapsible.Trigger
         className={triggerStyles}
         render={(props, state) => <button {...props}>{state.open ? "Hide details" : "Show details"}</button>}
@@ -123,7 +123,7 @@ export const RenderTrigger: Story = {
       <BaseCollapsible.Panel>
         <div className={cardStyles}>Details</div>
       </BaseCollapsible.Panel>
-    </BaseCollapsible>
+    </BaseCollapsible.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Show details" }));
@@ -134,12 +134,12 @@ export const RenderTrigger: Story = {
 // A closed panel stays in the DOM, hidden, so the browser's page search can find and open it
 export const HiddenUntilFound: Story = {
   render: args => (
-    <BaseCollapsible {...args}>
+    <BaseCollapsible.Root {...args}>
       <BaseCollapsible.Trigger className={triggerStyles}>Recovery keys</BaseCollapsible.Trigger>
       <BaseCollapsible.Panel hiddenUntilFound>
         <div className={cardStyles}>alien-bean-pasta</div>
       </BaseCollapsible.Panel>
-    </BaseCollapsible>
+    </BaseCollapsible.Root>
   ),
   play: async ({ canvas }) => {
     const content = canvas.getByText("alien-bean-pasta");

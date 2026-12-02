@@ -1,7 +1,6 @@
 "use client";
 import { Menubar } from "@base-ui/react/menubar";
 import { cn } from "cn";
-import BaseMenu from "./BaseMenu";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 
@@ -36,7 +35,7 @@ type BaseMenubarProps = ComponentProps<"div"> & {
 };
 
 /**
- * The container for an application's menus (`BaseMenu`, also attached as `BaseMenubar.Menu`).
+ * The container for an application's menus (`BaseMenu`, also attached as `BaseMenu.Root`).
  * Once one menu is open, hovering another trigger opens its menu, and the arrow keys move between them.
  * Renders a `<div>` (`role="menubar"`, `flex`, a column when vertical) with `data-orientation`,
  * `data-modal` and `data-has-submenu-open` (while one of its menus is open).
@@ -45,6 +44,4 @@ const BaseMenubar = ({ className, ...otherProps }: BaseMenubarProps) => (
   <Menubar {...otherProps} className={cn("flex", "data-[orientation=vertical]:flex-col", className)} />
 );
 
-export default Object.assign(BaseMenubar, {
-  Menu: BaseMenu,
-});
+export default BaseMenubar;

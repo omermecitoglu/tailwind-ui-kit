@@ -1,5 +1,5 @@
 import { expect, fn, waitFor } from "storybook/test";
-import BaseAvatar from "./BaseAvatar";
+import * as BaseAvatar from "./BaseAvatar";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // A neutral, Bootstrap-like look, the way an app themes the avatar in its own wrapper
@@ -19,17 +19,17 @@ const brokenPhoto = "data:image/png;base64,broken";
 
 const meta = {
   title: "Display/BaseAvatar",
-  component: BaseAvatar,
+  component: BaseAvatar.Root,
   args: {
     className: rootStyles,
   },
   render: args => (
-    <BaseAvatar {...args}>
+    <BaseAvatar.Root {...args}>
       <BaseAvatar.Image src={photo} alt="Jane Doe" />
       <BaseAvatar.Fallback className={fallbackStyles}>JD</BaseAvatar.Fallback>
-    </BaseAvatar>
+    </BaseAvatar.Root>
   ),
-} satisfies Meta<typeof BaseAvatar>;
+} satisfies Meta<typeof BaseAvatar.Root>;
 
 export default meta;
 
@@ -48,9 +48,9 @@ export const Default: Story = {
 
 export const Fallback: Story = {
   render: args => (
-    <BaseAvatar {...args}>
+    <BaseAvatar.Root {...args}>
       <BaseAvatar.Fallback className={fallbackStyles}>jd</BaseAvatar.Fallback>
-    </BaseAvatar>
+    </BaseAvatar.Root>
   ),
   play: async ({ canvas }) => {
     const fallback = canvas.getByText("jd");
@@ -64,10 +64,10 @@ const onLoadingStatusChange = fn();
 // A broken image never mounts, so the fallback stays
 export const BrokenImage: Story = {
   render: args => (
-    <BaseAvatar {...args}>
+    <BaseAvatar.Root {...args}>
       <BaseAvatar.Image src={brokenPhoto} alt="Jane Doe" onLoadingStatusChange={onLoadingStatusChange} />
       <BaseAvatar.Fallback className={fallbackStyles}>JD</BaseAvatar.Fallback>
-    </BaseAvatar>
+    </BaseAvatar.Root>
   ),
   play: async ({ canvas }) => {
     await waitFor(() => expect(onLoadingStatusChange).toHaveBeenLastCalledWith("error"));
@@ -79,10 +79,10 @@ export const BrokenImage: Story = {
 // `keepMounted` keeps the `<img>` in the DOM and marks a failed load with `data-error`
 export const KeepMounted: Story = {
   render: args => (
-    <BaseAvatar {...args}>
+    <BaseAvatar.Root {...args}>
       <BaseAvatar.Image src={brokenPhoto} alt="Jane Doe" keepMounted className="data-error:hidden" />
       <BaseAvatar.Fallback className={fallbackStyles}>JD</BaseAvatar.Fallback>
-    </BaseAvatar>
+    </BaseAvatar.Root>
   ),
   play: async ({ canvasElement, canvas }) => {
     const image = canvasElement.querySelector("img")!;
@@ -96,9 +96,9 @@ export const Sizes: Story = {
   render: args => (
     <div className="flex items-center gap-3">
       {(["lg", "md", "sm", "xs"] as const).map(size => (
-        <BaseAvatar {...args} key={size} size={size} data-testid={size}>
+        <BaseAvatar.Root {...args} key={size} size={size} data-testid={size}>
           <BaseAvatar.Fallback className={fallbackStyles}>{size}</BaseAvatar.Fallback>
-        </BaseAvatar>
+        </BaseAvatar.Root>
       ))}
     </div>
   ),
@@ -125,13 +125,13 @@ export const Square: Story = {
 // The avatar's state reaches `render` functions
 export const RenderFunction: Story = {
   render: args => (
-    <BaseAvatar
+    <BaseAvatar.Root
       {...args}
       render={(props, state) => <span {...props} data-testid="avatar" data-status={state.imageLoadingStatus} />}
     >
       <BaseAvatar.Image src={photo} alt="Jane Doe" />
       <BaseAvatar.Fallback className={fallbackStyles}>JD</BaseAvatar.Fallback>
-    </BaseAvatar>
+    </BaseAvatar.Root>
   ),
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByTestId("avatar")).toHaveAttribute("data-status", "loaded"));

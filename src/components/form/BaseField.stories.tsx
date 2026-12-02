@@ -4,10 +4,10 @@ import { z } from "zod";
 import BaseButton from "../button/BaseButton";
 import BaseCheckbox from "./BaseCheckbox";
 import BaseCheckboxGroup from "./BaseCheckboxGroup";
-import BaseField from "./BaseField";
+import * as BaseField from "./BaseField";
 import BaseForm from "./BaseForm";
 import BaseInput from "./BaseInput";
-import BaseSlider from "./BaseSlider";
+import * as BaseSlider from "./BaseSlider";
 import useFieldConstraints from "./useFieldConstraints";
 import type { MessageFormatter } from "./FormContext";
 import type { FormAction } from "@omer-x/next-form-actions";
@@ -54,7 +54,7 @@ const saveAccount: FormAction<Sent> = (_state, formData) => {
 const VolumeSlider = () => {
   const { min, max } = useFieldConstraints();
   return (
-    <BaseSlider
+    <BaseSlider.Root
       defaultValue={20}
       min={Number(min)}
       max={Number(max)}
@@ -76,7 +76,7 @@ const AccountForm = () => {
       onResult={result => setSent(result.status === "success" ? result.data.sent : result.status)}
       className="flex w-80 flex-col gap-4"
     >
-      <BaseField name="password" schema={AccountSchema.shape.password}>
+      <BaseField.Root name="password" schema={AccountSchema.shape.password}>
         <BaseField.Label className={labelStyles}>Password</BaseField.Label>
         <BaseField.Control type="password" render={<BaseInput className={inputStyles} />} />
         <BaseField.Description className={descriptionStyles}>At least 8 characters</BaseField.Description>
@@ -84,13 +84,13 @@ const AccountForm = () => {
         <BaseField.Validity>
           {({ validity }) => validity.valid && <span className="text-sm text-green-700">Looks good</span>}
         </BaseField.Validity>
-      </BaseField>
-      <BaseField name="volume" schema={AccountSchema.shape.volume}>
+      </BaseField.Root>
+      <BaseField.Root name="volume" schema={AccountSchema.shape.volume}>
         <BaseField.Label nativeLabel={false} render={<div />} className={labelStyles}>Volume</BaseField.Label>
         <VolumeSlider />
         <BaseField.Errors className={errorStyles} />
-      </BaseField>
-      <BaseField name="topics" schema={AccountSchema.shape.topics}>
+      </BaseField.Root>
+      <BaseField.Root name="topics" schema={AccountSchema.shape.topics}>
         <BaseField.Label nativeLabel={false} render={<div />} className={labelStyles}>Topics</BaseField.Label>
         <BaseCheckboxGroup defaultValue={[]}>
           <BaseField.Item className="flex flex-col">
@@ -102,7 +102,7 @@ const AccountForm = () => {
             <BaseField.Description className={descriptionStyles}>Now and then</BaseField.Description>
           </BaseField.Item>
         </BaseCheckboxGroup>
-      </BaseField>
+      </BaseField.Root>
       <BaseButton type="submit" className="rounded bg-blue-600 px-3 py-1.5 text-white">Save</BaseButton>
       <output aria-label="sent">{sent}</output>
     </BaseForm>

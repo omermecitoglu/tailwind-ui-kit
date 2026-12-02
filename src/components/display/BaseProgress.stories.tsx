@@ -1,5 +1,5 @@
 import { expect } from "storybook/test";
-import BaseProgress from "./BaseProgress";
+import * as BaseProgress from "./BaseProgress";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // A neutral, Bootstrap-like look, the way an app themes the progress bar in its own wrapper
@@ -11,7 +11,7 @@ const indicatorStyles = "bg-blue-600 data-complete:bg-green-600";
 
 const meta = {
   title: "Display/BaseProgress",
-  component: BaseProgress,
+  component: BaseProgress.Root,
   args: {
     value: 40,
     label: "Uploading",
@@ -22,7 +22,7 @@ const meta = {
     trackClassName: trackStyles,
     indicatorClassName: indicatorStyles,
   },
-} satisfies Meta<typeof BaseProgress>;
+} satisfies Meta<typeof BaseProgress.Root>;
 
 export default meta;
 
@@ -94,7 +94,7 @@ export const Sizes: Story = {
   render: args => (
     <div className="flex flex-col gap-4">
       {(["lg", "md", "sm", "xs"] as const).map(size => (
-        <BaseProgress key={size} {...args} size={size} label={`Size ${size}`} />
+        <BaseProgress.Root key={size} {...args} size={size} label={`Size ${size}`} />
       ))}
     </div>
   ),

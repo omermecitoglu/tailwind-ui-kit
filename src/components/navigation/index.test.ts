@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { BaseNavigationMenu, BaseTabs } from ".";
 
 describe("BaseTabs", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseTabs).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseTabs.Root).toBe("function");
     for (const part of [BaseTabs.List, BaseTabs.Tab, BaseTabs.Indicator, BaseTabs.Panel]) {
       expect(typeof part).toBe("function");
     }
@@ -11,8 +11,8 @@ describe("BaseTabs", () => {
 });
 
 describe("BaseNavigationMenu", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseNavigationMenu).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseNavigationMenu.Root).toBe("function");
     const {
       List,
       Item,

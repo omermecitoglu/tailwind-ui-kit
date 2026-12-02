@@ -1,6 +1,6 @@
 "use client";
 import { Slider } from "@base-ui/react/slider";
-import type { SliderState } from "./BaseSlider";
+import type { SliderState } from "./BaseSliderRoot";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps, ReactNode } from "react";
 

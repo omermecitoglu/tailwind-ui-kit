@@ -4,7 +4,7 @@ import { z } from "zod";
 import BaseButton from "../button/BaseButton";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
-import BaseSlider from "./BaseSlider";
+import * as BaseSlider from "./BaseSlider";
 import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -18,7 +18,7 @@ const thumbStyles = "border-2 border-blue-600 bg-white shadow outline-blue-500";
 
 const meta = {
   title: "Form/BaseSlider",
-  component: BaseSlider,
+  component: BaseSlider.Root,
   args: {
     label: "Volume",
     defaultValue: 40,
@@ -32,7 +32,7 @@ const meta = {
     indicatorClassName: indicatorStyles,
     thumbClassName: thumbStyles,
   },
-} satisfies Meta<typeof BaseSlider>;
+} satisfies Meta<typeof BaseSlider.Root>;
 
 export default meta;
 
@@ -151,7 +151,7 @@ export const Sizes: Story = {
   render: args => (
     <div className="flex flex-col gap-4">
       {(["lg", "md", "sm", "xs"] as const).map(size => (
-        <BaseSlider key={size} {...args} size={size} label={`Size ${size}`} />
+        <BaseSlider.Root key={size} {...args} size={size} label={`Size ${size}`} />
       ))}
     </div>
   ),
@@ -234,7 +234,7 @@ export const SubmitsValues: Story = {
   args: { name: "price", label: "Price", defaultValue: [20, 80] },
   render: args => (
     <form aria-label="price form">
-      <BaseSlider {...args} />
+      <BaseSlider.Root {...args} />
     </form>
   ),
   play: async ({ canvas }) => {
@@ -272,7 +272,7 @@ const RatingForm = () => {
         renderErrors={<p className="text-sm text-red-600" />}
       >
         {constraints => (
-          <BaseSlider
+          <BaseSlider.Root
             defaultValue={1}
             min={Number(constraints.min)}
             max={Number(constraints.max)}

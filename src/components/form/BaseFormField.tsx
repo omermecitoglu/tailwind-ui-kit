@@ -1,5 +1,5 @@
 "use client";
-import BaseField from "./BaseField";
+import * as BaseField from "./BaseField";
 import useFieldConstraints from "./useFieldConstraints";
 import type { FieldConstraints, FieldState } from "./fieldTypes";
 import type { RenderProp } from "../../utils/render";
@@ -48,7 +48,7 @@ const BaseFormField = ({
   renderErrors,
   className,
 }: BaseFormFieldProps) => (
-  <BaseField name={name} schema={schema} className={className}>
+  <BaseField.Root name={name} schema={schema} className={className}>
     {typeof label !== "undefined" && (
       <BaseField.Label render={renderLabel} nativeLabel={nativeLabel}>
         {label}
@@ -58,7 +58,7 @@ const BaseFormField = ({
       ? <ConstrainedChildren>{children}</ConstrainedChildren>
       : <BaseField.Control render={control} />}
     <BaseField.Errors render={renderErrors} />
-  </BaseField>
+  </BaseField.Root>
 );
 
 export default BaseFormField;

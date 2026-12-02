@@ -2,7 +2,7 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import { cn } from "cn";
 import panelTransition from "./panelTransition";
-import type { CollapsibleState } from "./BaseCollapsible";
+import type { CollapsibleState } from "./BaseCollapsibleRoot";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 

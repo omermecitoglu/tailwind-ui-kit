@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import { z } from "zod";
 import BaseButton from "../button/BaseButton";
-import BaseAutocomplete from "./BaseAutocomplete";
+import * as BaseAutocomplete from "./BaseAutocomplete";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
 import BaseInput from "./BaseInput";
@@ -26,14 +26,14 @@ const fruits = ["Apple", "Banana", "Cherry", "Grape", "Mango", "Orange"];
 
 const meta = {
   title: "Form/BaseAutocomplete",
-  component: BaseAutocomplete,
+  component: BaseAutocomplete.Root,
   args: {
     onValueChange: fn(),
     onOpenChange: fn(),
   },
   render: args => (
     <div className="w-64">
-      <BaseAutocomplete {...args} items={fruits}>
+      <BaseAutocomplete.Root {...args} items={fruits}>
         <BaseAutocomplete.Input aria-label="Fruit" placeholder="Search fruits" className={inputStyles} />
         <BaseAutocomplete.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseAutocomplete.Empty className={emptyStyles}>No fruits found</BaseAutocomplete.Empty>
@@ -45,10 +45,10 @@ const meta = {
             )}
           </BaseAutocomplete.List>
         </BaseAutocomplete.Popup>
-      </BaseAutocomplete>
+      </BaseAutocomplete.Root>
     </div>
   ),
-} satisfies Meta<typeof BaseAutocomplete<string>>;
+} satisfies Meta<typeof BaseAutocomplete.Root<string>>;
 
 export default meta;
 
@@ -96,7 +96,7 @@ export const Empty: Story = {
 export const TriggerAndClear: Story = {
   render: args => (
     <div className="w-64">
-      <BaseAutocomplete {...args} items={fruits}>
+      <BaseAutocomplete.Root {...args} items={fruits}>
         <BaseAutocomplete.InputGroup>
           <BaseAutocomplete.Input aria-label="Fruit" placeholder="Search fruits" className={cn(inputStyles, "pr-16")} />
           <div className="absolute right-1.5 flex items-center gap-0.5">
@@ -115,7 +115,7 @@ export const TriggerAndClear: Story = {
             )}
           </BaseAutocomplete.List>
         </BaseAutocomplete.Popup>
-      </BaseAutocomplete>
+      </BaseAutocomplete.Root>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -142,7 +142,7 @@ type Group = typeof groups[number];
 export const Groups: Story = {
   render: args => (
     <div className="w-64">
-      <BaseAutocomplete {...args} items={groups}>
+      <BaseAutocomplete.Root {...args} items={groups}>
         <BaseAutocomplete.Input aria-label="Food" placeholder="Search food" className={inputStyles} />
         <BaseAutocomplete.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseAutocomplete.List>
@@ -163,7 +163,7 @@ export const Groups: Story = {
             )}
           </BaseAutocomplete.List>
         </BaseAutocomplete.Popup>
-      </BaseAutocomplete>
+      </BaseAutocomplete.Root>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -183,7 +183,7 @@ const StartsWith = (args: Story["args"]) => {
   const filter = useAutocompleteFilter();
   return (
     <div className="w-64">
-      <BaseAutocomplete {...args} items={fruits} filter={filter.startsWith}>
+      <BaseAutocomplete.Root {...args} items={fruits} filter={filter.startsWith}>
         <BaseAutocomplete.Input aria-label="Fruit" placeholder="Starts with…" className={inputStyles} />
         <BaseAutocomplete.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseAutocomplete.List>
@@ -194,7 +194,7 @@ const StartsWith = (args: Story["args"]) => {
             )}
           </BaseAutocomplete.List>
         </BaseAutocomplete.Popup>
-      </BaseAutocomplete>
+      </BaseAutocomplete.Root>
     </div>
   );
 };
@@ -219,9 +219,9 @@ export const Sizes: Story = {
       {sizes.map(size => (
         <div key={size} className="flex gap-2">
           <BaseInput size={size} aria-label={`Input ${size}`} placeholder={size} className={inputStyles} />
-          <BaseAutocomplete {...args} items={fruits}>
+          <BaseAutocomplete.Root {...args} items={fruits}>
             <BaseAutocomplete.Input size={size} aria-label={`Autocomplete ${size}`} placeholder={size} className={inputStyles} />
-          </BaseAutocomplete>
+          </BaseAutocomplete.Root>
         </div>
       ))}
     </div>
@@ -272,7 +272,7 @@ const FruitForm = (args: Story["args"]) => {
           renderErrors={<p className="text-sm text-red-600" />}
         >
           {constraints => (
-            <BaseAutocomplete {...args} items={[...fruits, "Durian"]} defaultValue="Apple" required={constraints.required}>
+            <BaseAutocomplete.Root {...args} items={[...fruits, "Durian"]} defaultValue="Apple" required={constraints.required}>
               <BaseAutocomplete.Input className={inputStyles} />
               <BaseAutocomplete.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
                 <BaseAutocomplete.List>
@@ -283,7 +283,7 @@ const FruitForm = (args: Story["args"]) => {
                   )}
                 </BaseAutocomplete.List>
               </BaseAutocomplete.Popup>
-            </BaseAutocomplete>
+            </BaseAutocomplete.Root>
           )}
         </BaseFormField>
         <BaseButton type="submit" className="bg-neutral-200 data-pending:opacity-50">Save</BaseButton>

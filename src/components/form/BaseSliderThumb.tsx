@@ -2,7 +2,7 @@
 import { Slider } from "@base-ui/react/slider";
 import { cn } from "cn";
 import { type SliderSize, sliderThumbClassName } from "./sliderStyles";
-import type { SliderState } from "./BaseSlider";
+import type { SliderState } from "./BaseSliderRoot";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps, FocusEventHandler, KeyboardEventHandler, Ref } from "react";
 

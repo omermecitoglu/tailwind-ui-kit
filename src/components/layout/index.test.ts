@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BaseScrollArea, BaseToolbar } from ".";
 
 describe("BaseScrollArea", () => {
-  it("must be a function with its parts", () => {
+  it("must expose its root and parts", () => {
     expect(typeof BaseScrollArea).toBe("function");
     for (const part of [
       BaseScrollArea.Root,
@@ -18,8 +18,8 @@ describe("BaseScrollArea", () => {
 });
 
 describe("BaseToolbar", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseToolbar).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseToolbar.Root).toBe("function");
     for (const part of [
       BaseToolbar.Button,
       BaseToolbar.Link,

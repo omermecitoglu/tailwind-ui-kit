@@ -1,5 +1,5 @@
 import { expect } from "storybook/test";
-import BaseMeter from "./BaseMeter";
+import * as BaseMeter from "./BaseMeter";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // A neutral, Bootstrap-like look, the way an app themes the meter in its own wrapper
@@ -11,7 +11,7 @@ const indicatorStyles = "bg-blue-600";
 
 const meta = {
   title: "Display/BaseMeter",
-  component: BaseMeter,
+  component: BaseMeter.Root,
   args: {
     value: 24,
     label: "Storage used",
@@ -22,7 +22,7 @@ const meta = {
     trackClassName: trackStyles,
     indicatorClassName: indicatorStyles,
   },
-} satisfies Meta<typeof BaseMeter>;
+} satisfies Meta<typeof BaseMeter.Root>;
 
 export default meta;
 
@@ -77,7 +77,7 @@ export const Sizes: Story = {
   render: args => (
     <div className="flex flex-col gap-4">
       {(["lg", "md", "sm", "xs"] as const).map(size => (
-        <BaseMeter key={size} {...args} size={size} label={`Size ${size}`} />
+        <BaseMeter.Root key={size} {...args} size={size} label={`Size ${size}`} />
       ))}
     </div>
   ),

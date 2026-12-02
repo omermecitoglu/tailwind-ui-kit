@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { expect, fn, screen, waitFor } from "storybook/test";
+import * as BaseMenu from "./BaseMenu";
 import BaseMenubar from "./BaseMenubar";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -31,46 +32,46 @@ const meta = {
   },
   render: args => (
     <BaseMenubar {...args}>
-      <BaseMenubar.Menu>
-        <BaseMenubar.Menu.Trigger className={triggerStyles}>File</BaseMenubar.Menu.Trigger>
-        <BaseMenubar.Menu.Popup className={popupStyles} sideOffset={6} renderPositioner={positioner}>
-          <BaseMenubar.Menu.Item className={itemStyles}>New</BaseMenubar.Menu.Item>
-          <BaseMenubar.Menu.Item className={itemStyles}>Open…</BaseMenubar.Menu.Item>
-          <BaseMenubar.Menu.Item className={itemStyles} onClick={onSave}>Save</BaseMenubar.Menu.Item>
-          <BaseMenubar.Menu.Separator className={separatorStyles} />
-          <BaseMenubar.Menu.Submenu>
-            <BaseMenubar.Menu.SubmenuTrigger className={cn(itemStyles, "data-popup-open:bg-neutral-100")} icon="›">
+      <BaseMenu.Root>
+        <BaseMenu.Trigger className={triggerStyles}>File</BaseMenu.Trigger>
+        <BaseMenu.Popup className={popupStyles} sideOffset={6} renderPositioner={positioner}>
+          <BaseMenu.Item className={itemStyles}>New</BaseMenu.Item>
+          <BaseMenu.Item className={itemStyles}>Open…</BaseMenu.Item>
+          <BaseMenu.Item className={itemStyles} onClick={onSave}>Save</BaseMenu.Item>
+          <BaseMenu.Separator className={separatorStyles} />
+          <BaseMenu.Submenu>
+            <BaseMenu.SubmenuTrigger className={cn(itemStyles, "data-popup-open:bg-neutral-100")} icon="›">
               Export
-            </BaseMenubar.Menu.SubmenuTrigger>
-            <BaseMenubar.Menu.Popup className={popupStyles} renderPositioner={positioner}>
-              <BaseMenubar.Menu.Item className={itemStyles}>PDF</BaseMenubar.Menu.Item>
-              <BaseMenubar.Menu.Item className={itemStyles}>PNG</BaseMenubar.Menu.Item>
-            </BaseMenubar.Menu.Popup>
-          </BaseMenubar.Menu.Submenu>
-        </BaseMenubar.Menu.Popup>
-      </BaseMenubar.Menu>
-      <BaseMenubar.Menu>
-        <BaseMenubar.Menu.Trigger className={triggerStyles}>Edit</BaseMenubar.Menu.Trigger>
-        <BaseMenubar.Menu.Popup className={popupStyles} sideOffset={6} renderPositioner={positioner}>
-          <BaseMenubar.Menu.Item className={itemStyles}>Undo</BaseMenubar.Menu.Item>
-          <BaseMenubar.Menu.Item className={itemStyles} disabled>Redo</BaseMenubar.Menu.Item>
-          <BaseMenubar.Menu.Separator className={separatorStyles} />
-          <BaseMenubar.Menu.Item className={itemStyles}>Cut</BaseMenubar.Menu.Item>
-          <BaseMenubar.Menu.Item className={itemStyles}>Copy</BaseMenubar.Menu.Item>
-          <BaseMenubar.Menu.Item className={itemStyles}>Paste</BaseMenubar.Menu.Item>
-        </BaseMenubar.Menu.Popup>
-      </BaseMenubar.Menu>
-      <BaseMenubar.Menu>
-        <BaseMenubar.Menu.Trigger className={triggerStyles}>View</BaseMenubar.Menu.Trigger>
-        <BaseMenubar.Menu.Popup className={popupStyles} sideOffset={6} renderPositioner={positioner}>
-          <BaseMenubar.Menu.CheckboxItem className={itemStyles} defaultChecked indicator="✓">
+            </BaseMenu.SubmenuTrigger>
+            <BaseMenu.Popup className={popupStyles} renderPositioner={positioner}>
+              <BaseMenu.Item className={itemStyles}>PDF</BaseMenu.Item>
+              <BaseMenu.Item className={itemStyles}>PNG</BaseMenu.Item>
+            </BaseMenu.Popup>
+          </BaseMenu.Submenu>
+        </BaseMenu.Popup>
+      </BaseMenu.Root>
+      <BaseMenu.Root>
+        <BaseMenu.Trigger className={triggerStyles}>Edit</BaseMenu.Trigger>
+        <BaseMenu.Popup className={popupStyles} sideOffset={6} renderPositioner={positioner}>
+          <BaseMenu.Item className={itemStyles}>Undo</BaseMenu.Item>
+          <BaseMenu.Item className={itemStyles} disabled>Redo</BaseMenu.Item>
+          <BaseMenu.Separator className={separatorStyles} />
+          <BaseMenu.Item className={itemStyles}>Cut</BaseMenu.Item>
+          <BaseMenu.Item className={itemStyles}>Copy</BaseMenu.Item>
+          <BaseMenu.Item className={itemStyles}>Paste</BaseMenu.Item>
+        </BaseMenu.Popup>
+      </BaseMenu.Root>
+      <BaseMenu.Root>
+        <BaseMenu.Trigger className={triggerStyles}>View</BaseMenu.Trigger>
+        <BaseMenu.Popup className={popupStyles} sideOffset={6} renderPositioner={positioner}>
+          <BaseMenu.CheckboxItem className={itemStyles} defaultChecked indicator="✓">
             Show toolbar
-          </BaseMenubar.Menu.CheckboxItem>
-          <BaseMenubar.Menu.CheckboxItem className={itemStyles} indicator="✓">
+          </BaseMenu.CheckboxItem>
+          <BaseMenu.CheckboxItem className={itemStyles} indicator="✓">
             Show status bar
-          </BaseMenubar.Menu.CheckboxItem>
-        </BaseMenubar.Menu.Popup>
-      </BaseMenubar.Menu>
+          </BaseMenu.CheckboxItem>
+        </BaseMenu.Popup>
+      </BaseMenu.Root>
     </BaseMenubar>
   ),
 } satisfies Meta<typeof BaseMenubar>;

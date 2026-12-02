@@ -4,7 +4,7 @@ import { z } from "zod";
 import BaseButton from "../button/BaseButton";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
-import BaseNumberField from "./BaseNumberField";
+import * as BaseNumberField from "./BaseNumberField";
 import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -26,7 +26,7 @@ const incrementStyles = `${buttonStyles} rounded-none rounded-e-md`;
 
 const meta = {
   title: "Form/BaseNumberField",
-  component: BaseNumberField,
+  component: BaseNumberField.Root,
   args: {
     label: "Quantity",
     defaultValue: 5,
@@ -41,7 +41,7 @@ const meta = {
     decrementClassName: decrementStyles,
     incrementClassName: incrementStyles,
   },
-} satisfies Meta<typeof BaseNumberField>;
+} satisfies Meta<typeof BaseNumberField.Root>;
 
 export default meta;
 
@@ -132,7 +132,7 @@ export const Sizes: Story = {
   render: args => (
     <div className="flex flex-col gap-4">
       {(["lg", "md", "sm", "xs"] as const).map(size => (
-        <BaseNumberField key={size} {...args} size={size} label={`Size ${size}`} />
+        <BaseNumberField.Root key={size} {...args} size={size} label={`Size ${size}`} />
       ))}
     </div>
   ),
@@ -213,7 +213,7 @@ export const SubmitsValue: Story = {
   args: { name: "quantity" },
   render: args => (
     <form aria-label="quantity form">
-      <BaseNumberField {...args} />
+      <BaseNumberField.Root {...args} />
     </form>
   ),
   play: async ({ canvas }) => {
@@ -249,7 +249,7 @@ const GuestsForm = () => {
         renderErrors={<p className="text-sm text-red-600" />}
       >
         {constraints => (
-          <BaseNumberField
+          <BaseNumberField.Root
             defaultValue={1}
             min={Number(constraints.min)}
             max={Number(constraints.max)}

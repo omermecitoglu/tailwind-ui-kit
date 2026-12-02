@@ -1,5 +1,5 @@
 import { expect, fn, userEvent, within } from "storybook/test";
-import BaseToolbar from "./BaseToolbar";
+import * as BaseToolbar from "./BaseToolbar";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 
@@ -16,13 +16,13 @@ const separatorStyles = "mx-1 bg-neutral-300";
 
 const meta = {
   title: "Layout/BaseToolbar",
-  component: BaseToolbar,
+  component: BaseToolbar.Root,
   args: {
     "className": rootStyles,
     "aria-label": "Formatting",
   },
   render: args => (
-    <BaseToolbar {...args}>
+    <BaseToolbar.Root {...args}>
       <BaseToolbar.Group aria-label="Alignment">
         <BaseToolbar.Button size="sm" className={buttonStyles}>Left</BaseToolbar.Button>
         <BaseToolbar.Button size="sm" className={buttonStyles}>Center</BaseToolbar.Button>
@@ -32,9 +32,9 @@ const meta = {
       <BaseToolbar.Input size="sm" className={inputStyles} aria-label="Font size" defaultValue="14" />
       <BaseToolbar.Separator className={separatorStyles} />
       <BaseToolbar.Link href="#help" className={linkStyles}>Help</BaseToolbar.Link>
-    </BaseToolbar>
+    </BaseToolbar.Root>
   ),
-} satisfies Meta<typeof BaseToolbar>;
+} satisfies Meta<typeof BaseToolbar.Root>;
 
 export default meta;
 
@@ -114,10 +114,10 @@ const onItalic = fn();
 // Clicks reach enabled buttons only; a disabled one stays focusable but never fires
 export const Clicks: Story = {
   render: args => (
-    <BaseToolbar {...args}>
+    <BaseToolbar.Root {...args}>
       <BaseToolbar.Button size="sm" className={buttonStyles} onClick={onBold}>Bold</BaseToolbar.Button>
       <BaseToolbar.Button size="sm" className={buttonStyles} onClick={onItalic} disabled>Italic</BaseToolbar.Button>
-    </BaseToolbar>
+    </BaseToolbar.Root>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -134,13 +134,13 @@ export const Clicks: Story = {
 // A disabled group disables its items, which stay reachable with the keyboard
 export const DisabledGroup: Story = {
   render: args => (
-    <BaseToolbar {...args}>
+    <BaseToolbar.Root {...args}>
       <BaseToolbar.Button size="sm" className={buttonStyles}>Undo</BaseToolbar.Button>
       <BaseToolbar.Group disabled>
         <BaseToolbar.Button size="sm" className={buttonStyles}>Cut</BaseToolbar.Button>
         <BaseToolbar.Button size="sm" className={buttonStyles}>Copy</BaseToolbar.Button>
       </BaseToolbar.Group>
-    </BaseToolbar>
+    </BaseToolbar.Root>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -157,10 +157,10 @@ export const DisabledGroup: Story = {
 // Pending buttons from `BaseButton` work inside a toolbar
 export const Pending: Story = {
   render: args => (
-    <BaseToolbar {...args}>
+    <BaseToolbar.Root {...args}>
       <BaseToolbar.Button size="sm" className={buttonStyles} pending spinner={<span>…</span>}>Save</BaseToolbar.Button>
       <BaseToolbar.Button size="sm" className={buttonStyles} iconOnly aria-label="Close">×</BaseToolbar.Button>
-    </BaseToolbar>
+    </BaseToolbar.Root>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -180,10 +180,10 @@ const RouterLink = ({ to, children, ...props }: ComponentProps<"a"> & { to: stri
 // `render` swaps the link's `<a>`, e.g. for a router link
 export const RouterLinks: Story = {
   render: args => (
-    <BaseToolbar {...args}>
+    <BaseToolbar.Root {...args}>
       <BaseToolbar.Button size="sm" className={buttonStyles}>Edit</BaseToolbar.Button>
       <BaseToolbar.Link className={linkStyles} render={<RouterLink to="#docs" />}>Docs</BaseToolbar.Link>
-    </BaseToolbar>
+    </BaseToolbar.Root>
   ),
   play: async ({ canvasElement }) => {
     const link = within(canvasElement).getByRole("link", { name: "Docs" });

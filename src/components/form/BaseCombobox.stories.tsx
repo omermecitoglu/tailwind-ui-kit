@@ -3,7 +3,7 @@ import { useState } from "react";
 import { type Mock, expect, fn, screen, waitFor } from "storybook/test";
 import { z } from "zod";
 import BaseButton from "../button/BaseButton";
-import BaseCombobox from "./BaseCombobox";
+import * as BaseCombobox from "./BaseCombobox";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
 import BaseInput from "./BaseInput";
@@ -62,23 +62,23 @@ const inputGroup = (label: string) => (
 
 const meta = {
   title: "Form/BaseCombobox",
-  component: BaseCombobox,
+  component: BaseCombobox.Root,
   args: {
     onValueChange: fn(),
     onOpenChange: fn(),
   },
   render: args => (
     <div className="w-64">
-      <BaseCombobox {...args} {...fruitProps} items={fruits}>
+      <BaseCombobox.Root {...args} {...fruitProps} items={fruits}>
         {inputGroup("Fruit")}
         <BaseCombobox.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseCombobox.Empty className={emptyStyles}>No fruits found</BaseCombobox.Empty>
           <BaseCombobox.List>{renderFruit}</BaseCombobox.List>
         </BaseCombobox.Popup>
-      </BaseCombobox>
+      </BaseCombobox.Root>
     </div>
   ),
-} satisfies Meta<typeof BaseCombobox<Fruit>>;
+} satisfies Meta<typeof BaseCombobox.Root<Fruit>>;
 
 export default meta;
 
@@ -148,15 +148,15 @@ const renderFoodGroup = (group: FoodGroup) => (
 
 // Grouped `items`: `List` renders each group, `Collection` renders the group's filtered items.
 // `{ value, label }` items need no `itemToString*` props.
-export const Groups: StoryObj<typeof BaseCombobox<Food>> = {
+export const Groups: StoryObj<typeof BaseCombobox.Root<Food>> = {
   render: args => (
     <div className="w-64">
-      <BaseCombobox {...args} items={foodGroups}>
+      <BaseCombobox.Root {...args} items={foodGroups}>
         {inputGroup("Food")}
         <BaseCombobox.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseCombobox.List>{renderFoodGroup}</BaseCombobox.List>
         </BaseCombobox.Popup>
-      </BaseCombobox>
+      </BaseCombobox.Root>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -187,7 +187,7 @@ const CreatableFruits = (args: Story["args"]) => {
   const [value, setValue] = useState<Fruit | null>(null);
   return (
     <div className="w-64">
-      <BaseCombobox
+      <BaseCombobox.Root
         {...args}
         {...fruitProps}
         items={items}
@@ -207,7 +207,7 @@ const CreatableFruits = (args: Story["args"]) => {
         <BaseCombobox.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseCombobox.List createItem={createItem}>{renderFruit}</BaseCombobox.List>
         </BaseCombobox.Popup>
-      </BaseCombobox>
+      </BaseCombobox.Root>
     </div>
   );
 };
@@ -252,16 +252,16 @@ export const CreatableKeyboard: Story = {
 };
 
 // With grouped items, the "create" option comes in a group of its own, after the others
-export const CreatableGroups: StoryObj<typeof BaseCombobox<Food>> = {
+export const CreatableGroups: StoryObj<typeof BaseCombobox.Root<Food>> = {
   args: { onCreate: fn() },
   render: args => (
     <div className="w-64">
-      <BaseCombobox {...args} items={foodGroups}>
+      <BaseCombobox.Root {...args} items={foodGroups}>
         {inputGroup("Food")}
         <BaseCombobox.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseCombobox.List createItem={createItem}>{renderFoodGroup}</BaseCombobox.List>
         </BaseCombobox.Popup>
-      </BaseCombobox>
+      </BaseCombobox.Root>
     </div>
   ),
   play: async ({ args, canvas, userEvent }) => {
@@ -290,16 +290,16 @@ const chipsInput = (label: string) => (
 );
 
 // `multiple` selects several items. `Value` renders them as chips inside `Chips`.
-export const Multiple: StoryObj<typeof BaseCombobox<Fruit, true>> = {
+export const Multiple: StoryObj<typeof BaseCombobox.Root<Fruit, true>> = {
   args: { multiple: true, onValueChange: fn() },
   render: args => (
     <div className="w-72">
-      <BaseCombobox {...args} {...fruitProps} items={fruits}>
+      <BaseCombobox.Root {...args} {...fruitProps} items={fruits}>
         {chipsInput("Fruits")}
         <BaseCombobox.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseCombobox.List>{renderFruit}</BaseCombobox.List>
         </BaseCombobox.Popup>
-      </BaseCombobox>
+      </BaseCombobox.Root>
     </div>
   ),
   play: async ({ args, canvas, userEvent }) => {
@@ -316,16 +316,16 @@ export const Multiple: StoryObj<typeof BaseCombobox<Fruit, true>> = {
   },
 };
 
-export const MultipleCreatable: StoryObj<typeof BaseCombobox<Fruit, true>> = {
+export const MultipleCreatable: StoryObj<typeof BaseCombobox.Root<Fruit, true>> = {
   args: { multiple: true, onValueChange: fn(), onCreate: fn() },
   render: args => (
     <div className="w-72">
-      <BaseCombobox {...args} {...fruitProps} items={fruits} defaultValue={[fruits[0]]}>
+      <BaseCombobox.Root {...args} {...fruitProps} items={fruits} defaultValue={[fruits[0]]}>
         {chipsInput("Fruits")}
         <BaseCombobox.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseCombobox.List createItem={createItem}>{renderFruit}</BaseCombobox.List>
         </BaseCombobox.Popup>
-      </BaseCombobox>
+      </BaseCombobox.Root>
     </div>
   ),
   play: async ({ args, canvas, userEvent }) => {
@@ -347,9 +347,9 @@ export const Sizes: Story = {
       {sizes.map(size => (
         <div key={size} className="flex gap-2">
           <BaseInput size={size} aria-label={`Input ${size}`} placeholder={size} className={inputStyles} />
-          <BaseCombobox {...args} {...fruitProps} items={fruits}>
+          <BaseCombobox.Root {...args} {...fruitProps} items={fruits}>
             <BaseCombobox.Input size={size} aria-label={`Combobox ${size}`} placeholder={size} className={inputStyles} />
-          </BaseCombobox>
+          </BaseCombobox.Root>
         </div>
       ))}
     </div>
@@ -398,22 +398,22 @@ const FruitForm = () => {
           renderErrors={<p className="text-sm text-red-600" />}
         >
           {constraints => (
-            <BaseCombobox {...fruitProps} items={fruits} required={constraints.required}>
+            <BaseCombobox.Root {...fruitProps} items={fruits} required={constraints.required}>
               <BaseCombobox.Input className={inputStyles} />
               <BaseCombobox.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
                 <BaseCombobox.List>{renderFruit}</BaseCombobox.List>
               </BaseCombobox.Popup>
-            </BaseCombobox>
+            </BaseCombobox.Root>
           )}
         </BaseFormField>
         <BaseFormField name="others" label="Others" schema={z.array(z.string()).optional()}>
           {() => (
-            <BaseCombobox {...fruitProps} items={fruits} multiple defaultValue={[fruits[0], fruits[1]]}>
+            <BaseCombobox.Root {...fruitProps} items={fruits} multiple defaultValue={[fruits[0], fruits[1]]}>
               <BaseCombobox.Input className={inputStyles} />
               <BaseCombobox.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
                 <BaseCombobox.List>{renderFruit}</BaseCombobox.List>
               </BaseCombobox.Popup>
-            </BaseCombobox>
+            </BaseCombobox.Root>
           )}
         </BaseFormField>
         <BaseButton type="submit" className="bg-neutral-200 data-pending:opacity-50">Save</BaseButton>

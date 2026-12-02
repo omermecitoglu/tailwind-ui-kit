@@ -1,10 +1,10 @@
-export { default as BaseTabs } from "./BaseTabs";
+export * as BaseTabs from "./BaseTabs";
 export type { TabsActivationDirection, TabsOrientation, TabsState } from "./tabsTypes";
 export type { TabsTabState } from "./BaseTabsTab";
 export type { TabsIndicatorState } from "./BaseTabsIndicator";
 export type { TabsPanelState } from "./BaseTabsPanel";
-export { default as BaseNavigationMenu } from "./BaseNavigationMenu";
-export type { NavigationMenuActions, NavigationMenuState } from "./BaseNavigationMenu";
+export * as BaseNavigationMenu from "./BaseNavigationMenu";
+export type { NavigationMenuActions, NavigationMenuState } from "./BaseNavigationMenuRoot";
 export type {
   NavigationMenuActivationDirection,
   NavigationMenuAlign,
