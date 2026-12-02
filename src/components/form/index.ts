@@ -8,7 +8,7 @@ export { default as BaseFormField } from "./BaseFormField";
 export { default as useFieldConstraints } from "./useFieldConstraints";
 export { default as useFormMessages } from "./useFormMessages";
 export type { FieldConstraints, FieldState, FieldValidityState } from "./fieldTypes";
-export type { SwitchState } from "./BaseSwitch";
+export type { SwitchSize, SwitchState } from "./BaseSwitch";
 export type { CheckboxState } from "./BaseCheckbox";
 export type { CheckboxGroupState } from "./BaseCheckboxGroup";
 export type { DisplayedFormMessage, MessageFormatter } from "./FormContext";
