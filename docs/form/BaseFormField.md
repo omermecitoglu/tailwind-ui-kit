@@ -2,7 +2,7 @@
 
 Import from `@omer-x/tailwind-ui-kit/form`. See the [README](../../README.md) for setup, theming and the other components.
 
-A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages. It reads native validation constraints (`required`, `minLength`, `max`, …) from a Zod schema, and the form checks them in the browser before the action runs: an invalid field blocks the submit and shows its error (`valueMissing`, `tooShort`, …) through `formatMessage`.
+A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages. It is built on [`BaseField`](BaseField.md): use those parts for anything else, such as a description, a label beside its control or several items. It reads native validation constraints (`required`, `minLength`, `max`, …) from a Zod schema, and the form checks them in the browser before the action runs: an invalid field blocks the submit and shows its error (`valueMissing`, `tooShort`, …) through `formatMessage`.
 
 | Prop | Type | Description |
 |------|------|-------------|
