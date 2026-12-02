@@ -6,6 +6,7 @@ import BaseButton from "../button/BaseButton";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
 import useFormMessages from "./useFormMessages";
+import useFormSubmission from "./useFormSubmission";
 import type { MessageFormatter } from "./FormContext";
 import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -61,6 +62,16 @@ const FormAlerts = () => {
   ));
 };
 
+// Reads the pending state and the latest result without wrapping the action
+const SubmissionStatus = () => {
+  const { pending, result } = useFormSubmission<Saved>();
+  return (
+    <p role="status" className="text-sm text-neutral-500">
+      {pending ? "Saving…" : result.status === "success" && `Saved: ${result.data.sent}`}
+    </p>
+  );
+};
+
 type ProfileFormProps = {
   resetOnSuccess?: boolean,
   onlyDirty?: boolean,
@@ -95,6 +106,7 @@ const ProfileForm = ({ resetOnSuccess = false, onlyDirty = false }: ProfileFormP
         <BaseButton type="submit" className="bg-neutral-200 data-pending:opacity-50">
           Save
         </BaseButton>
+        <SubmissionStatus />
       </BaseForm>
       <ol className="text-sm text-neutral-500" aria-label="onResult calls">
         {log.map((entry, index) => <li key={index}>{entry}</li>)}
@@ -203,6 +215,23 @@ export const OnResult: Story = {
     await userEvent.click(save);
     await waitFor(() => expect(log.children).toHaveLength(2));
     await expect(log).toHaveTextContent("success: name,role".repeat(2));
+  },
+};
+
+export const Submission: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const { name, save } = getParts(canvas);
+    const status = canvas.getByRole("status");
+    await expect(status).toBeEmptyDOMElement(); // idle before the first submission
+    await userEvent.type(name, "ab");
+    await userEvent.click(save);
+    await waitFor(() => expect(status).toHaveTextContent("Saving…"));
+    await canvas.findByText("At least 3 characters");
+    await expect(status).toBeEmptyDOMElement(); // a failure is not a success
+    await userEvent.type(name, "c");
+    await userEvent.click(save);
+    await waitFor(() => expect(status).toHaveTextContent("Saving…"));
+    await waitFor(() => expect(status).toHaveTextContent("Saved: name,role"));
   },
 };
 
