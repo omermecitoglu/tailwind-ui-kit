@@ -20,7 +20,7 @@ Rules that follow from this:
 
 Apps use the kit's components only and never import `@base-ui/react` directly. Base UI is an implementation detail that we may replace someday, and that replacement must not touch the apps.
 
-- Every Base UI component and utility an app needs gets a kit wrapper. Coverage is tracked in issue #56.
+- Every Base UI component and utility an app needs gets a kit wrapper.
 - Exception: Base UI's `DirectionProvider` and `CSPProvider` are imported by apps directly (decided in #54). They configure Base UI itself at the app root, so a kit wrapper would add nothing, and replacing Base UI would mean replacing that setup anyway.
 - The public API names no Base UI types (decided in #55). `npm run build` checks it: `postbuild` fails when a `dist/**/*.d.ts` file mentions `@base-ui`.
   - Props are native element props (`ComponentProps<"button">`, …) plus the kit's own props. Base UI behavior props the kit offers are listed by name, not inherited through `ComponentProps<typeof SomeBaseUIPart>`.
