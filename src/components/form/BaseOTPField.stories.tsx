@@ -198,8 +198,7 @@ export const SubmitsValue: Story = {
 
 type Verified = { sent: string };
 
-// `.min(6)` rather than `.length(6)`: only a minimum makes the schema `required`
-const codeSchema = z.string().min(6).max(6);
+const codeSchema = z.string().length(6);
 
 // Stands in for a server action. Any code but 123456 passes the browser and fails on the server.
 const verifyCode: FormAction<Verified> = (_state, formData): Promise<FormActionState<Verified>> => {
