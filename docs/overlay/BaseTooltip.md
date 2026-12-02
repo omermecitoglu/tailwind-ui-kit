@@ -7,27 +7,27 @@ A Base UI [`Tooltip`](https://base-ui.com/react/components/tooltip): a popup tha
 ```tsx
 import { BaseTooltip } from "@omer-x/tailwind-ui-kit/overlay";
 
-<BaseTooltip>
+<BaseTooltip.Root>
   <BaseTooltip.Trigger render={<Button />}>Save</BaseTooltip.Trigger>
   <BaseTooltip.Popup className="rounded bg-neutral-900 px-2 py-1 text-xs text-white" sideOffset={8}>
     Saves your changes
     <BaseTooltip.Arrow className="size-2 rotate-45 bg-neutral-900 data-[side=top]:-bottom-1 data-[side=bottom]:-top-1" />
   </BaseTooltip.Popup>
-</BaseTooltip>
+</BaseTooltip.Root>
 ```
 
 The parts use dot notation, so build tooltips in a `"use client"` file. A tooltip is only a visual hint: it isn't announced to screen readers, so keep the trigger's accessible name (text or `aria-label`) meaningful without it.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseTooltip` | nothing | Groups the parts and holds the open state |
+| `BaseTooltip.Root` | nothing | Groups the parts and holds the open state |
 | `BaseTooltip.Trigger` | `<button>` | Opens the tooltip on hover (after `delay`) or keyboard focus. `data-popup-open` while its tooltip is open, `data-trigger-disabled` when `disabled` |
 | `BaseTooltip.Popup` | `<div>` | The tooltip, portaled and placed against the trigger, with scale and fade transitions (skipped while `data-instant`) |
 | `BaseTooltip.Arrow` | `<div>` | An arrow pointing at the trigger, inside `Popup`. `data-side`, `data-align`, `data-uncentered`. Draw it yourself |
 | `BaseTooltip.Viewport` | `<div>` | Animates the content when one tooltip is opened by several triggers and its content depends on the trigger. `data-activation-direction`, `data-transitioning` |
 | `BaseTooltip.Provider` | nothing | The same component as [`TooltipProvider`](../providers/TooltipProvider.md) |
 
-`BaseTooltip` props:
+`BaseTooltip.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

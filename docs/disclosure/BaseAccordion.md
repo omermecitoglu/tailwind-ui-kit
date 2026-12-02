@@ -7,7 +7,7 @@ A Base UI [`Accordion`](https://base-ui.com/react/components/accordion): collaps
 ```tsx
 import { BaseAccordion } from "@omer-x/tailwind-ui-kit/disclosure";
 
-<BaseAccordion className="rounded-md border">
+<BaseAccordion.Root className="rounded-md border">
   <BaseAccordion.Item value="shipping" className="border-b last:border-b-0">
     <BaseAccordion.Trigger className="px-5 py-4 data-panel-open:bg-blue-50" icon={<ChevronDown />} iconClassName="in-data-panel-open:rotate-180">
       Shipping
@@ -16,21 +16,21 @@ import { BaseAccordion } from "@omer-x/tailwind-ui-kit/disclosure";
       <div className="px-5 py-4">Orders ship within two days.</div>
     </BaseAccordion.Panel>
   </BaseAccordion.Item>
-</BaseAccordion>
+</BaseAccordion.Root>
 ```
 
 The parts are reached with dot notation (`BaseAccordion.Item`), which only works in client components. Build accordions in a `"use client"` file, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseAccordion` | `<div>` | Groups the items and holds which ones are open |
+| `BaseAccordion.Root` | `<div>` | Groups the items and holds which ones are open |
 | `BaseAccordion.Item` | `<div>` | Groups a trigger with its panel |
 | `BaseAccordion.Trigger` | `<h3>` around a `<button>` | The heading that labels the panel, and the button that opens and closes it. A full-width flex row (`justify-between`) with a focus outline |
 | `BaseAccordion.Panel` | `<div>` | The item's content, with a height transition (shared with Collapsible). **Put padding on an element inside it**, so it can shrink to zero |
 
 Every part takes `className` and `render`.
 
-`BaseAccordion` props:
+`BaseAccordion.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

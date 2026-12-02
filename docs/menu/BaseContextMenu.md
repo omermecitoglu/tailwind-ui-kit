@@ -7,21 +7,21 @@ A Base UI [`Context Menu`](https://base-ui.com/react/components/context-menu): a
 ```tsx
 import { BaseContextMenu } from "@omer-x/tailwind-ui-kit/menu";
 
-<BaseContextMenu>
+<BaseContextMenu.Root>
   <BaseContextMenu.Trigger className="h-40 rounded border border-dashed">Right click here</BaseContextMenu.Trigger>
   <BaseContextMenu.Popup className="rounded-md border bg-white shadow-lg">
     <BaseContextMenu.Item className="data-highlighted:bg-neutral-100" onClick={reload}>Reload</BaseContextMenu.Item>
     <BaseContextMenu.Separator className="bg-neutral-200" />
     <BaseContextMenu.LinkItem className="data-highlighted:bg-neutral-100" href="/help">Help</BaseContextMenu.LinkItem>
   </BaseContextMenu.Popup>
-</BaseContextMenu>
+</BaseContextMenu.Root>
 ```
 
 Like `BaseDialog`, the parts use dot notation, so build menus in a `"use client"` file. Every part except the root and `Trigger` is shared with `BaseMenu`, so one set of popup and item styles themes both.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseContextMenu` | nothing | Groups the parts and holds the open state |
+| `BaseContextMenu.Root` | nothing | Groups the parts and holds the open state |
 | `BaseContextMenu.Trigger` | `<div>` | The area that opens the menu on right click or long press. `data-popup-open` while the menu is open |
 | `BaseContextMenu.Popup` | `<div>` | The menu, portaled and placed at the pointer (or next to its submenu trigger), with scale and fade transitions. Scrolls when taller than the viewport. Optional backdrop |
 | `BaseContextMenu.Arrow` | `<div>` | An arrow pointing at the anchor, inside `Popup`. Draw it yourself |
@@ -49,7 +49,7 @@ Items (`Item`, `LinkItem`, `SubmenuTrigger`, `CheckboxItem`, `RadioItem`) share 
 | `keepIndicatorMounted` | `boolean` | Keeps the indicator in the DOM when unchecked, e.g. to animate it out |
 | `closeOnClick` | `boolean` | Closes the menu when clicked. Default `false` |
 
-`BaseContextMenu` props:
+`BaseContextMenu.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

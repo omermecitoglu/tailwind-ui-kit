@@ -7,7 +7,7 @@ A Base UI [`Meter`](https://base-ui.com/react/components/meter): a graphical dis
 ```tsx
 import { BaseMeter } from "@omer-x/tailwind-ui-kit/display";
 
-<BaseMeter
+<BaseMeter.Root
   value={usedGb}
   max={quotaGb}
   label="Storage used"
@@ -43,13 +43,13 @@ import { BaseMeter } from "@omer-x/tailwind-ui-kit/display";
 To place the parts yourself, e.g. the value inside the track, pass them as children. Dot notation only works in client components.
 
 ```tsx
-<BaseMeter value={24}>
+<BaseMeter.Root value={24}>
   <BaseMeter.Label className="sr-only">Upload quota</BaseMeter.Label>
   <BaseMeter.Track className="h-5 bg-neutral-200">
     <BaseMeter.Indicator className="bg-blue-600" />
     <BaseMeter.Value className="absolute inset-0 flex items-center justify-center" />
   </BaseMeter.Track>
-</BaseMeter>
+</BaseMeter.Root>
 ```
 
 | Part | Renders | Props |

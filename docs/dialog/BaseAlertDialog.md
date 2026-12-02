@@ -11,7 +11,7 @@ A Base UI [`Alert Dialog`](https://base-ui.com/react/components/alert-dialog): a
 ```tsx
 import { BaseAlertDialog } from "@omer-x/tailwind-ui-kit/dialog";
 
-<BaseAlertDialog>
+<BaseAlertDialog.Root>
   <BaseAlertDialog.Trigger render={<Button />}>Discard draft</BaseAlertDialog.Trigger>
   <BaseAlertDialog.Popup size="sm" className="rounded-lg bg-white p-6 shadow-lg">
     <BaseAlertDialog.Title>Discard draft?</BaseAlertDialog.Title>
@@ -19,18 +19,18 @@ import { BaseAlertDialog } from "@omer-x/tailwind-ui-kit/dialog";
     <BaseAlertDialog.Close render={<Button />}>Cancel</BaseAlertDialog.Close>
     <BaseAlertDialog.Close render={<Button />} onClick={discard}>Discard</BaseAlertDialog.Close>
   </BaseAlertDialog.Popup>
-</BaseAlertDialog>
+</BaseAlertDialog.Root>
 ```
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseAlertDialog` | nothing | Groups the parts and holds the open state |
+| `BaseAlertDialog.Root` | nothing | Groups the parts and holds the open state |
 | `BaseAlertDialog.Trigger` | `<button>` | Opens the alert dialog. `data-popup-open` while its alert dialog is open |
 | `BaseAlertDialog.Popup` | `<div>` | Same as `BaseDialog.Popup` |
 | `BaseAlertDialog.Title` | `<h2>` | Same as `BaseDialog.Title` |
 | `BaseAlertDialog.Description` | `<p>` | Same as `BaseDialog.Description` |
 | `BaseAlertDialog.Close` | `<button>` | Same as `BaseDialog.Close` |
 
-`BaseAlertDialog` takes `BaseDialog`'s props except `modal` and `disablePointerDismissal`: `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `handle` (an `AlertDialogHandle<Payload>`), `triggerId`, `defaultTriggerId` and `children` (parts, or a function of `{ payload }`).
+`BaseAlertDialog.Root` takes `BaseDialog.Root`'s props except `modal` and `disablePointerDismissal`: `open`, `defaultOpen`, `onOpenChange`, `onOpenChangeComplete`, `handle` (an `AlertDialogHandle<Payload>`), `triggerId`, `defaultTriggerId` and `children` (parts, or a function of `{ payload }`).
 
 Put it inside a `BaseDialog.Popup` to confirm something from a dialog: it stacks on top like a nested dialog.

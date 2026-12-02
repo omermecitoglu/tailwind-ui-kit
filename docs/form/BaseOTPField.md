@@ -9,7 +9,7 @@ Typing moves to the next slot, Backspace clears and moves back, and pasting fill
 ```tsx
 import { BaseOTPField } from "@omer-x/tailwind-ui-kit/form";
 
-<BaseOTPField
+<BaseOTPField.Root
   length={6}
   label="Verification code"
   groupSize={3}
@@ -52,14 +52,14 @@ import { BaseOTPField } from "@omer-x/tailwind-ui-kit/form";
 To place the parts yourself, pass them as children. Every `BaseOTPField.Input` is a slot, in order. Name the first one with a `<label>` (Base UI ignores `aria-label` on it) and the others with `aria-label`. Dot notation only works in client components.
 
 ```tsx
-<BaseOTPField length={4} className="flex-row items-center gap-1.5">
+<BaseOTPField.Root length={4} className="flex-row items-center gap-1.5">
   <label htmlFor="pin">PIN</label>
   <BaseOTPField.Input id="pin" size="sm" />
   <BaseOTPField.Input size="sm" aria-label="PIN digit 2" />
   <BaseOTPField.Separator className="h-0.5 w-3 bg-neutral-300" />
   <BaseOTPField.Input size="sm" aria-label="PIN digit 3" />
   <BaseOTPField.Input size="sm" aria-label="PIN digit 4" />
-</BaseOTPField>
+</BaseOTPField.Root>
 ```
 
 | Part | Renders | Props |
@@ -75,6 +75,6 @@ The root and the slots set `data-complete` (every slot filled), `data-filled` (o
 
 ```tsx
 <BaseFormField name="code" label="Code" schema={z.string().length(6)}>
-  {constraints => <BaseOTPField length={6} required={constraints.required} />}
+  {constraints => <BaseOTPField.Root length={6} required={constraints.required} />}
 </BaseFormField>
 ```

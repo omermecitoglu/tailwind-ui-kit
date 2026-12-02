@@ -7,7 +7,7 @@ A Base UI [`Toolbar`](https://base-ui.com/react/components/toolbar): a row (or c
 ```tsx
 import { BaseToolbar } from "@omer-x/tailwind-ui-kit/layout";
 
-<BaseToolbar aria-label="Formatting" className="rounded border border-neutral-300 p-1">
+<BaseToolbar.Root aria-label="Formatting" className="rounded border border-neutral-300 p-1">
   <BaseToolbar.Group aria-label="Alignment">
     <BaseToolbar.Button size="sm" className="hover:bg-neutral-200">Left</BaseToolbar.Button>
     <BaseToolbar.Button size="sm" className="hover:bg-neutral-200">Center</BaseToolbar.Button>
@@ -16,7 +16,7 @@ import { BaseToolbar } from "@omer-x/tailwind-ui-kit/layout";
   <BaseToolbar.Input size="sm" aria-label="Font size" defaultValue="14" className="w-20 border border-neutral-300" />
   <BaseToolbar.Separator className="mx-1 bg-neutral-300" />
   <BaseToolbar.Link href="/help" render={<NextLink href="/help" />}>Help</BaseToolbar.Link>
-</BaseToolbar>
+</BaseToolbar.Root>
 ```
 
 ## `BaseToolbar` (root)

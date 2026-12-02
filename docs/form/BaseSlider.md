@@ -7,7 +7,7 @@ A Base UI [`Slider`](https://base-ui.com/react/components/slider): pick a number
 ```tsx
 import { BaseSlider } from "@omer-x/tailwind-ui-kit/form";
 
-<BaseSlider
+<BaseSlider.Root
   label="Volume"
   defaultValue={40}
   showValue
@@ -58,7 +58,7 @@ import { BaseSlider } from "@omer-x/tailwind-ui-kit/form";
 To place the parts yourself, pass them as children. Dot notation only works in client components.
 
 ```tsx
-<BaseSlider defaultValue={[20, 80]} className="flex-col items-stretch">
+<BaseSlider.Root defaultValue={[20, 80]} className="flex-col items-stretch">
   <BaseSlider.Label>Price</BaseSlider.Label>
   <BaseSlider.Control>
     <BaseSlider.Track className="bg-neutral-200">
@@ -68,7 +68,7 @@ To place the parts yourself, pass them as children. Dot notation only works in c
     </BaseSlider.Track>
   </BaseSlider.Control>
   <BaseSlider.Value>{formatted => formatted.join(" to ")}</BaseSlider.Value>
-</BaseSlider>
+</BaseSlider.Root>
 ```
 
 | Part | Renders | Props |
@@ -87,7 +87,7 @@ Render functions get `SliderState`: `{ values, min, max, step, orientation, disa
 ```tsx
 <BaseFormField name="rating" label="Rating" schema={z.coerce.number().int().min(0).max(10)}>
   {constraints => (
-    <BaseSlider defaultValue={5} min={Number(constraints.min)} max={Number(constraints.max)} showValue />
+    <BaseSlider.Root defaultValue={5} min={Number(constraints.min)} max={Number(constraints.max)} showValue />
   )}
 </BaseFormField>
 ```

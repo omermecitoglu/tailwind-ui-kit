@@ -18,7 +18,7 @@ const Toasts = ({ children }: { children: ReactNode }) => (
     {children}
     <BaseToast.Viewport>
       {toast => (
-        <BaseToast
+        <BaseToast.Root
           toast={toast}
           className="rounded-md border bg-white p-4 shadow-lg data-[type=error]:border-red-300 data-[type=error]:bg-red-50"
         >
@@ -28,7 +28,7 @@ const Toasts = ({ children }: { children: ReactNode }) => (
             <BaseToast.Action className="mt-2 rounded border px-2 py-1 text-xs" />
             <BaseToast.Close aria-label="Close" className="absolute top-2 right-2"><XIcon /></BaseToast.Close>
           </BaseToast.Content>
-        </BaseToast>
+        </BaseToast.Root>
       )}
     </BaseToast.Viewport>
   </ToastProvider>
@@ -48,7 +48,7 @@ add({ title: "Saved", description: "Your changes were saved.", type: "success" }
 | Part | Renders | Description |
 |------|---------|-------------|
 | `BaseToast.Viewport` | `<div>` | The region the toasts are shown in (`role="region"`, `aria-label="Notifications"`: pass your own `aria-label` to translate it), with its portal. Fixed to the bottom right corner (`fixed right-4 bottom-4 w-80`); move it with `className`. F6 moves focus into it. `data-expanded` while hovered or focused |
-| `BaseToast` | `<div>` | One toast (`role="dialog"`, or `"alertdialog"` for `priority: "high"`), named by its title and described by its description. In the viewport, toasts stack from the bottom: the newest in front, older ones peeking behind it, all of them spread out while the viewport is expanded. It can be swiped away. An anchored toast is placed next to its anchor instead (see below) |
+| `BaseToast.Root` | `<div>` | One toast (`role="dialog"`, or `"alertdialog"` for `priority: "high"`), named by its title and described by its description. In the viewport, toasts stack from the bottom: the newest in front, older ones peeking behind it, all of them spread out while the viewport is expanded. It can be swiped away. An anchored toast is placed next to its anchor instead (see below) |
 | `BaseToast.Content` | `<div>` | The toast's content. Hidden (`data-behind`) while the toast is behind another one in a collapsed stack |
 | `BaseToast.Title` | `<h2>` | Shows the toast's `title` unless it has children. Renders nothing when both are empty |
 | `BaseToast.Description` | `<p>` | Shows the toast's `description` unless it has children. Renders nothing when both are empty |
@@ -66,7 +66,7 @@ Every part takes `className` and `render`.
 | `container` | `HTMLElement \| ShadowRoot \| RefObject \| null` | `<body>` | Where the viewport is portaled to |
 | `render` | `RenderProp<"div", ToastViewportState>` | | The state is `{ expanded }` |
 
-`BaseToast` props:
+`BaseToast.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

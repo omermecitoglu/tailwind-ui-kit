@@ -8,7 +8,7 @@ Returns the native constraints read from the surrounding [`BaseField`](BaseField
 const VolumeSlider = () => {
   const { min, max } = useFieldConstraints();
   // `min` / `max` are typed as input attributes (`number | string`)
-  return <BaseSlider min={Number(min)} max={Number(max)} />;
+  return <BaseSlider.Root min={Number(min)} max={Number(max)} />;
 };
 ```
 
