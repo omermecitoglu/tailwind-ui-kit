@@ -2,6 +2,7 @@
 import { Tooltip } from "@base-ui/react/tooltip";
 import { cn } from "cn";
 import { splitClassName } from "../../utils/split-class-name";
+import { popupTransitionClassNames } from "./popupStyles";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps, RefObject } from "react";
 
@@ -141,18 +142,7 @@ const BaseTooltipPopup = ({
       >
         <Tooltip.Popup
           {...otherProps}
-          className={cn(
-            "origin-(--transform-origin)",
-            "transition-[scale,opacity]",
-            "duration-100",
-            "ease-out",
-            "data-ending-style:scale-95",
-            "data-ending-style:opacity-0",
-            "data-starting-style:scale-95",
-            "data-starting-style:opacity-0",
-            "data-instant:transition-none",
-            className,
-          )}
+          className={cn(popupTransitionClassNames, className)}
         />
       </Tooltip.Positioner>
     </Tooltip.Portal>
