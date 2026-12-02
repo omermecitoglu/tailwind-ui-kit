@@ -159,6 +159,12 @@ The kit no longer depends on Font Awesome. `BaseButton` used to show Font Awesom
 
 You can remove the Font Awesome peer dependencies and the `@fortawesome/fontawesome-svg-core/styles.css` import if your app doesn't use Font Awesome itself.
 
+If your app does use Font Awesome, check that every `@fortawesome/*` package it imports is in its own `package.json`. npm used to install them as the kit's peer dependencies, so an app could import them without declaring them. Those imports now fail with `Cannot find module '@fortawesome/…'`. Install what you use:
+
+```sh
+npm install @fortawesome/fontawesome-svg-core @fortawesome/react-fontawesome @fortawesome/free-solid-svg-icons
+```
+
 **Why:** the kit needed three peer dependencies and Font Awesome's CSS for one spinner, and apps couldn't choose their own icon.
 
 ### Submit buttons get the full pending state while their form submits (check manually, #5)
