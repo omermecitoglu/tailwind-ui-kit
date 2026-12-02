@@ -3,7 +3,7 @@ import { Field } from "@base-ui/react/field";
 import { getErrorMessagePayload } from "@omer-x/zod-to-form-constraints";
 import { use } from "react";
 import { FormContext } from "./FormContext";
-import type { FieldState } from "./BaseFormField";
+import type { FieldState } from "./fieldTypes";
 import type { RenderProp } from "../../utils/render";
 import type { ZodType } from "zod";
 
@@ -45,13 +45,15 @@ const FormattedError = ({ schema, state }: FormattedErrorProps) => {
 type ClientSideErrorProps = {
   schema: ZodType,
   render?: RenderProp<"div", FieldState>,
+  className?: string,
 };
 
 const ClientSideError = ({
   schema,
   render,
+  className,
 }: ClientSideErrorProps) => VALIDITY_STATES.map(state => (
-  <Field.Error key={state} match={state} render={render}>
+  <Field.Error key={state} match={state} render={render} className={className}>
     <FormattedError schema={schema} state={state} />
   </Field.Error>
 ));
