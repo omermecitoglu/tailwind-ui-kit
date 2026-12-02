@@ -4,6 +4,8 @@ import { cn } from "cn";
 import { type ComponentProps, type ReactNode, type Ref } from "react";
 import type { RenderProp } from "../../utils/render";
 
+export type SwitchSize = "lg" | "md" | "sm" | "xs";
+
 export type SwitchState = {
   checked: boolean,
   disabled: boolean,
@@ -13,6 +15,8 @@ export type SwitchState = {
 
 type BaseSwitchProps = Omit<ComponentProps<"span">, "onChange" | "defaultChecked" | "defaultValue"> & {
   label: ReactNode,
+  /** Track and thumb size. */
+  size?: SwitchSize,
   render?: RenderProp<"span", SwitchState>,
   /** Classes for the `<label>` around the switch and its text. */
   labelClassName?: string,
@@ -40,6 +44,7 @@ type BaseSwitchProps = Omit<ComponentProps<"span">, "onChange" | "defaultChecked
 const BaseSwitch = ({
   label,
   labelClassName,
+  size = "md",
   renderThumb,
   onCheckedChange,
   value = "true",
@@ -54,10 +59,16 @@ const BaseSwitch = ({
       uncheckedValue={uncheckedValue}
       onCheckedChange={onCheckedChange && ((checked, details) => onCheckedChange(checked, details.event))}
       className={cn(
+        "@container",
         "flex",
-        "h-5",
-        "w-9",
+        "items-center",
         "shrink-0",
+        {
+          "h-6 w-11": size === "lg",
+          "h-5 w-9": size === "md",
+          "h-4 w-7": size === "sm",
+          "h-3.5 w-6": size === "xs",
+        },
         "p-0.5",
         "transition-colors",
         "duration-150",
@@ -69,11 +80,18 @@ const BaseSwitch = ({
     >
       <Switch.Thumb
         className={cn(
-          "size-3.5",
+          {
+            "size-4.5": size === "lg",
+            "size-3.5": size === "md",
+            "size-3": size === "sm",
+            "size-2.5": size === "xs",
+          },
           "transition-[translate,background-color]",
           "duration-150",
           "ease-[ease]",
-          "data-checked:translate-x-4",
+          // The track's inner width (its container) minus the thumb's own width
+          "data-checked:translate-x-[calc(100cqw-100%)]",
+          "rtl:data-checked:-translate-x-[calc(100cqw-100%)]",
         )}
         render={renderThumb}
       />
