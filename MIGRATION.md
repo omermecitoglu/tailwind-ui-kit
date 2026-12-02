@@ -17,7 +17,12 @@ npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1 zod@4 @omer-x/n
 
 - `zod` (v4) is declared now. Fields already used it for their `schema` prop, but it wasn't listed (#9).
 - `@omer-x/next-form-actions` is new: `BaseForm` takes its actions (see [below](#baseform-takes-a-omer-xnext-form-actions-v2-action-mechanical-10)).
-- `clsx` and `tailwind-merge` are no longer peer dependencies. Remove them unless your app uses them itself.
+- `clsx` and `tailwind-merge` are no longer peer dependencies. Remove them unless your app uses them itself. If your app merges classes, install [`cn`](https://www.npmjs.com/package/cn) instead (see [Deprecated](#deprecated)):
+
+  ```sh
+  npm install cn
+  npm uninstall clsx tailwind-merge
+  ```
 - The Font Awesome packages are gone (see [Button](#font-awesome-is-removed-pass-a-spinner-mechanical-5-8)).
 
 **Why:** the kit imported `zod` without declaring it, and `clsx` + `tailwind-merge` were replaced by the `cn` package, which the kit installs itself.
@@ -245,6 +250,44 @@ The dialog entry point now wraps every part, so apps no longer import `@base-ui/
 
 **Why:** apps had to import Base UI to build a dialog, which tied them to it.
 
+### Dialogs and drawers stack at `z-50`, toasts at `z-60` (check manually, #130)
+
+`BaseDialog`, `BaseAlertDialog` and `BaseDrawer` had no z-index, so an app's own positioned layer (e.g. a `z-30` sticky header) covered them. Their backdrops, dialog popups and drawer viewports are now `z-50`, like the other floating parts. Select, combobox and autocomplete positioners are now `z-50` too, and toasts moved up to `z-60` to stay above dialogs:
+
+```diff
+  <BaseDrawer.Popup
+-   renderBackdrop={<div className="z-40" />}
+-   renderViewport={<div className="z-50" />}
+  >
+- <BaseSelect.Popup renderPositioner={<div className="z-50" />}>
++ <BaseSelect.Popup>
+```
+
+- Remove the z-index workarounds you added to dialogs, drawers and select / combobox / autocomplete positioners.
+- Keep your app's own layers below `z-50`. A layer at `z-50` or above now covers open dialogs and drawers. See [Stacking](README.md#stacking).
+
+**Why:** the floating parts didn't agree on stacking: a dialog opened under a sticky header unless the app fixed it, and the docs didn't say so.
+
+## Feedback
+
+### Toasts stack by themselves: drop your own animation classes (check manually, #132)
+
+Apps that styled Base UI's toast usually animated it themselves. `BaseToast.Root` now positions, stacks and animates toasts with its own `transform`, `transition` and `data-*-style` classes. Kept as they are, yours win over the kit's and break the stacking and the swipe animations:
+
+```diff
+  <BaseToast.Root
+    toast={toast}
+-   className="rounded-md border bg-white p-4 shadow-lg transition duration-200 data-starting-style:translate-y-2 data-starting-style:opacity-0 data-ending-style:translate-y-2 data-ending-style:opacity-0"
++   className="rounded-md border bg-white p-4 shadow-lg"
+  >
+```
+
+- Remove your own `transform` / `translate-*` / `scale-*`, `transition-*` / `duration-*`, `opacity-*`, `data-starting-style:*` and `data-ending-style:*` classes from the toast root. Keep only the look: border, background, shadow, radius, padding. See [`BaseToast`'s default classes](docs/feedback/BaseToast.md).
+- The viewport is fixed to the bottom right corner (`fixed right-4 bottom-4 w-80`). Remove your own positioning, or move it with `className`.
+- Toasts stack (the newest in front, older ones peeking behind it, spread out on hover) instead of forming a plain list.
+
+**Why:** the kit now owns the toast's layout and motion, so every app gets the same stacking and swipe-to-dismiss.
+
 ## Form
 
 ### `BaseSwitch`: `onCheckedChange` gets the DOM event (mechanical, #55)
@@ -420,5 +463,5 @@ Remove any `render={<input name={undefined} />}` workaround: it relied on undocu
 
 These still work, but new code should use the replacements:
 
-- `cn` from `@omer-x/tailwind-ui-kit/utils`: import it from the [`cn`](https://www.npmjs.com/package/cn) package instead (`import { cn } from "cn"`). It's a drop-in replacement for `clsx` + `tailwind-merge`.
+- `cn` from `@omer-x/tailwind-ui-kit/utils`: install the [`cn`](https://www.npmjs.com/package/cn) package (`npm install cn`) and import it from there (`import { cn } from "cn"`). It's a drop-in replacement for `clsx` + `tailwind-merge`. Don't skip the install: the import may resolve through the kit's own copy, but that breaks with strict package managers (pnpm) and whenever the kit's dependency changes.
 - `Tdx`: use `<TableCell overflow="truncate">` (#13). `Tdx` keeps truncating, and it now passes `<td>` props such as `colSpan` through.
