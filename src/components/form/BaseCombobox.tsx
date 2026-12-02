@@ -172,7 +172,8 @@ const BaseCombobox = <Item, Multiple extends boolean | undefined = false>({
   ...otherProps
 }: BaseComboboxProps<Item, Multiple>) => {
   const [trackedInputValue, setTrackedInputValue] = useState(defaultInputValue ?? "");
-  const [internalValue, setInternalValue] = useState(defaultValue ?? (multiple ? [] : null));
+  const emptyValue = multiple ? [] as unknown as ComboboxInputValue<Item, Multiple> : null;
+  const [internalValue, setInternalValue] = useState(defaultValue ?? emptyValue);
   const query = (inputValue ?? trackedInputValue).trim();
 
   const option = useMemo(() => {
