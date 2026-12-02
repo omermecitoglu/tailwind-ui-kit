@@ -162,6 +162,7 @@ There is no root entry point. Import from the subpaths below. Each component has
 
 - [`BaseScrollArea`](docs/layout/BaseScrollArea.md) — A Base UI [`Scroll Area`](https://base-ui.com/react/components/scroll-area): a native scroll container with custom scrollbars
 - [`BaseSeparator`](docs/layout/BaseSeparator.md) — A Base UI [`Separator`](https://base-ui.com/react/components/separator)
+- [`BaseToolbar`](docs/layout/BaseToolbar.md) — A Base UI [`Toolbar`](https://base-ui.com/react/components/toolbar): buttons, links and inputs with one tab stop and arrow-key navigation
 - [`Container`](docs/layout/Container.md) — Tailwind's `container`, centered with horizontal padding (`container mx-auto px-3`)
 
 ### `@omer-x/tailwind-ui-kit/page`
