@@ -150,6 +150,7 @@ There is no root entry point. Import from the subpaths below. Each component has
 
 - [`BaseAvatar`](docs/display/BaseAvatar.md) — A Base UI [`Avatar`](https://base-ui.com/react/components/avatar)
 - [`BaseMeter`](docs/display/BaseMeter.md) — A Base UI [`Meter`](https://base-ui.com/react/components/meter)
+- [`BaseProgress`](docs/display/BaseProgress.md) — A Base UI [`Progress`](https://base-ui.com/react/components/progress)
 
 ### `@omer-x/tailwind-ui-kit/feedback`
 
