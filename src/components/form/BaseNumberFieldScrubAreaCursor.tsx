@@ -1,6 +1,6 @@
 "use client";
 import { NumberField } from "@base-ui/react/number-field";
-import type { NumberFieldState } from "./BaseNumberField";
+import type { NumberFieldState } from "./BaseNumberFieldRoot";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 

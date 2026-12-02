@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { type ComponentProps } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import BaseButton from "../button/BaseButton";
-import BasePreviewCard from "./BasePreviewCard";
+import * as BasePreviewCard from "./BasePreviewCard";
 import createPreviewCardHandle from "./createPreviewCardHandle";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -43,14 +43,14 @@ const closePreviewCard = async (text: string) => {
 
 const meta = {
   title: "Overlay/BasePreviewCard",
-  component: BasePreviewCard,
+  component: BasePreviewCard.Root,
   args: {
     onOpenChange: fn(),
   },
   render: args => (
     <p className="p-8 text-sm">
       {"The "}
-      <BasePreviewCard {...args}>
+      <BasePreviewCard.Root {...args}>
         <BasePreviewCard.Trigger href="#typography" className={linkStyles} delay={0} closeDelay={0}>
           typography
         </BasePreviewCard.Trigger>
@@ -59,11 +59,11 @@ const meta = {
           <p className={titleStyles}>Typography</p>
           <p className={descriptionStyles}>The art of arranging type to make written language legible.</p>
         </BasePreviewCard.Popup>
-      </BasePreviewCard>
+      </BasePreviewCard.Root>
       {" of a page sets its tone."}
     </p>
   ),
-} satisfies Meta<typeof BasePreviewCard>;
+} satisfies Meta<typeof BasePreviewCard.Root>;
 
 export default meta;
 
@@ -106,7 +106,7 @@ export const KeyboardFocus: Story = {
 // The trigger is a link, so `render` swaps in the app's router link
 export const RouterLinkTrigger: Story = {
   render: () => (
-    <BasePreviewCard>
+    <BasePreviewCard.Root>
       <BasePreviewCard.Trigger render={<RouterLink href="/users/ada" />} className={linkStyles} delay={0} closeDelay={0}>
         Ada Lovelace
       </BasePreviewCard.Trigger>
@@ -114,7 +114,7 @@ export const RouterLinkTrigger: Story = {
         <p className={titleStyles}>Ada Lovelace</p>
         <p className={descriptionStyles}>Mathematician</p>
       </BasePreviewCard.Popup>
-    </BasePreviewCard>
+    </BasePreviewCard.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("link", { name: "Ada Lovelace" });
@@ -131,7 +131,7 @@ export const RouterLinkTrigger: Story = {
 // A backdrop behind the popup, styled through `renderBackdrop`
 export const Backdrop: Story = {
   render: () => (
-    <BasePreviewCard>
+    <BasePreviewCard.Root>
       <BasePreviewCard.Trigger href="#kerning" className={linkStyles} delay={0} closeDelay={0}>
         kerning
       </BasePreviewCard.Trigger>
@@ -143,7 +143,7 @@ export const Backdrop: Story = {
       >
         <p className={descriptionStyles}>The space between pairs of letters.</p>
       </BasePreviewCard.Popup>
-    </BasePreviewCard>
+    </BasePreviewCard.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("link", { name: "kerning" });
@@ -183,7 +183,7 @@ const HandleDemo = () => (
       </BasePreviewCard.Trigger>
     ))}
     <Button onClick={() => articlePreview.open("article-leading")}>Show from code</Button>
-    <BasePreviewCard handle={articlePreview}>
+    <BasePreviewCard.Root handle={articlePreview}>
       {({ payload }) => payload && (
         <BasePreviewCard.Popup className={popupStyles} sideOffset={8}>
           <BasePreviewCard.Arrow className={arrowStyles} />
@@ -193,7 +193,7 @@ const HandleDemo = () => (
           </BasePreviewCard.Viewport>
         </BasePreviewCard.Popup>
       )}
-    </BasePreviewCard>
+    </BasePreviewCard.Root>
   </div>
 );
 

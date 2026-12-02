@@ -4,7 +4,7 @@ import { z } from "zod";
 import BaseButton from "../button/BaseButton";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
-import BaseOTPField from "./BaseOTPField";
+import * as BaseOTPField from "./BaseOTPField";
 import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -20,7 +20,7 @@ const separatorStyles = "text-neutral-400";
 
 const meta = {
   title: "Form/BaseOTPField",
-  component: BaseOTPField,
+  component: BaseOTPField.Root,
   args: {
     length: 6,
     label: "Verification code",
@@ -32,7 +32,7 @@ const meta = {
     inputClassName: inputStyles,
     separatorClassName: separatorStyles,
   },
-} satisfies Meta<typeof BaseOTPField>;
+} satisfies Meta<typeof BaseOTPField.Root>;
 
 export default meta;
 
@@ -141,7 +141,7 @@ export const Sizes: Story = {
   render: args => (
     <div className="flex flex-col gap-4">
       {(["lg", "md", "sm", "xs"] as const).map(size => (
-        <BaseOTPField key={size} {...args} size={size} label={`Size ${size}`} />
+        <BaseOTPField.Root key={size} {...args} size={size} label={`Size ${size}`} />
       ))}
     </div>
   ),
@@ -187,7 +187,7 @@ export const SubmitsValue: Story = {
   args: { name: "code", defaultValue: "123456" },
   render: args => (
     <form aria-label="code form">
-      <BaseOTPField {...args} />
+      <BaseOTPField.Root {...args} />
     </form>
   ),
   play: async ({ canvas }) => {
@@ -223,7 +223,7 @@ const VerifyForm = () => {
         renderErrors={<p className="text-sm text-red-600" />}
       >
         {constraints => (
-          <BaseOTPField
+          <BaseOTPField.Root
             length={6}
             required={constraints.required}
             groupSize={3}

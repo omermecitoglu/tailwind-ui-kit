@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { type ComponentProps } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import BaseButton from "../button/BaseButton";
-import BasePopover from "./BasePopover";
+import * as BasePopover from "./BasePopover";
 import createPopoverHandle from "./createPopoverHandle";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -36,13 +36,13 @@ const closePopover = async (name: string) => {
 
 const meta = {
   title: "Overlay/BasePopover",
-  component: BasePopover,
+  component: BasePopover.Root,
   args: {
     onOpenChange: fn(),
   },
   render: args => (
     <div className="p-8">
-      <BasePopover {...args}>
+      <BasePopover.Root {...args}>
         <BasePopover.Trigger render={<Button />}>Notifications</BasePopover.Trigger>
         <BasePopover.Popup className={popupStyles} sideOffset={8}>
           <BasePopover.Arrow className={arrowStyles} />
@@ -50,10 +50,10 @@ const meta = {
           <BasePopover.Description className={descriptionStyles}>You are all caught up.</BasePopover.Description>
           <BasePopover.Close className={closeStyles}>Dismiss</BasePopover.Close>
         </BasePopover.Popup>
-      </BasePopover>
+      </BasePopover.Root>
     </div>
   ),
-} satisfies Meta<typeof BasePopover>;
+} satisfies Meta<typeof BasePopover.Root>;
 
 export default meta;
 
@@ -102,13 +102,13 @@ export const Dismiss: Story = {
 // `openOnHover` also opens the popover when the pointer rests on the trigger
 export const OpenOnHover: Story = {
   render: () => (
-    <BasePopover>
+    <BasePopover.Root>
       <BasePopover.Trigger render={<Button />} openOnHover delay={0}>Profile</BasePopover.Trigger>
       <BasePopover.Popup className={popupStyles} sideOffset={8}>
         <BasePopover.Title className={titleStyles}>Jane Doe</BasePopover.Title>
         <BasePopover.Description className={descriptionStyles}>Product designer</BasePopover.Description>
       </BasePopover.Popup>
-    </BasePopover>
+    </BasePopover.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Profile" });
@@ -122,7 +122,7 @@ export const OpenOnHover: Story = {
 // A modal popover with a backdrop: the rest of the page ignores the pointer until it closes
 export const Modal: Story = {
   render: () => (
-    <BasePopover modal>
+    <BasePopover.Root modal>
       <BasePopover.Trigger render={<Button />}>Filters</BasePopover.Trigger>
       <BasePopover.Popup
         className={popupStyles}
@@ -134,7 +134,7 @@ export const Modal: Story = {
         <BasePopover.Description className={descriptionStyles}>Narrow down the results.</BasePopover.Description>
         <BasePopover.Close className={closeStyles}>Apply</BasePopover.Close>
       </BasePopover.Popup>
-    </BasePopover>
+    </BasePopover.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
@@ -171,7 +171,7 @@ const HandleDemo = () => (
       </BasePopover.Trigger>
     ))}
     <Button onClick={() => contactPopover.open("contact-alan")}>Show from code</Button>
-    <BasePopover handle={contactPopover}>
+    <BasePopover.Root handle={contactPopover}>
       {({ payload }) => payload && (
         <BasePopover.Popup className={popupStyles} sideOffset={8}>
           <BasePopover.Arrow className={arrowStyles} />
@@ -181,7 +181,7 @@ const HandleDemo = () => (
           </BasePopover.Viewport>
         </BasePopover.Popup>
       )}
-    </BasePopover>
+    </BasePopover.Root>
   </div>
 );
 

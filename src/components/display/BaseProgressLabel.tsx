@@ -1,6 +1,6 @@
 "use client";
 import { Progress } from "@base-ui/react/progress";
-import type { ProgressState } from "./BaseProgress";
+import type { ProgressState } from "./BaseProgressRoot";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 

@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { type ComponentProps } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
-import BaseNavigationMenu from "./BaseNavigationMenu";
+import * as BaseNavigationMenu from "./BaseNavigationMenu";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // A neutral, Bootstrap-like look, the way an app themes the navigation menu in its own wrapper
@@ -44,13 +44,13 @@ const findContent = (text: string) => screen.findByText(text);
 
 const meta = {
   title: "Navigation/BaseNavigationMenu",
-  component: BaseNavigationMenu,
+  component: BaseNavigationMenu.Root,
   args: {
     onValueChange: fn(),
   },
   render: args => (
     <div className="h-80">
-      <BaseNavigationMenu {...args} className={rootStyles}>
+      <BaseNavigationMenu.Root {...args} className={rootStyles}>
         <BaseNavigationMenu.List className={listStyles}>
           <BaseNavigationMenu.Item value="overview">
             <BaseNavigationMenu.Trigger className={triggerStyles}>
@@ -84,10 +84,10 @@ const meta = {
           <BaseNavigationMenu.Arrow className={arrowStyles} />
           <BaseNavigationMenu.Viewport />
         </BaseNavigationMenu.Popup>
-      </BaseNavigationMenu>
+      </BaseNavigationMenu.Root>
     </div>
   ),
-} satisfies Meta<typeof BaseNavigationMenu>;
+} satisfies Meta<typeof BaseNavigationMenu.Root>;
 
 export default meta;
 
@@ -163,7 +163,7 @@ export const DefaultOpen: Story = {
 // The icon renders no glyph of its own: without children it stays empty
 export const IconWithoutChildren: Story = {
   render: () => (
-    <BaseNavigationMenu className={rootStyles}>
+    <BaseNavigationMenu.Root className={rootStyles}>
       <BaseNavigationMenu.List className={listStyles}>
         <BaseNavigationMenu.Item>
           <BaseNavigationMenu.Trigger className={triggerStyles}>
@@ -173,7 +173,7 @@ export const IconWithoutChildren: Story = {
           <BaseNavigationMenu.Content className={contentStyles}>All products</BaseNavigationMenu.Content>
         </BaseNavigationMenu.Item>
       </BaseNavigationMenu.List>
-    </BaseNavigationMenu>
+    </BaseNavigationMenu.Root>
   ),
   play: async ({ canvas }) => {
     const icon = canvas.getByTestId("icon");
@@ -185,7 +185,7 @@ export const IconWithoutChildren: Story = {
 // `render` puts your router's link in the menu, and `active` marks the current page
 export const RouterLinks: Story = {
   render: () => (
-    <BaseNavigationMenu className={rootStyles}>
+    <BaseNavigationMenu.Root className={rootStyles}>
       <BaseNavigationMenu.List className={listStyles}>
         <BaseNavigationMenu.Item>
           <BaseNavigationMenu.Link className={linkStyles} render={<RouterLink to="#home" />} active>
@@ -196,7 +196,7 @@ export const RouterLinks: Story = {
           <BaseNavigationMenu.Link className={linkStyles} render={<RouterLink to="#blog" />}>Blog</BaseNavigationMenu.Link>
         </BaseNavigationMenu.Item>
       </BaseNavigationMenu.List>
-    </BaseNavigationMenu>
+    </BaseNavigationMenu.Root>
   ),
   play: async ({ canvas }) => {
     const home = canvas.getByRole("link", { name: "Home" });
@@ -213,7 +213,7 @@ export const RouterLinks: Story = {
 export const Backdrop: Story = {
   render: args => (
     <div className="h-80">
-      <BaseNavigationMenu {...args} className={rootStyles}>
+      <BaseNavigationMenu.Root {...args} className={rootStyles}>
         <BaseNavigationMenu.List className={listStyles}>
           <BaseNavigationMenu.Item>
             <BaseNavigationMenu.Trigger className={triggerStyles}>Products</BaseNavigationMenu.Trigger>
@@ -232,7 +232,7 @@ export const Backdrop: Story = {
         >
           <BaseNavigationMenu.Viewport />
         </BaseNavigationMenu.Popup>
-      </BaseNavigationMenu>
+      </BaseNavigationMenu.Root>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {

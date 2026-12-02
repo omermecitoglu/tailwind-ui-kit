@@ -1,5 +1,5 @@
-export { default as BaseContextMenu } from "./BaseContextMenu";
-export { default as BaseMenu } from "./BaseMenu";
+export * as BaseContextMenu from "./BaseContextMenu";
+export * as BaseMenu from "./BaseMenu";
 export { default as BaseMenubar } from "./BaseMenubar";
 export type { MenubarState } from "./BaseMenubar";
 export { default as createMenuHandle } from "./createMenuHandle";

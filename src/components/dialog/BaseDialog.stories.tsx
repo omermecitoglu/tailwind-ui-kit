@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useRef, useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import BaseButton from "../button/BaseButton";
-import BaseDialog from "./BaseDialog";
+import * as BaseDialog from "./BaseDialog";
 import createDialogHandle from "./createDialogHandle";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -22,12 +22,12 @@ const closeDialog = async () => {
 
 const meta = {
   title: "Dialog/BaseDialog",
-  component: BaseDialog,
+  component: BaseDialog.Root,
   args: {
     onOpenChange: fn(),
   },
   render: args => (
-    <BaseDialog {...args}>
+    <BaseDialog.Root {...args}>
       <BaseDialog.Trigger render={<Button />}>Delete</BaseDialog.Trigger>
       <BaseDialog.Popup className={popupStyles} renderBackdrop={<div data-testid="backdrop" />}>
         <BaseDialog.Title>Delete item?</BaseDialog.Title>
@@ -37,9 +37,9 @@ const meta = {
           <BaseDialog.Close render={<Button className={dangerStyles} />}>Delete</BaseDialog.Close>
         </div>
       </BaseDialog.Popup>
-    </BaseDialog>
+    </BaseDialog.Root>
   ),
-} satisfies Meta<typeof BaseDialog>;
+} satisfies Meta<typeof BaseDialog.Root>;
 
 export default meta;
 
@@ -76,13 +76,13 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex gap-2">
       {sizes.map(size => (
-        <BaseDialog key={size}>
+        <BaseDialog.Root key={size}>
           <BaseDialog.Trigger render={<Button />}>{size}</BaseDialog.Trigger>
           <BaseDialog.Popup size={size} className={popupStyles}>
             <BaseDialog.Title>{`Size ${size}`}</BaseDialog.Title>
             <BaseDialog.Close render={<Button />}>Close</BaseDialog.Close>
           </BaseDialog.Popup>
-        </BaseDialog>
+        </BaseDialog.Root>
       ))}
     </div>
   ),
@@ -100,12 +100,12 @@ export const Sizes: Story = {
 
 export const WithoutBackdrop: Story = {
   render: () => (
-    <BaseDialog>
+    <BaseDialog.Root>
       <BaseDialog.Trigger render={<Button />}>Open</BaseDialog.Trigger>
       <BaseDialog.Popup backdrop={false} renderBackdrop={<div data-testid="backdrop" />} className={popupStyles}>
         <BaseDialog.Title>No backdrop</BaseDialog.Title>
       </BaseDialog.Popup>
-    </BaseDialog>
+    </BaseDialog.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open" }));
@@ -117,7 +117,7 @@ export const WithoutBackdrop: Story = {
 const FocusDemo = () => {
   const confirmRef = useRef<HTMLButtonElement>(null);
   return (
-    <BaseDialog>
+    <BaseDialog.Root>
       <BaseDialog.Trigger render={<Button />}>Open</BaseDialog.Trigger>
       <BaseDialog.Popup initialFocus={confirmRef} className={popupStyles}>
         <BaseDialog.Title>Focus</BaseDialog.Title>
@@ -126,7 +126,7 @@ const FocusDemo = () => {
           <BaseDialog.Close ref={confirmRef} render={<Button className={dangerStyles} />}>Confirm</BaseDialog.Close>
         </div>
       </BaseDialog.Popup>
-    </BaseDialog>
+    </BaseDialog.Root>
   );
 };
 
@@ -145,12 +145,12 @@ const ControlledDemo = () => {
     <>
       <Button onClick={() => setOpen(true)}>Open from state</Button>
       <span data-testid="state">{open ? "open" : "closed"}</span>
-      <BaseDialog open={open} onOpenChange={setOpen}>
+      <BaseDialog.Root open={open} onOpenChange={setOpen}>
         <BaseDialog.Popup className={popupStyles}>
           <BaseDialog.Title>Controlled</BaseDialog.Title>
           <BaseDialog.Close render={<Button />}>Close</BaseDialog.Close>
         </BaseDialog.Popup>
-      </BaseDialog>
+      </BaseDialog.Root>
     </>
   );
 };
@@ -189,14 +189,14 @@ export const Handle: Story = {
       <Button className={`mt-2 ${buttonStyles}`} onClick={() => deleteDialog.openWithPayload({ id: "3", name: "Gamma" })}>
         Open from code
       </Button>
-      <BaseDialog handle={deleteDialog}>
+      <BaseDialog.Root handle={deleteDialog}>
         {({ payload }) => payload && (
           <BaseDialog.Popup size="sm" className={popupStyles}>
             <BaseDialog.Title>{`Delete ${payload.name}?`}</BaseDialog.Title>
             <BaseDialog.Close render={<Button />}>Cancel</BaseDialog.Close>
           </BaseDialog.Popup>
         )}
-      </BaseDialog>
+      </BaseDialog.Root>
     </>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -221,19 +221,19 @@ export const Handle: Story = {
 // A dialog opened from another one stacks on top of it, without a second backdrop
 export const Nested: Story = {
   render: () => (
-    <BaseDialog>
+    <BaseDialog.Root>
       <BaseDialog.Trigger render={<Button />}>Edit</BaseDialog.Trigger>
       <BaseDialog.Popup className={popupStyles}>
         <BaseDialog.Title>Edit item</BaseDialog.Title>
-        <BaseDialog>
+        <BaseDialog.Root>
           <BaseDialog.Trigger render={<Button />}>Delete</BaseDialog.Trigger>
           <BaseDialog.Popup size="sm" className={popupStyles}>
             <BaseDialog.Title>Delete item?</BaseDialog.Title>
             <BaseDialog.Close render={<Button />}>Cancel</BaseDialog.Close>
           </BaseDialog.Popup>
-        </BaseDialog>
+        </BaseDialog.Root>
       </BaseDialog.Popup>
-    </BaseDialog>
+    </BaseDialog.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
@@ -251,12 +251,12 @@ export const Nested: Story = {
 // A class on the `renderBackdrop` element replaces the kit's conflicting class instead of joining it (#14)
 export const BackdropClassName: Story = {
   render: () => (
-    <BaseDialog>
+    <BaseDialog.Root>
       <BaseDialog.Trigger render={<Button />}>Open</BaseDialog.Trigger>
       <BaseDialog.Popup renderBackdrop={<div data-testid="backdrop" className="opacity-50" />} className={popupStyles}>
         <BaseDialog.Title>Backdrop</BaseDialog.Title>
       </BaseDialog.Popup>
-    </BaseDialog>
+    </BaseDialog.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open" }));

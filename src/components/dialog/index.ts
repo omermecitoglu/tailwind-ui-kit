@@ -1,6 +1,6 @@
-export { default as BaseAlertDialog } from "./BaseAlertDialog";
-export { default as BaseDialog } from "./BaseDialog";
-export { default as BaseDrawer } from "./BaseDrawer";
+export * as BaseAlertDialog from "./BaseAlertDialog";
+export * as BaseDialog from "./BaseDialog";
+export * as BaseDrawer from "./BaseDrawer";
 export { default as createAlertDialogHandle } from "./createAlertDialogHandle";
 export { default as createDialogHandle } from "./createDialogHandle";
 export { default as createDrawerHandle } from "./createDrawerHandle";

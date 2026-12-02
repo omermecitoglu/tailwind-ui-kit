@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useState } from "react";
 import { expect, fireEvent, fn, screen, waitFor } from "storybook/test";
-import BaseContextMenu from "./BaseContextMenu";
+import * as BaseContextMenu from "./BaseContextMenu";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // A neutral, Bootstrap-like look, the way an app themes the menu in its own wrapper
@@ -28,12 +28,12 @@ const closeMenu = async () => {
 
 const meta = {
   title: "Menu/BaseContextMenu",
-  component: BaseContextMenu,
+  component: BaseContextMenu.Root,
   args: {
     onOpenChange: fn(),
   },
   render: args => (
-    <BaseContextMenu {...args}>
+    <BaseContextMenu.Root {...args}>
       <BaseContextMenu.Trigger className={triggerStyles}>Right click here</BaseContextMenu.Trigger>
       <BaseContextMenu.Popup className={popupStyles}>
         <BaseContextMenu.Item className={itemStyles}>Back</BaseContextMenu.Item>
@@ -42,9 +42,9 @@ const meta = {
         <BaseContextMenu.Separator className={separatorStyles} />
         <BaseContextMenu.LinkItem className={itemStyles} href="#help">Help</BaseContextMenu.LinkItem>
       </BaseContextMenu.Popup>
-    </BaseContextMenu>
+    </BaseContextMenu.Root>
   ),
-} satisfies Meta<typeof BaseContextMenu>;
+} satisfies Meta<typeof BaseContextMenu.Root>;
 
 export default meta;
 
@@ -92,12 +92,12 @@ const onItemClick = fn();
 // `Item` takes `onClick`, and `closeOnClick={false}` keeps the menu open
 export const ItemClick: Story = {
   render: args => (
-    <BaseContextMenu {...args}>
+    <BaseContextMenu.Root {...args}>
       <BaseContextMenu.Trigger className={triggerStyles}>Right click here</BaseContextMenu.Trigger>
       <BaseContextMenu.Popup className={popupStyles}>
         <BaseContextMenu.Item className={itemStyles} closeOnClick={false} onClick={onItemClick}>Zoom in</BaseContextMenu.Item>
       </BaseContextMenu.Popup>
-    </BaseContextMenu>
+    </BaseContextMenu.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     onItemClick.mockClear();
@@ -111,10 +111,10 @@ export const ItemClick: Story = {
 const onShowGridChange = fn();
 const onSortChange = fn();
 
-const OptionsMenu = (args: Parameters<typeof BaseContextMenu>[0]) => {
+const OptionsMenu = (args: Parameters<typeof BaseContextMenu.Root>[0]) => {
   const [sort, setSort] = useState("name");
   return (
-    <BaseContextMenu {...args}>
+    <BaseContextMenu.Root {...args}>
       <BaseContextMenu.Trigger className={triggerStyles}>Right click here</BaseContextMenu.Trigger>
       <BaseContextMenu.Popup className={popupStyles}>
         <BaseContextMenu.CheckboxItem
@@ -140,7 +140,7 @@ const OptionsMenu = (args: Parameters<typeof BaseContextMenu>[0]) => {
           </BaseContextMenu.RadioGroup>
         </BaseContextMenu.Group>
       </BaseContextMenu.Popup>
-    </BaseContextMenu>
+    </BaseContextMenu.Root>
   );
 };
 
@@ -171,8 +171,8 @@ export const CheckboxAndRadioItems: Story = {
 
 const onEmailClick = fn();
 
-const ShareMenu = (args: Parameters<typeof BaseContextMenu>[0]) => (
-  <BaseContextMenu {...args}>
+const ShareMenu = (args: Parameters<typeof BaseContextMenu.Root>[0]) => (
+  <BaseContextMenu.Root {...args}>
     <BaseContextMenu.Trigger className={triggerStyles}>Right click here</BaseContextMenu.Trigger>
     <BaseContextMenu.Popup className={popupStyles}>
       <BaseContextMenu.Item className={itemStyles}>Copy</BaseContextMenu.Item>
@@ -184,7 +184,7 @@ const ShareMenu = (args: Parameters<typeof BaseContextMenu>[0]) => (
         </BaseContextMenu.Popup>
       </BaseContextMenu.Submenu>
     </BaseContextMenu.Popup>
-  </BaseContextMenu>
+  </BaseContextMenu.Root>
 );
 
 // A `Submenu` holds a `SubmenuTrigger` and its own `Popup`
@@ -233,7 +233,7 @@ export const SubmenuKeyboard: Story = {
 // `backdrop` adds a full-screen layer behind the popup, styled through `renderBackdrop`
 export const Backdrop: Story = {
   render: args => (
-    <BaseContextMenu {...args}>
+    <BaseContextMenu.Root {...args}>
       <BaseContextMenu.Trigger className={triggerStyles}>Right click here</BaseContextMenu.Trigger>
       <BaseContextMenu.Popup
         className={popupStyles}
@@ -242,7 +242,7 @@ export const Backdrop: Story = {
       >
         <BaseContextMenu.Item className={itemStyles}>Reload</BaseContextMenu.Item>
       </BaseContextMenu.Popup>
-    </BaseContextMenu>
+    </BaseContextMenu.Root>
   ),
   play: async ({ canvas }) => {
     openMenu(canvas.getByText("Right click here"));

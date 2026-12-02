@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { BaseAlertDialog, BaseDialog, BaseDrawer, createAlertDialogHandle, createDialogHandle, createDrawerHandle } from ".";
 
 describe("BaseDialog", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseDialog).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseDialog.Root).toBe("function");
     for (const part of [BaseDialog.Trigger, BaseDialog.Popup, BaseDialog.Title, BaseDialog.Description, BaseDialog.Close]) {
       expect(typeof part).toBe("function");
     }
@@ -17,8 +17,8 @@ describe("createDialogHandle", () => {
 });
 
 describe("BaseAlertDialog", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseAlertDialog).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseAlertDialog.Root).toBe("function");
     for (const part of [
       BaseAlertDialog.Trigger,
       BaseAlertDialog.Popup,
@@ -38,8 +38,8 @@ describe("createAlertDialogHandle", () => {
 });
 
 describe("BaseDrawer", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseDrawer).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseDrawer.Root).toBe("function");
     for (const part of [
       BaseDrawer.Provider,
       BaseDrawer.IndentBackground,

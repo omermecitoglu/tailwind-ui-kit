@@ -6,7 +6,7 @@ import BaseButton from "../button/BaseButton";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
 import BaseInput from "./BaseInput";
-import BaseSelect from "./BaseSelect";
+import * as BaseSelect from "./BaseSelect";
 import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -47,14 +47,14 @@ const fruitItems = Object.entries(fruits).map(([value, label]) => (
 
 const meta = {
   title: "Form/BaseSelect",
-  component: BaseSelect,
+  component: BaseSelect.Root,
   args: {
     onValueChange: fn(),
     onOpenChange: fn(),
   },
   render: args => (
     <div className="flex w-64 flex-col gap-1">
-      <BaseSelect {...args} items={fruits}>
+      <BaseSelect.Root {...args} items={fruits}>
         <BaseSelect.Label className={labelStyles}>Fruit</BaseSelect.Label>
         <BaseSelect.Trigger className={triggerStyles}>
           <BaseSelect.Value placeholder="Pick a fruit" className={valueStyles} />
@@ -63,10 +63,10 @@ const meta = {
         <BaseSelect.Popup className={popupStyles} renderPositioner={positioner}>
           <BaseSelect.List>{fruitItems}</BaseSelect.List>
         </BaseSelect.Popup>
-      </BaseSelect>
+      </BaseSelect.Root>
     </div>
   ),
-} satisfies Meta<typeof BaseSelect<string>>;
+} satisfies Meta<typeof BaseSelect.Root<string>>;
 
 export default meta;
 
@@ -143,7 +143,7 @@ const food = [
 export const Groups: Story = {
   render: args => (
     <div className="w-64">
-      <BaseSelect {...args} items={food}>
+      <BaseSelect.Root {...args} items={food}>
         <BaseSelect.Trigger aria-label="Food" className={triggerStyles}>
           <BaseSelect.Value placeholder="Pick some food" className={valueStyles} />
           {chevron}
@@ -166,7 +166,7 @@ export const Groups: Story = {
             ))}
           </BaseSelect.List>
         </BaseSelect.Popup>
-      </BaseSelect>
+      </BaseSelect.Root>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -191,7 +191,7 @@ export const Groups: Story = {
 export const Multiple: Story = {
   render: args => (
     <div className="w-64">
-      <BaseSelect<string, true> onOpenChange={args.onOpenChange} multiple items={fruits} defaultValue={["apple"]}>
+      <BaseSelect.Root<string, true> onOpenChange={args.onOpenChange} multiple items={fruits} defaultValue={["apple"]}>
         <BaseSelect.Trigger aria-label="Fruits" className={triggerStyles}>
           <BaseSelect.Value placeholder="Pick fruits" className={valueStyles}>
             {(values: string[]) => values.map(value => fruits[value as keyof typeof fruits]).join(", ")}
@@ -201,7 +201,7 @@ export const Multiple: Story = {
         <BaseSelect.Popup alignItemWithTrigger={false} sideOffset={4} className={popupStyles} renderPositioner={positioner}>
           <BaseSelect.List>{fruitItems}</BaseSelect.List>
         </BaseSelect.Popup>
-      </BaseSelect>
+      </BaseSelect.Root>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -224,7 +224,7 @@ const numbers = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 export const ScrollArrows: Story = {
   render: args => (
     <div className="w-64">
-      <BaseSelect {...args}>
+      <BaseSelect.Root {...args}>
         <BaseSelect.Trigger aria-label="Number" className={triggerStyles}>
           <BaseSelect.Value placeholder="Pick a number" className={valueStyles} />
           {chevron}
@@ -240,7 +240,7 @@ export const ScrollArrows: Story = {
           </BaseSelect.List>
           <BaseSelect.ScrollDownArrow data-testid="scroll-down" className="h-5 bg-white text-xs">▾</BaseSelect.ScrollDownArrow>
         </BaseSelect.Popup>
-      </BaseSelect>
+      </BaseSelect.Root>
     </div>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -264,12 +264,12 @@ export const Sizes: Story = {
       {sizes.map(size => (
         <div key={size} className="flex gap-2">
           <BaseInput size={size} aria-label={`Input ${size}`} placeholder={size} className={triggerStyles} />
-          <BaseSelect {...args} items={fruits}>
+          <BaseSelect.Root {...args} items={fruits}>
             <BaseSelect.Trigger size={size} aria-label={`Select ${size}`} className={triggerStyles}>
               <BaseSelect.Value placeholder={size} className={valueStyles} />
               {chevron}
             </BaseSelect.Trigger>
-          </BaseSelect>
+          </BaseSelect.Root>
         </div>
       ))}
     </div>
@@ -320,7 +320,7 @@ const FruitForm = (args: Story["args"]) => {
           renderErrors={<p className="text-sm text-red-600" />}
         >
           {constraints => (
-            <BaseSelect {...args} items={fruits} defaultValue="apple" required={constraints.required}>
+            <BaseSelect.Root {...args} items={fruits} defaultValue="apple" required={constraints.required}>
               <BaseSelect.Trigger className={triggerStyles}>
                 <BaseSelect.Value className={valueStyles} />
                 {chevron}
@@ -328,7 +328,7 @@ const FruitForm = (args: Story["args"]) => {
               <BaseSelect.Popup className={popupStyles} renderPositioner={positioner}>
                 <BaseSelect.List>{fruitItems}</BaseSelect.List>
               </BaseSelect.Popup>
-            </BaseSelect>
+            </BaseSelect.Root>
           )}
         </BaseFormField>
         <BaseFormField
@@ -338,7 +338,7 @@ const FruitForm = (args: Story["args"]) => {
           renderErrors={<p className="text-sm text-red-600" />}
         >
           {constraints => (
-            <BaseSelect<string> items={{ red: "Red", green: "Green" }} required={constraints.required}>
+            <BaseSelect.Root<string> items={{ red: "Red", green: "Green" }} required={constraints.required}>
               <BaseSelect.Trigger className={triggerStyles}>
                 <BaseSelect.Value placeholder="Pick a color" className={valueStyles} />
                 {chevron}
@@ -353,7 +353,7 @@ const FruitForm = (args: Story["args"]) => {
                   </BaseSelect.Item>
                 </BaseSelect.List>
               </BaseSelect.Popup>
-            </BaseSelect>
+            </BaseSelect.Root>
           )}
         </BaseFormField>
         <BaseButton type="submit" className="bg-neutral-200 data-pending:opacity-50">Save</BaseButton>

@@ -3,7 +3,7 @@ import { type ComponentProps } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import BaseButton from "../button/BaseButton";
 import TooltipProvider from "../providers/TooltipProvider";
-import BaseTooltip from "./BaseTooltip";
+import * as BaseTooltip from "./BaseTooltip";
 import createTooltipHandle from "./createTooltipHandle";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -30,23 +30,23 @@ const closeTooltip = async (text: string) => {
 
 const meta = {
   title: "Overlay/BaseTooltip",
-  component: BaseTooltip,
+  component: BaseTooltip.Root,
   args: {
     onOpenChange: fn(),
   },
   // Room above the trigger, so the popup isn't flipped to the bottom
   render: args => (
     <div className="p-16">
-      <BaseTooltip {...args}>
+      <BaseTooltip.Root {...args}>
         <BaseTooltip.Trigger render={<Button />} delay={0}>Save</BaseTooltip.Trigger>
         <BaseTooltip.Popup className={popupStyles} sideOffset={8}>
           Saves your changes
           <BaseTooltip.Arrow className={arrowStyles} />
         </BaseTooltip.Popup>
-      </BaseTooltip>
+      </BaseTooltip.Root>
     </div>
   ),
-} satisfies Meta<typeof BaseTooltip>;
+} satisfies Meta<typeof BaseTooltip.Root>;
 
 export default meta;
 
@@ -87,13 +87,13 @@ export const Sides: Story = {
   render: () => (
     <div className="flex gap-2 p-16">
       {(["top", "right", "bottom", "left"] as const).map(side => (
-        <BaseTooltip key={side}>
+        <BaseTooltip.Root key={side}>
           <BaseTooltip.Trigger render={<Button />} delay={0}>{side}</BaseTooltip.Trigger>
           <BaseTooltip.Popup className={popupStyles} side={side} sideOffset={8}>
             {`On the ${side}`}
             <BaseTooltip.Arrow className={arrowStyles} />
           </BaseTooltip.Popup>
-        </BaseTooltip>
+        </BaseTooltip.Root>
       ))}
     </div>
   ),
@@ -113,13 +113,13 @@ export const Provider: Story = {
     <TooltipProvider delay={0}>
       <div className="flex gap-2">
         {["Bold", "Italic", "Underline"].map(label => (
-          <BaseTooltip key={label}>
+          <BaseTooltip.Root key={label}>
             <BaseTooltip.Trigger render={<Button />}>{label}</BaseTooltip.Trigger>
             <BaseTooltip.Popup className={popupStyles} sideOffset={8}>
               {`Make the text ${label.toLowerCase()}`}
               <BaseTooltip.Arrow className={arrowStyles} />
             </BaseTooltip.Popup>
-          </BaseTooltip>
+          </BaseTooltip.Root>
         ))}
       </div>
     </TooltipProvider>
@@ -139,10 +139,10 @@ export const Provider: Story = {
 // A `disabled` trigger keeps its element enabled but never opens the tooltip
 export const DisabledTrigger: Story = {
   render: () => (
-    <BaseTooltip>
+    <BaseTooltip.Root>
       <BaseTooltip.Trigger render={<Button />} delay={0} disabled>Save</BaseTooltip.Trigger>
       <BaseTooltip.Popup className={popupStyles} sideOffset={8}>Saves your changes</BaseTooltip.Popup>
-    </BaseTooltip>
+    </BaseTooltip.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Save" });
@@ -173,14 +173,14 @@ const HandleDemo = () => (
       </BaseTooltip.Trigger>
     ))}
     <Button onClick={() => shortcutTooltip.open("shortcut-paste")}>Show from code</Button>
-    <BaseTooltip handle={shortcutTooltip}>
+    <BaseTooltip.Root handle={shortcutTooltip}>
       {({ payload }) => payload && (
         <BaseTooltip.Popup className={popupStyles} sideOffset={8}>
           <BaseTooltip.Viewport>{payload.keys}</BaseTooltip.Viewport>
           <BaseTooltip.Arrow className={arrowStyles} />
         </BaseTooltip.Popup>
       )}
-    </BaseTooltip>
+    </BaseTooltip.Root>
   </div>
 );
 

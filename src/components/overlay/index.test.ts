@@ -10,8 +10,8 @@ import {
 } from ".";
 
 describe("BaseTooltip", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseTooltip).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseTooltip.Root).toBe("function");
     for (const part of [
       BaseTooltip.Trigger,
       BaseTooltip.Popup,
@@ -31,8 +31,8 @@ describe("createTooltipHandle", () => {
 });
 
 describe("BasePopover", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BasePopover).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BasePopover.Root).toBe("function");
     for (const part of [
       BasePopover.Trigger,
       BasePopover.Popup,
@@ -54,8 +54,8 @@ describe("createPopoverHandle", () => {
 });
 
 describe("BasePreviewCard", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BasePreviewCard).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BasePreviewCard.Root).toBe("function");
     for (const part of [
       BasePreviewCard.Trigger,
       BasePreviewCard.Popup,

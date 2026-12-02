@@ -3,8 +3,8 @@ import { ToastProvider } from "../providers";
 import { BaseToast, createToastManager, useToast } from ".";
 
 describe("BaseToast", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseToast).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseToast.Root).toBe("function");
     for (const part of [
       BaseToast.Provider,
       BaseToast.Viewport,

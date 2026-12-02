@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { BaseContextMenu, BaseMenu, BaseMenubar, createMenuHandle } from ".";
 
 describe("BaseContextMenu", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseContextMenu).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseContextMenu.Root).toBe("function");
     for (const part of [
       BaseContextMenu.Trigger,
       BaseContextMenu.Popup,
@@ -25,8 +25,8 @@ describe("BaseContextMenu", () => {
 });
 
 describe("BaseMenu", () => {
-  it("must be a function with its parts", () => {
-    expect(typeof BaseMenu).toBe("function");
+  it("must expose its root and parts", () => {
+    expect(typeof BaseMenu.Root).toBe("function");
     for (const part of [
       BaseMenu.Trigger,
       BaseMenu.Popup,
@@ -53,9 +53,8 @@ describe("BaseMenu", () => {
 });
 
 describe("BaseMenubar", () => {
-  it("must be a function with the menu attached", () => {
+  it("must be a function", () => {
     expect(typeof BaseMenubar).toBe("function");
-    expect(BaseMenubar.Menu).toBe(BaseMenu);
   });
 });
 

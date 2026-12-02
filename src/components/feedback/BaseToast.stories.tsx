@@ -3,7 +3,7 @@ import { type ReactNode, useRef } from "react";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import BaseButton from "../button/BaseButton";
 import ToastProvider from "../providers/ToastProvider";
-import BaseToast from "./BaseToast";
+import * as BaseToast from "./BaseToast";
 import createToastManager from "./createToastManager";
 import useToast from "./useToast";
 import type { ToastOptions } from "./toastTypes";
@@ -29,14 +29,14 @@ const Button = (props: Parameters<typeof BaseButton>[0]) => <BaseButton {...prop
 const Toasts = () => (
   <BaseToast.Viewport>
     {toast => (
-      <BaseToast toast={toast} className={toastStyles}>
+      <BaseToast.Root toast={toast} className={toastStyles}>
         <BaseToast.Content className="pr-6">
           <BaseToast.Title className="font-semibold" />
           <BaseToast.Description className="text-neutral-600" />
           <BaseToast.Action className={actionStyles} />
           <BaseToast.Close aria-label="Close" className={closeStyles}>✕</BaseToast.Close>
         </BaseToast.Content>
-      </BaseToast>
+      </BaseToast.Root>
     )}
   </BaseToast.Viewport>
 );
@@ -257,10 +257,10 @@ export const Anchored: Story = {
       </div>
       <BaseToast.Viewport>
         {toast => (
-          <BaseToast toast={toast} positionerClassName="anchored-positioner" className="rounded bg-neutral-900 px-2 py-1 text-xs text-white">
+          <BaseToast.Root toast={toast} positionerClassName="anchored-positioner" className="rounded bg-neutral-900 px-2 py-1 text-xs text-white">
             <BaseToast.Arrow className="data-[side=top]:-bottom-1 size-2 rotate-45 bg-neutral-900" />
             <BaseToast.Title />
-          </BaseToast>
+          </BaseToast.Root>
         )}
       </BaseToast.Viewport>
     </ToastProvider>

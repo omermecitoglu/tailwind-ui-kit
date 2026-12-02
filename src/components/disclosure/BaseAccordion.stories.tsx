@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
-import BaseAccordion from "./BaseAccordion";
+import * as BaseAccordion from "./BaseAccordion";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // A neutral, Bootstrap-like look, the way an app themes the accordion in its own wrapper
@@ -38,17 +38,17 @@ const Items = ({ disabled }: { disabled?: string }) => sections.map(section => (
 
 const meta = {
   title: "Disclosure/BaseAccordion",
-  component: BaseAccordion,
+  component: BaseAccordion.Root,
   args: {
     className: rootStyles,
     onValueChange: fn(),
   },
   render: args => (
-    <BaseAccordion {...args}>
+    <BaseAccordion.Root {...args}>
       <Items />
-    </BaseAccordion>
+    </BaseAccordion.Root>
   ),
-} satisfies Meta<typeof BaseAccordion>;
+} satisfies Meta<typeof BaseAccordion.Root>;
 
 export default meta;
 
@@ -103,9 +103,9 @@ export const Multiple: Story = {
 
 export const DisabledItem: Story = {
   render: args => (
-    <BaseAccordion {...args}>
+    <BaseAccordion.Root {...args}>
       <Items disabled="second" />
-    </BaseAccordion>
+    </BaseAccordion.Root>
   ),
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Second item" });
@@ -121,9 +121,9 @@ const ControlledDemo = () => {
   return (
     <>
       <span data-testid="value">{value.join(",")}</span>
-      <BaseAccordion value={value} onValueChange={setValue} className={rootStyles}>
+      <BaseAccordion.Root value={value} onValueChange={setValue} className={rootStyles}>
         <Items />
-      </BaseAccordion>
+      </BaseAccordion.Root>
     </>
   );
 };
@@ -140,7 +140,7 @@ export const Controlled: Story = {
 // `renderHeader` changes the heading level, and the item's state reaches `render` functions
 export const RenderHeader: Story = {
   render: args => (
-    <BaseAccordion {...args}>
+    <BaseAccordion.Root {...args}>
       <BaseAccordion.Item value="only" className={itemStyles}>
         <BaseAccordion.Trigger
           className={triggerStyles}
@@ -153,7 +153,7 @@ export const RenderHeader: Story = {
           <div className="px-5 py-4 text-sm">Content</div>
         </BaseAccordion.Panel>
       </BaseAccordion.Item>
-    </BaseAccordion>
+    </BaseAccordion.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     const heading = canvas.getByRole("heading", { level: 2, name: "Heading level 2" });
@@ -169,14 +169,14 @@ const onItemOpenChange = fn();
 // `onOpenChange` on an item gets its new state and the DOM event
 export const ItemOpenChange: Story = {
   render: args => (
-    <BaseAccordion {...args}>
+    <BaseAccordion.Root {...args}>
       <BaseAccordion.Item onOpenChange={onItemOpenChange} className={itemStyles}>
         <BaseAccordion.Trigger className={triggerStyles}>Item</BaseAccordion.Trigger>
         <BaseAccordion.Panel>
           <div className="px-5 py-4 text-sm">Content</div>
         </BaseAccordion.Panel>
       </BaseAccordion.Item>
-    </BaseAccordion>
+    </BaseAccordion.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Item" }));

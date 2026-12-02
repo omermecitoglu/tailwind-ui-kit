@@ -1,7 +1,7 @@
 "use client";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { cn } from "cn";
-import type { CollapsibleState } from "./BaseCollapsible";
+import type { CollapsibleState } from "./BaseCollapsibleRoot";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps, ReactNode } from "react";
 

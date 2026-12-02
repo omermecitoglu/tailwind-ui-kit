@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { type ComponentProps, useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import BaseButton from "../button/BaseButton";
-import BaseMenu from "./BaseMenu";
+import * as BaseMenu from "./BaseMenu";
 import createMenuHandle from "./createMenuHandle";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -32,12 +32,12 @@ const onEdit = fn();
 
 const meta = {
   title: "Menu/BaseMenu",
-  component: BaseMenu,
+  component: BaseMenu.Root,
   args: {
     onOpenChange: fn(),
   },
   render: args => (
-    <BaseMenu {...args}>
+    <BaseMenu.Root {...args}>
       <BaseMenu.Trigger render={<Button />}>Actions</BaseMenu.Trigger>
       <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
         <BaseMenu.Item className={itemStyles} onClick={onEdit}>Edit</BaseMenu.Item>
@@ -46,9 +46,9 @@ const meta = {
         <BaseMenu.Separator className={separatorStyles} />
         <BaseMenu.Item className={cn(itemStyles, "text-red-600 data-highlighted:bg-red-600")}>Delete</BaseMenu.Item>
       </BaseMenu.Popup>
-    </BaseMenu>
+    </BaseMenu.Root>
   ),
-} satisfies Meta<typeof BaseMenu>;
+} satisfies Meta<typeof BaseMenu.Root>;
 
 export default meta;
 
@@ -96,7 +96,7 @@ const onShowGridChange = fn();
 // Indicators are your own icons: the kit bundles none. Without `indicator`, `data-checked` still shows the state.
 export const CheckboxAndRadioItems: Story = {
   render: () => (
-    <BaseMenu>
+    <BaseMenu.Root>
       <BaseMenu.Trigger render={<Button />}>View</BaseMenu.Trigger>
       <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
         <BaseMenu.CheckboxItem
@@ -127,7 +127,7 @@ export const CheckboxAndRadioItems: Story = {
           </BaseMenu.RadioGroup>
         </BaseMenu.Group>
       </BaseMenu.Popup>
-    </BaseMenu>
+    </BaseMenu.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     onShowGridChange.mockClear();
@@ -154,7 +154,7 @@ const RadioDemo = () => {
   return (
     <>
       <span data-testid="sort">{sort}</span>
-      <BaseMenu>
+      <BaseMenu.Root>
         <BaseMenu.Trigger render={<Button />}>Sort</BaseMenu.Trigger>
         <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseMenu.RadioGroup value={sort} onValueChange={setSort}>
@@ -162,7 +162,7 @@ const RadioDemo = () => {
             <BaseMenu.RadioItem value="date" className={itemStyles} closeOnClick>Date</BaseMenu.RadioItem>
           </BaseMenu.RadioGroup>
         </BaseMenu.Popup>
-      </BaseMenu>
+      </BaseMenu.Root>
     </>
   );
 };
@@ -180,7 +180,7 @@ export const ControlledRadioGroup: Story = {
 
 export const Submenu: Story = {
   render: () => (
-    <BaseMenu>
+    <BaseMenu.Root>
       <BaseMenu.Trigger render={<Button />}>File</BaseMenu.Trigger>
       <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
         <BaseMenu.Item className={itemStyles}>New</BaseMenu.Item>
@@ -194,7 +194,7 @@ export const Submenu: Story = {
           </BaseMenu.Popup>
         </BaseMenu.Submenu>
       </BaseMenu.Popup>
-    </BaseMenu>
+    </BaseMenu.Root>
   ),
   // Driven by the keyboard: moving the pointer from the submenu trigger to the submenu is timing-sensitive
   play: async ({ canvas, userEvent }) => {
@@ -227,13 +227,13 @@ const RouterLink = ({ to, children, ...props }: ComponentProps<"a"> & { to: stri
 // `render` puts your router's link in the menu
 export const LinkItems: Story = {
   render: () => (
-    <BaseMenu>
+    <BaseMenu.Root>
       <BaseMenu.Trigger render={<Button />}>Account</BaseMenu.Trigger>
       <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
         <BaseMenu.LinkItem className={itemStyles} render={<RouterLink to="#profile" />}>Profile</BaseMenu.LinkItem>
         <BaseMenu.LinkItem className={itemStyles} href="#settings">Settings</BaseMenu.LinkItem>
       </BaseMenu.Popup>
-    </BaseMenu>
+    </BaseMenu.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Account" }));
@@ -251,7 +251,7 @@ const labels = ["Bug", "Feature", "Documentation", "Question"];
 // `filterable` adds a search box. Items go in a `List`, so the box stays in place while they scroll.
 export const Filterable: Story = {
   render: () => (
-    <BaseMenu filterable>
+    <BaseMenu.Root filterable>
       <BaseMenu.Trigger render={<Button />}>Labels</BaseMenu.Trigger>
       <BaseMenu.Popup className={cn(popupStyles, "flex w-56 flex-col pt-0")} sideOffset={4} renderPositioner={positioner}>
         <div className="relative flex items-center border-b border-neutral-200">
@@ -269,7 +269,7 @@ export const Filterable: Story = {
           ))}
         </BaseMenu.List>
       </BaseMenu.Popup>
-    </BaseMenu>
+    </BaseMenu.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Labels" }));
@@ -311,7 +311,7 @@ const HandleDemo = () => (
       ))}
     </div>
     <Button onClick={() => rowMenu.open("row-2")}>Open from code</Button>
-    <BaseMenu handle={rowMenu}>
+    <BaseMenu.Root handle={rowMenu}>
       {({ payload }) => payload && (
         <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
           <BaseMenu.Group>
@@ -323,7 +323,7 @@ const HandleDemo = () => (
           </BaseMenu.Group>
         </BaseMenu.Popup>
       )}
-    </BaseMenu>
+    </BaseMenu.Root>
   </>
 );
 
@@ -352,12 +352,12 @@ export const DetachedTriggers: Story = {
 // `openOnHover` opens the menu when the pointer rests on the trigger
 export const OpenOnHover: Story = {
   render: () => (
-    <BaseMenu>
+    <BaseMenu.Root>
       <BaseMenu.Trigger render={<Button />} openOnHover delay={0}>Hover me</BaseMenu.Trigger>
       <BaseMenu.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
         <BaseMenu.Item className={itemStyles}>Edit</BaseMenu.Item>
       </BaseMenu.Popup>
-    </BaseMenu>
+    </BaseMenu.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole("button", { name: "Hover me" }));

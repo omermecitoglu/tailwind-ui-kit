@@ -1,7 +1,7 @@
 "use client";
 import { Avatar } from "@base-ui/react/avatar";
 import { cn } from "cn";
-import type { AvatarState } from "./BaseAvatar";
+import type { AvatarState } from "./BaseAvatarRoot";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 

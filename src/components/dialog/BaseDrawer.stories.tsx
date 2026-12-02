@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useState } from "react";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import BaseButton from "../button/BaseButton";
-import BaseDrawer from "./BaseDrawer";
+import * as BaseDrawer from "./BaseDrawer";
 import createDrawerHandle from "./createDrawerHandle";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -24,12 +24,12 @@ const closeDrawer = async () => {
 
 const meta = {
   title: "Dialog/BaseDrawer",
-  component: BaseDrawer,
+  component: BaseDrawer.Root,
   args: {
     onOpenChange: fn(),
   },
   render: args => (
-    <BaseDrawer {...args}>
+    <BaseDrawer.Root {...args}>
       <BaseDrawer.Trigger render={<Button />}>Open drawer</BaseDrawer.Trigger>
       <BaseDrawer.Popup className={sheetStyles} renderBackdrop={<div data-testid="backdrop" />}>
         <Handlebar />
@@ -41,9 +41,9 @@ const meta = {
           </div>
         </BaseDrawer.Content>
       </BaseDrawer.Popup>
-    </BaseDrawer>
+    </BaseDrawer.Root>
   ),
-} satisfies Meta<typeof BaseDrawer>;
+} satisfies Meta<typeof BaseDrawer.Root>;
 
 export default meta;
 
@@ -89,13 +89,13 @@ export const Edges: Story = {
   render: () => (
     <div className="flex gap-2">
       {directions.map(direction => (
-        <BaseDrawer key={direction} swipeDirection={direction}>
+        <BaseDrawer.Root key={direction} swipeDirection={direction}>
           <BaseDrawer.Trigger render={<Button />}>{direction}</BaseDrawer.Trigger>
           <BaseDrawer.Popup size="sm" className={cn(sideStyles, sideClasses[direction])}>
             <BaseDrawer.Title>{`From ${direction}`}</BaseDrawer.Title>
             <BaseDrawer.Close render={<Button />}>Close</BaseDrawer.Close>
           </BaseDrawer.Popup>
-        </BaseDrawer>
+        </BaseDrawer.Root>
       ))}
     </div>
   ),
@@ -123,12 +123,12 @@ const ControlledDemo = () => {
     <>
       <Button onClick={() => setOpen(true)}>Open from state</Button>
       <span data-testid="state">{open ? "open" : "closed"}</span>
-      <BaseDrawer open={open} onOpenChange={setOpen} swipeDirection="right">
+      <BaseDrawer.Root open={open} onOpenChange={setOpen} swipeDirection="right">
         <BaseDrawer.Popup className={cn(sideStyles, "rounded-l-xl border-l")}>
           <BaseDrawer.Title>Controlled</BaseDrawer.Title>
           <BaseDrawer.Close render={<Button />}>Close</BaseDrawer.Close>
         </BaseDrawer.Popup>
-      </BaseDrawer>
+      </BaseDrawer.Root>
     </>
   );
 };
@@ -154,14 +154,14 @@ export const Handle: Story = {
         <BaseDrawer.Trigger handle={menuDrawer} payload={{ name: "Alpha" }} render={<Button />}>Alpha</BaseDrawer.Trigger>
         <Button onClick={() => menuDrawer.openWithPayload({ name: "Gamma" })}>Open from code</Button>
       </div>
-      <BaseDrawer handle={menuDrawer}>
+      <BaseDrawer.Root handle={menuDrawer}>
         {({ payload }) => payload && (
           <BaseDrawer.Popup className={sheetStyles}>
             <BaseDrawer.Title>{`Details of ${payload.name}`}</BaseDrawer.Title>
             <BaseDrawer.Close render={<Button />}>Close</BaseDrawer.Close>
           </BaseDrawer.Popup>
         )}
-      </BaseDrawer>
+      </BaseDrawer.Root>
     </>
   ),
   play: async ({ canvas, userEvent }) => {
@@ -184,19 +184,19 @@ export const Handle: Story = {
 // A drawer opened from another one stacks on top of it, without a second backdrop
 export const Nested: Story = {
   render: () => (
-    <BaseDrawer>
+    <BaseDrawer.Root>
       <BaseDrawer.Trigger render={<Button />}>Settings</BaseDrawer.Trigger>
       <BaseDrawer.Popup className={sheetStyles} renderBackdrop={<div data-testid="backdrop" />}>
         <BaseDrawer.Title>Settings</BaseDrawer.Title>
-        <BaseDrawer>
+        <BaseDrawer.Root>
           <BaseDrawer.Trigger render={<Button />}>Advanced</BaseDrawer.Trigger>
           <BaseDrawer.Popup className={sheetStyles} renderBackdrop={<div data-testid="backdrop" />}>
             <BaseDrawer.Title>Advanced settings</BaseDrawer.Title>
             <BaseDrawer.Close render={<Button />}>Back</BaseDrawer.Close>
           </BaseDrawer.Popup>
-        </BaseDrawer>
+        </BaseDrawer.Root>
       </BaseDrawer.Popup>
-    </BaseDrawer>
+    </BaseDrawer.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Settings" }));
@@ -221,14 +221,14 @@ export const Indent: Story = {
       />
       <BaseDrawer.Indent data-testid="indent" className="min-h-64 rounded-xl bg-white p-6">
         <p className="mb-4">The app&apos;s main UI</p>
-        <BaseDrawer>
+        <BaseDrawer.Root>
           <BaseDrawer.Trigger render={<Button />}>Open drawer</BaseDrawer.Trigger>
           <BaseDrawer.Popup className={sheetStyles}>
             <Handlebar />
             <BaseDrawer.Title>Indented</BaseDrawer.Title>
             <BaseDrawer.Close render={<Button />}>Close</BaseDrawer.Close>
           </BaseDrawer.Popup>
-        </BaseDrawer>
+        </BaseDrawer.Root>
       </BaseDrawer.Indent>
     </BaseDrawer.Provider>
   ),
@@ -248,14 +248,14 @@ export const Indent: Story = {
 // Swiping from the `SwipeArea` on the drawer's edge opens it. Try it on a touch screen
 export const SwipeArea: Story = {
   render: () => (
-    <BaseDrawer swipeDirection="left">
+    <BaseDrawer.Root swipeDirection="left">
       <BaseDrawer.SwipeArea data-testid="swipe-area" className="bg-neutral-500/10" />
       <p>Swipe right from the left edge.</p>
       <BaseDrawer.Popup className={cn(sideStyles, "rounded-r-xl border-r")}>
         <BaseDrawer.Title>Navigation</BaseDrawer.Title>
         <BaseDrawer.Close render={<Button />}>Close</BaseDrawer.Close>
       </BaseDrawer.Popup>
-    </BaseDrawer>
+    </BaseDrawer.Root>
   ),
   play: async ({ canvas }) => {
     const area = canvas.getByTestId("swipe-area");
@@ -269,14 +269,14 @@ export const SwipeArea: Story = {
 // Bottom drawers can rest at snap points. `1` is the full height
 export const SnapPoints: Story = {
   render: () => (
-    <BaseDrawer snapPoints={["10rem", 1]}>
+    <BaseDrawer.Root snapPoints={["10rem", 1]}>
       <BaseDrawer.Trigger render={<Button />}>Open drawer</BaseDrawer.Trigger>
       <BaseDrawer.Popup className={cn(sheetStyles, "h-[calc(100dvh-3rem)]")}>
         <Handlebar />
         <BaseDrawer.Title>Snap points</BaseDrawer.Title>
         <p className="text-neutral-600">Drag the drawer up to expand it.</p>
       </BaseDrawer.Popup>
-    </BaseDrawer>
+    </BaseDrawer.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open drawer" }));
@@ -289,12 +289,12 @@ export const SnapPoints: Story = {
 // A class on the `renderBackdrop` element replaces the kit's conflicting class instead of joining it (#14)
 export const BackdropClassName: Story = {
   render: () => (
-    <BaseDrawer>
+    <BaseDrawer.Root>
       <BaseDrawer.Trigger render={<Button />}>Open drawer</BaseDrawer.Trigger>
       <BaseDrawer.Popup renderBackdrop={<div data-testid="backdrop" className="opacity-50" />} className={sheetStyles}>
         <BaseDrawer.Title>Backdrop</BaseDrawer.Title>
       </BaseDrawer.Popup>
-    </BaseDrawer>
+    </BaseDrawer.Root>
   ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Open drawer" }));
