@@ -30,7 +30,7 @@ Peer dependencies:
 npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1 zod@4
 ```
 
-`BaseForm` needs [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) v2 for its action and result types, and `BaseFormField` needs [`zod`](https://zod.dev) v4 for its `schema` prop.
+`BaseForm` needs [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) v2 for its action and result types, and `BaseField` / `BaseFormField` need [`zod`](https://zod.dev) v4 for their `schema` prop.
 
 ## Setup
 
@@ -97,7 +97,9 @@ There is no root entry point. Import from the subpaths below. Each component has
 - [`BaseFieldset`](docs/form/BaseFieldset.md) — A Base UI [`Fieldset`](https://base-ui.com/react/components/fieldset)
 - [`BaseForm`](docs/form/BaseForm.md) — A Base UI [`Form`](https://base-ui.com/react/components/form) connected to an action through React's `useActionState`
 - [`useFormMessages`](docs/form/useFormMessages.md) — Returns the form-level messages of the latest result of the surrounding `BaseForm`, already passed through `formatMessage`
-- [`BaseFormField`](docs/form/BaseFormField.md) — A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages
+- [`BaseField`](docs/form/BaseField.md) — A Base UI [`Field`](https://base-ui.com/react/components/field) built from parts (label, description, control, errors, items, validity) in any order
+- [`useFieldConstraints`](docs/form/useFieldConstraints.md) — Returns the native constraints read from the surrounding `BaseField`'s schema, for controls that aren't a single `<input>`
+- [`BaseFormField`](docs/form/BaseFormField.md) — A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages, built on `BaseField`
 - [`BaseAutocomplete`](docs/form/BaseAutocomplete.md) — A Base UI [`Autocomplete`](https://base-ui.com/react/components/autocomplete)
 - [`BaseCombobox`](docs/form/BaseCombobox.md) — A Base UI [`Combobox`](https://base-ui.com/react/components/combobox), grouped or not, single or multiple, with an optional "create" option
 - [`BaseSelect`](docs/form/BaseSelect.md) — A Base UI [`Select`](https://base-ui.com/react/components/select)
