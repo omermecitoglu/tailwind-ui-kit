@@ -160,6 +160,7 @@ There is no root entry point. Import from the subpaths below. Each component has
 
 ### `@omer-x/tailwind-ui-kit/layout`
 
+- [`BaseScrollArea`](docs/layout/BaseScrollArea.md) — A Base UI [`Scroll Area`](https://base-ui.com/react/components/scroll-area): a native scroll container with custom scrollbars
 - [`BaseSeparator`](docs/layout/BaseSeparator.md) — A Base UI [`Separator`](https://base-ui.com/react/components/separator)
 - [`Container`](docs/layout/Container.md) — Tailwind's `container`, centered with horizontal padding (`container mx-auto px-3`)
 
