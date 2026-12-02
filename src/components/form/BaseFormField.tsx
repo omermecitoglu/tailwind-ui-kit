@@ -1,28 +1,12 @@
 "use client";
-import { Field } from "@base-ui/react/field";
-import { getFieldConstraints } from "@omer-x/zod-to-form-constraints";
-import { cn } from "cn";
-import ClientSideError from "./ClientSideError";
-import FieldRoot from "./FieldRoot";
-import ServerSideError from "./ServerSideError";
+import BaseField from "./BaseField";
+import useFieldConstraints from "./useFieldConstraints";
+import type { FieldConstraints, FieldState } from "./fieldTypes";
 import type { RenderProp } from "../../utils/render";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { ZodType } from "zod";
 
-export type FieldState = {
-  disabled: boolean,
-  /** The control has lost focus at least once. */
-  touched: boolean,
-  /** The value differs from the initial one. */
-  dirty: boolean,
-  /** `null` until the field is validated. */
-  valid: boolean | null,
-  filled: boolean,
-  focused: boolean,
-};
-
-/** The native constraints read from the field's schema. */
-export type FieldConstraints = Pick<ComponentProps<"input">, "type" | "required" | "minLength" | "maxLength" | "min" | "max">;
+export type { FieldConstraints, FieldState } from "./fieldTypes";
 
 type BaseFormFieldProps = {
   schema: ZodType,
@@ -46,6 +30,13 @@ type BaseFormFieldProps = {
   className?: string,
 };
 
+type ConstrainedChildrenProps = {
+  children: (constraints: FieldConstraints) => ReactNode,
+};
+
+const ConstrainedChildren = ({ children }: ConstrainedChildrenProps) => children(useFieldConstraints());
+
+/** The common field in one component: a label, a control and its errors, built from `BaseField`'s parts. */
 const BaseFormField = ({
   schema,
   name,
@@ -57,19 +48,17 @@ const BaseFormField = ({
   renderErrors,
   className,
 }: BaseFormFieldProps) => (
-  <FieldRoot name={name} className={cn("flex w-full flex-col items-start gap-1", className)}>
+  <BaseField name={name} schema={schema} className={className}>
     {typeof label !== "undefined" && (
-      <Field.Label render={renderLabel} nativeLabel={nativeLabel}>
+      <BaseField.Label render={renderLabel} nativeLabel={nativeLabel}>
         {label}
-      </Field.Label>
+      </BaseField.Label>
     )}
     {children
-      ? children(getFieldConstraints(schema))
-      // Field.Control registers the control with Base UI's Form, which validates it on submit (#65)
-      : <Field.Control name={name} render={control} {...getFieldConstraints(schema)} />}
-    <ClientSideError schema={schema} render={renderErrors} />
-    <ServerSideError name={name} render={renderErrors} />
-  </FieldRoot>
+      ? <ConstrainedChildren>{children}</ConstrainedChildren>
+      : <BaseField.Control render={control} />}
+    <BaseField.Errors render={renderErrors} />
+  </BaseField>
 );
 
 export default BaseFormField;
