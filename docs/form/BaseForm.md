@@ -65,6 +65,43 @@ export default Form;
 }
 ```
 
+**Per-form texts.** When the same code needs a different text in each form (`update_failed` on the profile form vs. the billing form), have your wrapper take a `messages` map instead, optionally falling back to the global namespace. A plain object, unlike `formatMessage`, can be passed from a server component, so each page can load its own texts:
+
+```tsx
+// src/components/Form.tsx
+"use client";
+import { BaseForm } from "@omer-x/tailwind-ui-kit/form";
+import { useTranslations } from "next-intl";
+import type { ComponentProps } from "react";
+
+type FormProps<Data> = Omit<ComponentProps<typeof BaseForm<Data>>, "formatMessage"> & {
+  /** Texts for this form only, by code. Codes it doesn't list fall back to the "Form" namespace. */
+  messages?: Record<string, string>,
+};
+
+const Form = <Data,>({ messages, ...props }: FormProps<Data>) => {
+  const t = useTranslations("Form");
+  return (
+    <BaseForm
+      {...props}
+      formatMessage={(code, params) => messages?.[code] ?? (t.has(code) ? t(code, params as Record<string, string>) : code)}
+    />
+  );
+};
+
+export default Form;
+```
+
+```tsx
+// src/app/settings/page.tsx (a server component)
+const t = await getTranslations("ProfilePage");
+
+<Form action={updateProfile} messages={{ update_failed: t("update_failed"), hostname_taken: t("hostname_taken") }}>
+```
+
+- **Global namespace only:** your codes mean the same in every form. The simplest setup.
+- **Per-form map:** the same code needs different texts, or the texts belong with the page. Map texts are plain strings, so format any params (`{ minimum }`) before passing them, or leave those codes to the global namespace.
+
 **`resetOnSuccess`** remounts the form's children after a successful result. Uncontrolled inputs go back to their `defaultValue`, and components inside the form lose their state, including controlled ones. State kept *outside* the form (e.g. in the page that renders it) is not reset.
 
 ```tsx
