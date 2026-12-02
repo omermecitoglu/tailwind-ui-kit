@@ -5,7 +5,7 @@ Import from `@omer-x/tailwind-ui-kit/form`. See the [README](../../README.md) fo
 A Base UI [`Form`](https://base-ui.com/react/components/form) connected to an action through React's `useActionState`. Actions are made with [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) (v2), which defines the result shape. Install it next to the kit:
 
 ```sh
-npm install @omer-x/next-form-actions@^2.0.0-alpha.1
+npm install @omer-x/next-form-actions@^2.0.0-alpha.2
 ```
 
 | Prop | Type | Description |
