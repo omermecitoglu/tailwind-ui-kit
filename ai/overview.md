@@ -115,6 +115,7 @@ Only `layout`, `button`, `dialog`, `menu`, `overlay`, `providers`, `navigation`,
 - `BaseForm` submits through `onSubmit` + `startTransition`, not `<form action>`, so React never resets the form (#4). Because of that, `useFormStatus` doesn't see the pending state: submit buttons read `pending` from `FormContext` instead.
 - `fieldErrors[name]` go to the mounted `BaseField` (or `BaseFormField`) with that `name` (several per field). Fields register themselves through `FormContext` (`BaseFieldRoot`). Errors with no mounted field, plus `message`, are form-level messages.
 - `BaseForm` renders no form-level messages. Consumers read them with `useFormMessages()` (`messages`, `submissionId`).
+- `useFormSubmission<Data>()` (#128) exposes `pending`, the latest `result` and `submissionId` from `FormContext`. Named so it never clashes with react-dom's `useFormStatus`. `Data` is a cast: context can't carry the form's generic.
 - **All texts go through one `formatMessage(code, params)` prop** on `BaseForm` (decided in #10): server error codes, browser validity states (`valueMissing`, `tooShort` + `{ minimum }`, …) and form message texts. It is a function, so apps set it in their themed client wrapper, not from server components. There are no lookup maps.
 - `onResult` is called from the action wrapper when the action returns: once per submission, never on mount.
 - `resetOnSuccess` remounts the children (a `key` that changes on success).
