@@ -24,6 +24,7 @@ npm install @omer-x/next-form-actions@^2.0.0-alpha.1
 - `message` (`{ type: "error" | "warning", text }`) is a **form-level message**.
 - Field errors with no matching field in the form (a schema field you didn't render, or an object-level refine without a `path`, under the `""` key) also become form-level messages, so they are never silently lost.
 - `BaseForm` renders no form-level messages itself. Show them wherever you like with `useFormMessages()`.
+- Read the pending state and the latest result (e.g. for a "Saving…" label or a success message) with [`useFormSubmission()`](useFormSubmission.md).
 
 The form never resets after a submission, so after a failure the user keeps what they typed. That includes controlled checkboxes and selects.
 
