@@ -3,9 +3,7 @@ import { Popover } from "@base-ui/react/popover";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 
-export type PopoverCloseState = {
-  disabled: boolean,
-};
+export type PopoverCloseState = object;
 
 type BasePopoverCloseProps = ComponentProps<"button"> & {
   render?: RenderProp<"button", PopoverCloseState>,
