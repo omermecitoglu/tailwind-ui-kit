@@ -5,6 +5,73 @@ Each breaking change has its own section with before / after code and the reason
 - **Mechanical:** a rename or a type change. The compiler points you to every place to fix.
 - **Check manually:** behavior changed. Code still compiles, but may act differently.
 
+## Setup
+
+### Peer dependencies changed (mechanical, #8, #9, #10)
+
+The kit's peer dependencies are now:
+
+```sh
+npm install react@19 react-dom@19 tailwindcss@4 @base-ui/react@1 zod@4 @omer-x/next-form-actions@^2.0.0-alpha.1
+```
+
+- `zod` (v4) is declared now. Fields already used it for their `schema` prop, but it wasn't listed (#9).
+- `@omer-x/next-form-actions` is new: `BaseForm` takes its actions (see [below](#baseform-takes-a-omer-xnext-form-actions-v2-action-mechanical-10)).
+- `clsx` and `tailwind-merge` are no longer peer dependencies. Remove them unless your app uses them itself.
+- The Font Awesome packages are gone (see [Button](#font-awesome-is-removed-pass-a-spinner-mechanical-5-8)).
+
+**Why:** the kit imported `zod` without declaring it, and `clsx` + `tailwind-merge` were replaced by the `cn` package, which the kit installs itself.
+
+### Apps no longer import Base UI (mechanical, #56)
+
+Every Base UI component and helper has a kit replacement, so remove `@base-ui/react` imports from your app. The kit's parts and props differ from Base UI's (see each component's page under [`docs/`](./docs)):
+
+| Base UI import | Kit replacement | Entry point |
+|---|---|---|
+| `@base-ui/react/accordion` | `BaseAccordion` | `/disclosure` |
+| `@base-ui/react/alert-dialog` | `BaseAlertDialog` | `/dialog` |
+| `@base-ui/react/autocomplete` | `BaseAutocomplete` | `/form` |
+| `@base-ui/react/avatar` | `BaseAvatar` | `/display` |
+| `@base-ui/react/button` | `BaseButton` | `/button` |
+| `@base-ui/react/checkbox` | `BaseCheckbox` | `/form` |
+| `@base-ui/react/checkbox-group` | `BaseCheckboxGroup` | `/form` |
+| `@base-ui/react/collapsible` | `BaseCollapsible` | `/disclosure` |
+| `@base-ui/react/combobox` | `BaseCombobox` | `/form` |
+| `@base-ui/react/context-menu` | `BaseContextMenu` | `/menu` |
+| `@base-ui/react/dialog` | `BaseDialog` | `/dialog` |
+| `@base-ui/react/drawer` | `BaseDrawer` | `/dialog` |
+| `@base-ui/react/field` | `BaseField`, `BaseFormField` | `/form` |
+| `@base-ui/react/fieldset` | `BaseFieldset` | `/form` |
+| `@base-ui/react/form` | `BaseForm` | `/form` |
+| `@base-ui/react/input` | `BaseInput` | `/form` |
+| `@base-ui/react/menu` | `BaseMenu` | `/menu` |
+| `@base-ui/react/menubar` | `BaseMenubar` | `/menu` |
+| `@base-ui/react/meter` | `BaseMeter` | `/display` |
+| `@base-ui/react/navigation-menu` | `BaseNavigationMenu` | `/navigation` |
+| `@base-ui/react/number-field` | `BaseNumberField` | `/form` |
+| `@base-ui/react/otp-field` | `BaseOTPField` | `/form` |
+| `@base-ui/react/popover` | `BasePopover` | `/overlay` |
+| `@base-ui/react/preview-card` | `BasePreviewCard` | `/overlay` |
+| `@base-ui/react/progress` | `BaseProgress` | `/display` |
+| `@base-ui/react/radio-group` | `BaseRadioGroup`, `BaseRadio` | `/form` |
+| `@base-ui/react/scroll-area` | `BaseScrollArea` | `/layout` |
+| `@base-ui/react/select` | `BaseSelect` | `/form` |
+| `@base-ui/react/separator` | `BaseSeparator` | `/layout` |
+| `@base-ui/react/slider` | `BaseSlider` | `/form` |
+| `@base-ui/react/switch` | `BaseSwitch` | `/form` |
+| `@base-ui/react/tabs` | `BaseTabs` | `/navigation` |
+| `@base-ui/react/toast` | `BaseToast`, `ToastProvider`, `useToast` | `/feedback`, `/providers` |
+| `@base-ui/react/toggle` | `BaseToggle` | `/button` |
+| `@base-ui/react/toggle-group` | `BaseToggleGroup` | `/button` |
+| `@base-ui/react/toolbar` | `BaseToolbar` | `/layout` |
+| `@base-ui/react/tooltip` | `BaseTooltip`, `TooltipProvider` | `/overlay`, `/providers` |
+| `@base-ui/react/use-render` | `useRender`, `RenderProp` | `/utils` |
+| `@base-ui/react/merge-props` | `mergeProps` | `/utils` |
+
+The exceptions are `DirectionProvider` and `CSPProvider`: keep importing them from Base UI at your app's root (#54).
+
+**Why:** Base UI is an implementation detail that may be replaced someday, and that must not touch the apps.
+
 ## Types
 
 ### Props no longer name Base UI types (mechanical, #55)
@@ -321,3 +388,37 @@ On the server, treat an empty value as "cleared", and a missing field as "unchan
 ```
 
 **Why:** the server couldn't tell an unchecked checkbox from an unchanged one, and files, multi-selects and checkbox groups were sent wrong.
+
+### String format schemas make a field required (check manually, #119)
+
+A field whose schema is a string format, such as `z.email()`, `z.url()` or `z.iso.datetime()`, is now `required` in the browser, like a `z.string().min(1)`. Before, only `.min()` above 0 made a field required, so an empty value reached the server and failed there. Now the browser stops the submission first. An optional field has to say so in its schema:
+
+```diff
+- website: z.url(),
++ website: z.url().optional(),
+```
+
+**Why:** the server already rejected an empty value for these schemas. The browser now applies the same rule before the request.
+
+### Hand-made date-time pickers: use `BaseDateTimePicker` (mechanical, #59)
+
+If your app built a date-time field from an `<input type="datetime-local">` plus a hidden input carrying the ISO value, replace it with `BaseDateTimePicker`. It shows local time and submits an ISO 8601 instant in UTC under the field's name:
+
+```diff
+- <BaseFormField name="startsAt" label="Starts at" schema={EventSchema.shape.startsAt} control={<input name={undefined} type="datetime-local" />} />
+- <input type="hidden" name="startsAt" value={iso} />
++ <BaseFormField name="startsAt" label="Starts at" schema={EventSchema.shape.startsAt}>
++   {constraints => <BaseDateTimePicker defaultValue={event.startsAt} required={constraints.required} />}
++ </BaseFormField>
+```
+
+Remove any `render={<input name={undefined} />}` workaround: it relied on undocumented Base UI behavior. See [`BaseDateTimePicker`](docs/form/BaseDateTimePicker.md) for optional dates and server rendering.
+
+**Why:** a field control always takes its field's name, so a visible `datetime-local` input submitted a second, local-time value next to the hidden ISO one.
+
+## Deprecated
+
+These still work, but new code should use the replacements:
+
+- `cn` from `@omer-x/tailwind-ui-kit/utils`: import it from the [`cn`](https://www.npmjs.com/package/cn) package instead (`import { cn } from "cn"`). It's a drop-in replacement for `clsx` + `tailwind-merge`.
+- `Tdx`: use `<TableCell overflow="truncate">` (#13). `Tdx` keeps truncating, and it now passes `<td>` props such as `colSpan` through.
