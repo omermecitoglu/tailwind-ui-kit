@@ -71,10 +71,10 @@ The root's render function gets `OTPFieldState`: `{ value, length, complete, req
 
 The root and the slots set `data-complete` (every slot filled), `data-filled` (on the root: any slot; on a slot: that one), `data-focused`, `data-disabled`, `data-readonly` and `data-required`; inside `BaseFormField` also `data-valid` / `data-invalid`, `data-touched` and `data-dirty`.
 
-**In a form.** Put it in `BaseFormField`'s `children`. The field gives it its `name`, label, server errors and `data-invalid`, and the browser checks `required` and the full length (a `pattern` on the hidden input). Use `.min()` / `.max()` in the schema: `zod-to-form-constraints` makes a string `required` only from a minimum, not from `.length()`.
+**In a form.** Put it in `BaseFormField`'s `children`. The field gives it its `name`, label, server errors and `data-invalid`, and the browser checks `required` and the full length (a `pattern` on the hidden input).
 
 ```tsx
-<BaseFormField name="code" label="Code" schema={z.string().min(6).max(6)}>
+<BaseFormField name="code" label="Code" schema={z.string().length(6)}>
   {constraints => <BaseOTPField length={6} required={constraints.required} />}
 </BaseFormField>
 ```
