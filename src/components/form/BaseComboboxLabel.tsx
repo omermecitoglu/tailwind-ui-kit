@@ -1,6 +1,6 @@
 "use client";
 import { Combobox } from "@base-ui/react/combobox";
-import type { FieldState } from "./BaseFormField";
+import type { FieldState } from "./fieldTypes";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 

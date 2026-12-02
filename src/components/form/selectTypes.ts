@@ -1,5 +1,5 @@
-import type { FieldState } from "./BaseFormField";
 import type { AutocompleteAlign, AutocompleteInteractionType, AutocompleteSide } from "./autocompleteTypes";
+import type { FieldState } from "./fieldTypes";
 
 /** The side of the trigger the popup is placed on. */
 export type SelectSide = AutocompleteSide;

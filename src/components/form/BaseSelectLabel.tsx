@@ -1,6 +1,6 @@
 "use client";
 import { Select } from "@base-ui/react/select";
-import type { FieldState } from "./BaseFormField";
+import type { FieldState } from "./fieldTypes";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 

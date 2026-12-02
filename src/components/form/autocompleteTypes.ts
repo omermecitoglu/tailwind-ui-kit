@@ -1,4 +1,4 @@
-import type { FieldState } from "./BaseFormField";
+import type { FieldState } from "./fieldTypes";
 
 /** The side of the input the popup is placed on. */
 export type AutocompleteSide = "top" | "bottom" | "left" | "right" | "inline-end" | "inline-start";
