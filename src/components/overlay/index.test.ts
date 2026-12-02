@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { TooltipProvider } from "../providers";
-import { BasePopover, BaseTooltip, createPopoverHandle, createTooltipHandle } from ".";
+import {
+  BasePopover,
+  BasePreviewCard,
+  BaseTooltip,
+  createPopoverHandle,
+  createPreviewCardHandle,
+  createTooltipHandle,
+} from ".";
 
 describe("BaseTooltip", () => {
   it("must be a function with its parts", () => {
@@ -43,5 +50,25 @@ describe("BasePopover", () => {
 describe("createPopoverHandle", () => {
   it("must not be open before a popover is mounted", () => {
     expect(createPopoverHandle().isOpen).toBe(false);
+  });
+});
+
+describe("BasePreviewCard", () => {
+  it("must be a function with its parts", () => {
+    expect(typeof BasePreviewCard).toBe("function");
+    for (const part of [
+      BasePreviewCard.Trigger,
+      BasePreviewCard.Popup,
+      BasePreviewCard.Arrow,
+      BasePreviewCard.Viewport,
+    ]) {
+      expect(typeof part).toBe("function");
+    }
+  });
+});
+
+describe("createPreviewCardHandle", () => {
+  it("must not be open before a preview card is mounted", () => {
+    expect(createPreviewCardHandle().isOpen).toBe(false);
   });
 });
