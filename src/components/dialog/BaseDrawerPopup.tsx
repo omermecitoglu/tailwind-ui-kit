@@ -130,6 +130,7 @@ const BaseDrawerPopup = ({
         "pointer-events-none",
         "fixed",
         "inset-0",
+        "z-50",
         "flex",
         viewportEdges[direction],
         viewportElement.className,

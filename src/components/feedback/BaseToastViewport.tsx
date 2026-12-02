@@ -39,7 +39,8 @@ const BaseToastViewport = <Data extends object = object>({
           "fixed",
           "right-4",
           "bottom-4",
-          "z-50",
+          // Above dialogs and drawers (`z-50`), so a toast shown from a modal isn't covered by its backdrop
+          "z-60",
           "w-80",
           "max-w-[calc(100vw-2rem)]",
           "outline-hidden",
