@@ -7,21 +7,21 @@ A Base UI [`Popover`](https://base-ui.com/react/components/popover): an accessib
 ```tsx
 import { BasePopover } from "@omer-x/tailwind-ui-kit/overlay";
 
-<BasePopover>
+<BasePopover.Root>
   <BasePopover.Trigger render={<Button />}>Notifications</BasePopover.Trigger>
   <BasePopover.Popup className="w-64 rounded-md border bg-white p-4 shadow-lg" sideOffset={8}>
     <BasePopover.Title className="font-semibold">Notifications</BasePopover.Title>
     <BasePopover.Description>You are all caught up.</BasePopover.Description>
     <BasePopover.Close>Dismiss</BasePopover.Close>
   </BasePopover.Popup>
-</BasePopover>
+</BasePopover.Root>
 ```
 
 The parts use dot notation, so build popovers in a `"use client"` file. The popup has `role="dialog"`, named by `Title` and described by `Description`. When it opens, focus moves to its first tabbable element. When it closes, focus goes back to the trigger. Escape and a click outside close it.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BasePopover` | nothing | Groups the parts and holds the open state |
+| `BasePopover.Root` | nothing | Groups the parts and holds the open state |
 | `BasePopover.Trigger` | `<button>` | Opens the popover on click (and on hover with `openOnHover`). `data-popup-open` while its popover is open |
 | `BasePopover.Popup` | `<div>` | The popup, portaled and placed against the trigger, with scale and fade transitions (skipped while `data-instant`) |
 | `BasePopover.Arrow` | `<div>` | An arrow pointing at the trigger, inside `Popup`. `data-side`, `data-align`, `data-uncentered`. Draw it yourself |
@@ -32,7 +32,7 @@ The parts use dot notation, so build popovers in a `"use client"` file. The popu
 
 The kit adds no styles to `Title`, `Description` and `Close`.
 
-`BasePopover` props:
+`BasePopover.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

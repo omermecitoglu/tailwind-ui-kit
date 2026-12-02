@@ -7,21 +7,21 @@ A Base UI [`Drawer`](https://base-ui.com/react/components/drawer): a panel that 
 ```tsx
 import { BaseDrawer } from "@omer-x/tailwind-ui-kit/dialog";
 
-<BaseDrawer>
+<BaseDrawer.Root>
   <BaseDrawer.Trigger render={<Button />}>Open</BaseDrawer.Trigger>
   <BaseDrawer.Popup className="rounded-t-xl bg-white p-6">
     <BaseDrawer.Title>Notifications</BaseDrawer.Title>
     <BaseDrawer.Description>You are all caught up.</BaseDrawer.Description>
     <BaseDrawer.Close render={<Button />}>Close</BaseDrawer.Close>
   </BaseDrawer.Popup>
-</BaseDrawer>
+</BaseDrawer.Root>
 ```
 
 The parts are reached with dot notation (`BaseDrawer.Popup`), which only works in client components. Build drawers in a `"use client"` file, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseDrawer` | nothing | Groups the parts and holds the open state |
+| `BaseDrawer.Root` | nothing | Groups the parts and holds the open state |
 | `BaseDrawer.Trigger` | `<button>` | Opens the drawer. `data-popup-open` while its drawer is open |
 | `BaseDrawer.SwipeArea` | `<div>` | An invisible strip (40px, `fixed`) on the drawer's edge of the screen. Swiping from it opens the drawer. Optional |
 | `BaseDrawer.Popup` | `<div>` | The panel, portaled with a backdrop and a viewport. Sits against the edge of `swipeDirection`, slides in from it and follows swipes. Scrolls when its content is taller than the screen |
@@ -35,7 +35,7 @@ The parts are reached with dot notation (`BaseDrawer.Popup`), which only works i
 
 Every part (but `Provider`) takes `className` and `render`. `Trigger` and `Close` also take `nativeButton` (set it to `false` when `render` doesn't render a `<button>`).
 
-`BaseDrawer` props:
+`BaseDrawer.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

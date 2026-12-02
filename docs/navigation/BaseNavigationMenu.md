@@ -7,7 +7,7 @@ A Base UI [`Navigation Menu`](https://base-ui.com/react/components/navigation-me
 ```tsx
 import { BaseNavigationMenu } from "@omer-x/tailwind-ui-kit/navigation";
 
-<BaseNavigationMenu>
+<BaseNavigationMenu.Root>
   <BaseNavigationMenu.List className="gap-1">
     <BaseNavigationMenu.Item>
       <BaseNavigationMenu.Trigger className="rounded px-3 py-2">
@@ -26,14 +26,14 @@ import { BaseNavigationMenu } from "@omer-x/tailwind-ui-kit/navigation";
   <BaseNavigationMenu.Popup className="rounded-md bg-white shadow-lg" sideOffset={8}>
     <BaseNavigationMenu.Viewport />
   </BaseNavigationMenu.Popup>
-</BaseNavigationMenu>
+</BaseNavigationMenu.Root>
 ```
 
 The parts are reached with dot notation (`BaseNavigationMenu.Item`), which only works in client components. Build the menu in a `"use client"` file, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseNavigationMenu` | `<nav>` (`<div>` when nested) | Groups the parts and holds which item is open |
+| `BaseNavigationMenu.Root` | `<nav>` (`<div>` when nested) | Groups the parts and holds which item is open |
 | `BaseNavigationMenu.List` | `<ul>` | Groups the items. A flex row: add `flex-col` for a vertical menu |
 | `BaseNavigationMenu.Item` | `<li>` | A link, or a trigger with its content |
 | `BaseNavigationMenu.Trigger` | `<button>` | Opens its item's content on click or hover. An `inline-flex` row with a focus outline |
@@ -60,7 +60,7 @@ Links don't close the menu unless they have `closeOnClick`. With client-side rou
 
 ## Props
 
-`BaseNavigationMenu` props:
+`BaseNavigationMenu.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

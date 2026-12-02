@@ -11,11 +11,11 @@ const removeAlert = createAlertDialogHandle<{ id: string, name: string }>();
 
 <BaseAlertDialog.Trigger handle={removeAlert} payload={member} render={<Button />}>Remove</BaseAlertDialog.Trigger>
 
-<BaseAlertDialog handle={removeAlert}>
+<BaseAlertDialog.Root handle={removeAlert}>
   {({ payload }) => payload && (
     <BaseAlertDialog.Popup size="sm">
       <BaseAlertDialog.Title>Remove {payload.name}?</BaseAlertDialog.Title>
     </BaseAlertDialog.Popup>
   )}
-</BaseAlertDialog>
+</BaseAlertDialog.Root>
 ```

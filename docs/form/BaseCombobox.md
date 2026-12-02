@@ -7,7 +7,7 @@ A Base UI [`Combobox`](https://base-ui.com/react/components/combobox): an input 
 ```tsx
 import { BaseCombobox } from "@omer-x/tailwind-ui-kit/form";
 
-<BaseCombobox items={fruits} itemToStringLabel={fruit => fruit.name} isItemEqualToValue={(a, b) => a.id === b.id}>
+<BaseCombobox.Root items={fruits} itemToStringLabel={fruit => fruit.name} isItemEqualToValue={(a, b) => a.id === b.id}>
   <BaseCombobox.Input aria-label="Fruit" className="border border-neutral-300" />
   <BaseCombobox.Popup sideOffset={4} className="rounded-md bg-white py-1 shadow-lg">
     <BaseCombobox.Empty className="px-3 not-empty:py-1.5">No fruits found</BaseCombobox.Empty>
@@ -20,14 +20,14 @@ import { BaseCombobox } from "@omer-x/tailwind-ui-kit/form";
       )}
     </BaseCombobox.List>
   </BaseCombobox.Popup>
-</BaseCombobox>
+</BaseCombobox.Root>
 ```
 
 The parts are reached with dot notation, which only works in client components. Build comboboxes in a `"use client"` file, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseCombobox` | nothing | Groups the parts, holds the value and filters `items`. Renders a hidden input for the form |
+| `BaseCombobox.Root` | nothing | Groups the parts, holds the value and filters `items`. Renders a hidden input for the form |
 | `.Label` | `<div>` | Names the combobox. Not needed inside `BaseFormField` |
 | `.Input` | `<input>` | The text input. Takes `size` (`"lg" \| "md" \| "sm" \| "xs"`, default `"md"`), the same sizes as `BaseInput` |
 | `.InputGroup` | `<div>` | Optional. Wraps the input with a trigger and a clear button (`relative flex items-center`). The popup is placed against it |
@@ -53,7 +53,7 @@ The parts are reached with dot notation, which only works in client components. 
 
 Every part takes `className` and a `render` prop. Render functions get the part's state (`ComboboxInputState`, `ComboboxTriggerState`, `ComboboxItemState`, `AutocompletePopupState`, …), which is also set as data attributes: `data-open`, `data-popup-side`, `data-list-empty`, `data-highlighted`, `data-selected`, `data-side`, `data-starting-style`, … The input, input group and trigger also carry the field's state (`data-invalid`, `data-dirty`, `data-touched`, `data-filled`, `data-focused`). `Input`, `Icon`, `Popup`, `Status`, `Empty`, `Group`, `GroupLabel`, `Collection` and `Row` are the same parts as `BaseAutocomplete`'s, with the same props and state types.
 
-`BaseCombobox` props:
+`BaseCombobox.Root` props:
 
 | Prop | Type | Description |
 |------|------|-------------|
@@ -92,7 +92,7 @@ Every part takes `className` and a `render` prop. Render functions get the part'
 **Groups.** Pass groups as `items`. `List` renders each group, `Collection` its filtered items:
 
 ```tsx
-<BaseCombobox items={[{ label: "Fruits", items: fruits }, { label: "Vegetables", items: vegetables }]}>
+<BaseCombobox.Root items={[{ label: "Fruits", items: fruits }, { label: "Vegetables", items: vegetables }]}>
   …
   <BaseCombobox.List>
     {(group: FoodGroup) => (
@@ -104,13 +104,13 @@ Every part takes `className` and a `render` prop. Render functions get the part'
       </BaseCombobox.Group>
     )}
   </BaseCombobox.List>
-</BaseCombobox>
+</BaseCombobox.Root>
 ```
 
 **Creatable.** With `onCreate`, the list ends with a "create" option while the trimmed text matches no item's label (case-insensitive). With grouped items, it comes in a group of its own. Choosing it, by click or Enter, calls `onCreate(text)`. It never becomes the value and is never submitted: add the new item to `items` and select it yourself. Style it through `List`'s `createItem` (default: an unstyled `CreateItem` showing the text). `List` needs function children for it:
 
 ```tsx
-<BaseCombobox items={items} value={value} onValueChange={setValue} onCreate={name => {
+<BaseCombobox.Root items={items} value={value} onValueChange={setValue} onCreate={name => {
   const fruit = { id: crypto.randomUUID(), name };
   setItems([...items, fruit]);
   setValue(fruit);
@@ -125,13 +125,13 @@ Every part takes `className` and a `render` prop. Render functions get the part'
   >
     {(fruit: Fruit) => …}
   </BaseCombobox.List>
-</BaseCombobox>
+</BaseCombobox.Root>
 ```
 
 **Multiple.** With `multiple`, the value is an array. Show it as chips with `Value` inside `Chips`:
 
 ```tsx
-<BaseCombobox items={fruits} multiple>
+<BaseCombobox.Root items={fruits} multiple>
   <BaseCombobox.Chips className="gap-1 rounded-md border p-1">
     <BaseCombobox.Value>
       {(selected: Fruit[]) => selected.map(fruit => (
@@ -144,7 +144,7 @@ Every part takes `className` and a `render` prop. Render functions get the part'
     <BaseCombobox.Input aria-label="Fruits" className="flex-1" />
   </BaseCombobox.Chips>
   …
-</BaseCombobox>
+</BaseCombobox.Root>
 ```
 
 **Filtering.** `useAutocompleteFilter(options?)` returns locale-aware matchers (`contains`, `startsWith`, `endsWith`) for `filter`, or for filtering items yourself and passing `filteredItems`.
@@ -154,9 +154,9 @@ Every part takes `className` and a `render` prop. Render functions get the part'
 ```tsx
 <BaseFormField name="fruit" label="Fruit" schema={Schema.shape.fruit}>
   {constraints => (
-    <BaseCombobox items={fruits} itemToStringValue={fruit => String(fruit.id)} required={constraints.required}>
+    <BaseCombobox.Root items={fruits} itemToStringValue={fruit => String(fruit.id)} required={constraints.required}>
       …
-    </BaseCombobox>
+    </BaseCombobox.Root>
   )}
 </BaseFormField>
 ```

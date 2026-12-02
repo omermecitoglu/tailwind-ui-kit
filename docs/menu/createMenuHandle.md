@@ -13,13 +13,13 @@ const rowMenu = createMenuHandle<{ id: string, name: string }>();
 <BaseMenu.Trigger id={`row-${row.id}`} handle={rowMenu} payload={row} render={<Button />}>Options</BaseMenu.Trigger>
 
 // one menu on the page
-<BaseMenu handle={rowMenu}>
+<BaseMenu.Root handle={rowMenu}>
   {({ payload }) => payload && (
     <BaseMenu.Popup>
       <BaseMenu.Item onClick={() => rename(payload.id)}>Rename {payload.name}</BaseMenu.Item>
     </BaseMenu.Popup>
   )}
-</BaseMenu>
+</BaseMenu.Root>
 
 // from code
 rowMenu.open(`row-${id}`);

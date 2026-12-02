@@ -7,23 +7,23 @@ A Base UI [`Avatar`](https://base-ui.com/react/components/avatar): a profile pic
 ```tsx
 import { BaseAvatar } from "@omer-x/tailwind-ui-kit/display";
 
-<BaseAvatar size="sm" className="bg-neutral-200 font-medium">
+<BaseAvatar.Root size="sm" className="bg-neutral-200 font-medium">
   <BaseAvatar.Image src={user.photoUrl} alt={user.name} />
   <BaseAvatar.Fallback>{initials}</BaseAvatar.Fallback>
-</BaseAvatar>
+</BaseAvatar.Root>
 ```
 
 The parts are reached with dot notation (`BaseAvatar.Image`), which only works in client components. Build avatars in a `"use client"` file, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseAvatar` | `<span>` | A round, centered, `overflow-hidden` box of the given size. Make it square with `className="rounded-md"` |
+| `BaseAvatar.Root` | `<span>` | A round, centered, `overflow-hidden` box of the given size. Make it square with `className="rounded-md"` |
 | `BaseAvatar.Image` | `<img>` | The picture, covering the box (`size-full object-cover`). Rendered only once it has loaded |
 | `BaseAvatar.Fallback` | `<span>` | Fills the box and centers its content. Rendered until the image has loaded |
 
 Every part takes `className` and `render`.
 
-`BaseAvatar` props:
+`BaseAvatar.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

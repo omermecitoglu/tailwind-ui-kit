@@ -13,13 +13,13 @@ const articlePreview = createPreviewCardHandle<{ id: string, title: string, summ
 <BasePreviewCard.Trigger id={`article-${a.id}`} handle={articlePreview} payload={a} render={<Link href={`/wiki/${a.id}`} />}>{a.title}</BasePreviewCard.Trigger>
 
 // one preview card on the page
-<BasePreviewCard handle={articlePreview}>
+<BasePreviewCard.Root handle={articlePreview}>
   {({ payload }) => payload && (
     <BasePreviewCard.Popup>
       <BasePreviewCard.Viewport>{payload.summary}</BasePreviewCard.Viewport>
     </BasePreviewCard.Popup>
   )}
-</BasePreviewCard>
+</BasePreviewCard.Root>
 
 // from code
 articlePreview.open("article-kerning");

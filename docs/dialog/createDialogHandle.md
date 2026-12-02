@@ -13,13 +13,13 @@ const deleteDialog = createDialogHandle<{ id: string, name: string }>();
 <BaseDialog.Trigger handle={deleteDialog} payload={{ id: p.id, name: p.name }} render={<Button />}>Delete</BaseDialog.Trigger>
 
 // one dialog on the page
-<BaseDialog handle={deleteDialog}>
+<BaseDialog.Root handle={deleteDialog}>
   {({ payload }) => payload && (
     <BaseDialog.Popup size="sm">
       <BaseDialog.Title>Delete {payload.name}?</BaseDialog.Title>
     </BaseDialog.Popup>
   )}
-</BaseDialog>
+</BaseDialog.Root>
 
 // from code
 deleteDialog.openWithPayload({ id, name });

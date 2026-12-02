@@ -9,7 +9,7 @@ import { BaseSelect } from "@omer-x/tailwind-ui-kit/form";
 
 const fruits = { apple: "Apple", banana: "Banana", cherry: "Cherry" };
 
-<BaseSelect items={fruits}>
+<BaseSelect.Root items={fruits}>
   <BaseSelect.Label>Fruit</BaseSelect.Label>
   <BaseSelect.Trigger className="border border-neutral-300">
     <BaseSelect.Value placeholder="Pick a fruit" className="data-placeholder:text-neutral-500" />
@@ -25,14 +25,14 @@ const fruits = { apple: "Apple", banana: "Banana", cherry: "Cherry" };
       ))}
     </BaseSelect.List>
   </BaseSelect.Popup>
-</BaseSelect>
+</BaseSelect.Root>
 ```
 
 The parts are reached with dot notation, which only works in client components. Build selects in a `"use client"` file, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseSelect` | a hidden `<input>` | Groups the parts and holds the value. The hidden input carries the value for the form |
+| `BaseSelect.Root` | a hidden `<input>` | Groups the parts and holds the value. The hidden input carries the value for the form |
 | `.Label` | `<div>` | Names the trigger. Not needed inside `BaseFormField`, whose `label` names it |
 | `.Trigger` | `<button>` | Shows the value and opens the popup (`flex items-center justify-between gap-2`). Takes `size` (`"lg" \| "md" \| "sm" \| "xs"`, default `"md"`), the same sizes as `BaseInput`. `data-popup-open`, `data-placeholder` |
 | `.Value` | `<span>` | The selected item's label (`min-w-0 flex-1 truncate`). `placeholder` shows while nothing is selected (`data-placeholder`). Children can be a function of the value |
@@ -49,7 +49,7 @@ The parts are reached with dot notation, which only works in client components. 
 
 Every part takes `className` and a `render` prop. Render functions get the part's state (`SelectTriggerState`, `SelectItemState`, `SelectPopupState`, …), which is also set as data attributes: `data-open`, `data-popup-side`, `data-placeholder`, `data-selected`, `data-highlighted`, `data-side`, `data-align`, `data-starting-style`, … The trigger and `.Label` also carry the field's state (`data-invalid`, `data-dirty`, `data-touched`, `data-filled`, `data-focused`).
 
-`BaseSelect` props:
+`BaseSelect.Root` props:
 
 | Prop | Type | Description |
 |------|------|-------------|
@@ -86,14 +86,14 @@ Every part takes `className` and a `render` prop. Render functions get the part'
 **Several values.** With `multiple`, the value is an array. Render it in `.Value` with a function:
 
 ```tsx
-<BaseSelect multiple items={fruits}>
+<BaseSelect.Root multiple items={fruits}>
   <BaseSelect.Trigger>
     <BaseSelect.Value placeholder="Pick fruits">
       {(values: string[]) => values.map(value => fruits[value]).join(", ")}
     </BaseSelect.Value>
   </BaseSelect.Trigger>
   …
-</BaseSelect>
+</BaseSelect.Root>
 ```
 
 **In a form.** Put it in `BaseFormField`'s `children`. The field gives it its `name`, label, validation, server errors and `data-invalid`, and `onlyDirty` sees its value (`defaultValues` holds the item values, an array with `multiple`). `BaseForm` never resets the form after a submit (#4), so the select keeps its value. Only `required` is checked in the browser; other schema rules are checked by the server:
@@ -101,9 +101,9 @@ Every part takes `className` and a `render` prop. Render functions get the part'
 ```tsx
 <BaseFormField name="fruit" label="Fruit" schema={Schema.shape.fruit}>
   {constraints => (
-    <BaseSelect items={fruits} required={constraints.required}>
+    <BaseSelect.Root items={fruits} required={constraints.required}>
       …
-    </BaseSelect>
+    </BaseSelect.Root>
   )}
 </BaseFormField>
 ```

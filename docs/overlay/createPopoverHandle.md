@@ -13,14 +13,14 @@ const contactPopover = createPopoverHandle<{ id: string, name: string, email: st
 <BasePopover.Trigger id={`contact-${c.id}`} handle={contactPopover} payload={c} render={<Button />}>{c.name}</BasePopover.Trigger>
 
 // one popover on the page
-<BasePopover handle={contactPopover}>
+<BasePopover.Root handle={contactPopover}>
   {({ payload }) => payload && (
     <BasePopover.Popup>
       <BasePopover.Title>{payload.name}</BasePopover.Title>
       <BasePopover.Description>{payload.email}</BasePopover.Description>
     </BasePopover.Popup>
   )}
-</BasePopover>
+</BasePopover.Root>
 
 // from code
 contactPopover.open("contact-ada");

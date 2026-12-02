@@ -31,6 +31,46 @@ Component props are now native element props plus the kit's own props, and `rend
 
 **Why:** Base UI is an implementation detail. Types that named it tied apps to it, and replacing it would have broken them.
 
+## Compound components
+
+### Compound components are namespaces: the root is `.Root` (mechanical, #104)
+
+Components made of parts (`BaseDialog`, `BaseMenu`, `BaseSelect`, `BaseField`, `BaseTabs`, `BaseToast`, …) are no longer a function with its parts attached. Each one is now a namespace of separate exports, and the component that used to be the namespace itself is its `Root` part. Imports don't change:
+
+```diff
+  import { BaseMenu } from "@omer-x/tailwind-ui-kit/menu";
+
+- <BaseMenu>
++ <BaseMenu.Root>
+    <BaseMenu.Trigger>Actions</BaseMenu.Trigger>
+    <BaseMenu.Popup>
+      <BaseMenu.Item>Edit</BaseMenu.Item>
+    </BaseMenu.Popup>
+- </BaseMenu>
++ </BaseMenu.Root>
+```
+
+- Types follow: `ComponentProps<typeof BaseMenu>` becomes `ComponentProps<typeof BaseMenu.Root>`.
+- This applies to `BaseAccordion`, `BaseAlertDialog`, `BaseAutocomplete`, `BaseAvatar`, `BaseCollapsible`, `BaseCombobox`, `BaseContextMenu`, `BaseDialog`, `BaseDrawer`, `BaseField`, `BaseMenu`, `BaseMeter`, `BaseNavigationMenu`, `BaseNumberField`, `BaseOTPField`, `BasePopover`, `BasePreviewCard`, `BaseProgress`, `BaseSelect`, `BaseSlider`, `BaseTabs`, `BaseToast`, `BaseToolbar` and `BaseTooltip`.
+- `BaseScrollArea` doesn't change: it renders all its parts itself, so it stays a component with its parts attached.
+- `BaseMenubar.Menu` is removed. Use `BaseMenu.Root` inside a `BaseMenubar`:
+
+  ```diff
+  - import { BaseMenubar } from "@omer-x/tailwind-ui-kit/menu";
+  + import { BaseMenu, BaseMenubar } from "@omer-x/tailwind-ui-kit/menu";
+
+    <BaseMenubar>
+  -   <BaseMenubar.Menu>
+  +   <BaseMenu.Root>
+        <BaseMenu.Trigger>File</BaseMenu.Trigger>
+        …
+  -   </BaseMenubar.Menu>
+  +   </BaseMenu.Root>
+    </BaseMenubar>
+  ```
+
+**Why:** a component with its parts attached ships all of them, so a menu with only items also bundled the submenus, checkbox items, the filter input and the rest. Bundlers drop the parts of a namespace that an app never uses.
+
 ## Button
 
 ### Font Awesome is removed: pass a `spinner` (mechanical, #5, #8)
@@ -123,13 +163,13 @@ The dialog entry point now wraps every part, so apps no longer import `@base-ui/
 -     </Dialog.Popup>
 -   </Dialog.Portal>
 - </Dialog.Root>
-+ <BaseDialog>
++ <BaseDialog.Root>
 +   <BaseDialog.Trigger render={<Button />}>Open</BaseDialog.Trigger>
 +   <BaseDialog.Popup className="rounded-lg bg-white p-6 shadow-lg">
 +     <BaseDialog.Title>Delete item?</BaseDialog.Title>
 +     <BaseDialog.Close render={<Button />}>Cancel</BaseDialog.Close>
 +   </BaseDialog.Popup>
-+ </BaseDialog>
++ </BaseDialog.Root>
 ```
 
 - `Dialog.createHandle()` becomes `createDialogHandle()`. Its `open()` no longer needs an argument.

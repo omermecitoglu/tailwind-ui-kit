@@ -9,7 +9,7 @@ Keyboard: arrows step by `step` (Shift: `largeStep`, Alt: `smallStep`), Home / E
 ```tsx
 import { BaseNumberField } from "@omer-x/tailwind-ui-kit/form";
 
-<BaseNumberField
+<BaseNumberField.Root
   label="Quantity"
   defaultValue={1}
   min={1}
@@ -64,7 +64,7 @@ import { BaseNumberField } from "@omer-x/tailwind-ui-kit/form";
 To place the parts yourself, pass them as children. Dot notation only works in client components.
 
 ```tsx
-<BaseNumberField defaultValue={5}>
+<BaseNumberField.Root defaultValue={5}>
   <BaseNumberField.ScrubArea>
     <label htmlFor="amount">Amount</label>
     <BaseNumberField.ScrubAreaCursor><ArrowsIcon /></BaseNumberField.ScrubAreaCursor>
@@ -76,7 +76,7 @@ To place the parts yourself, pass them as children. Dot notation only works in c
       <BaseNumberField.Decrement className="h-4 w-6 rounded-none"><ChevronDownIcon /></BaseNumberField.Decrement>
     </div>
   </BaseNumberField.Group>
-</BaseNumberField>
+</BaseNumberField.Root>
 ```
 
 | Part | Renders | Props |
@@ -94,7 +94,7 @@ Render functions get `NumberFieldState`: `{ value, inputValue, required, disable
 ```tsx
 <BaseFormField name="guests" label="Guests" schema={z.coerce.number().int().min(1).max(12)}>
   {constraints => (
-    <BaseNumberField
+    <BaseNumberField.Root
       defaultValue={1}
       min={Number(constraints.min)}
       max={Number(constraints.max)}

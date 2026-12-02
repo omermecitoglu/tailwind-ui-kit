@@ -7,7 +7,7 @@ A Base UI [`Tabs`](https://base-ui.com/react/components/tabs): switch between re
 ```tsx
 import { BaseTabs } from "@omer-x/tailwind-ui-kit/navigation";
 
-<BaseTabs defaultValue="overview">
+<BaseTabs.Root defaultValue="overview">
   <BaseTabs.List className="gap-1">
     <BaseTabs.Tab value="overview" className="rounded-md px-4 py-2 data-active:text-white">Overview</BaseTabs.Tab>
     <BaseTabs.Tab value="details" className="rounded-md px-4 py-2 data-active:text-white">Details</BaseTabs.Tab>
@@ -15,14 +15,14 @@ import { BaseTabs } from "@omer-x/tailwind-ui-kit/navigation";
   </BaseTabs.List>
   <BaseTabs.Panel value="overview" className="p-4">The overview.</BaseTabs.Panel>
   <BaseTabs.Panel value="details" className="p-4">The details.</BaseTabs.Panel>
-</BaseTabs>
+</BaseTabs.Root>
 ```
 
 The parts are reached with dot notation (`BaseTabs.Tab`), which only works in client components. Build tabs in a `"use client"` file, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseTabs` | `<div>` | Groups the list and the panels and holds the active tab. A flex row while vertical |
+| `BaseTabs.Root` | `<div>` | Groups the list and the panels and holds the active tab. A flex row while vertical |
 | `BaseTabs.List` | `<div role="tablist">` | Groups the tabs. A `relative`, `isolate` flex row (a column while vertical), so the indicator is placed inside it |
 | `BaseTabs.Tab` | `<button role="tab">` | Activates its panel. An `inline-flex` row with a focus outline |
 | `BaseTabs.Indicator` | `<span>` | Optional. Put it inside the list: it covers the active tab, behind the tabs (`-z-10`), and moves with a transition. Make it an underline with `top-auto bottom-0 h-0.5`. Hidden until the active tab is measured |
@@ -30,7 +30,7 @@ The parts are reached with dot notation (`BaseTabs.Tab`), which only works in cl
 
 Every part takes `className` and `render`.
 
-`BaseTabs` props:
+`BaseTabs.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

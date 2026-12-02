@@ -7,7 +7,7 @@ A Base UI [`Progress`](https://base-ui.com/react/components/progress): a progres
 ```tsx
 import { BaseProgress } from "@omer-x/tailwind-ui-kit/display";
 
-<BaseProgress
+<BaseProgress.Root
   value={uploadedPercent}
   label="Uploading"
   showValue
@@ -42,13 +42,13 @@ import { BaseProgress } from "@omer-x/tailwind-ui-kit/display";
 To place the parts yourself, e.g. the value inside the track, pass them as children. Dot notation only works in client components.
 
 ```tsx
-<BaseProgress value={40}>
+<BaseProgress.Root value={40}>
   <BaseProgress.Label className="sr-only">Export</BaseProgress.Label>
   <BaseProgress.Track className="h-5 bg-neutral-200">
     <BaseProgress.Indicator className="bg-blue-600" />
     <BaseProgress.Value className="absolute inset-0 flex items-center justify-center" />
   </BaseProgress.Track>
-</BaseProgress>
+</BaseProgress.Root>
 ```
 
 | Part | Renders | Props |

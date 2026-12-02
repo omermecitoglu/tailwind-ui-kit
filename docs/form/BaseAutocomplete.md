@@ -7,7 +7,7 @@ A Base UI [`Autocomplete`](https://base-ui.com/react/components/autocomplete): a
 ```tsx
 import { BaseAutocomplete } from "@omer-x/tailwind-ui-kit/form";
 
-<BaseAutocomplete items={fruits}>
+<BaseAutocomplete.Root items={fruits}>
   <BaseAutocomplete.Input aria-label="Fruit" className="border border-neutral-300" />
   <BaseAutocomplete.Popup sideOffset={4} className="rounded-md bg-white py-1 shadow-lg">
     <BaseAutocomplete.Empty className="px-3 not-empty:py-1.5">No fruits found</BaseAutocomplete.Empty>
@@ -19,14 +19,14 @@ import { BaseAutocomplete } from "@omer-x/tailwind-ui-kit/form";
       )}
     </BaseAutocomplete.List>
   </BaseAutocomplete.Popup>
-</BaseAutocomplete>
+</BaseAutocomplete.Root>
 ```
 
 The parts are reached with dot notation, which only works in client components. Build autocompletes in a `"use client"` file, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseAutocomplete` | nothing | Groups the parts, holds the input's value and filters `items` |
+| `BaseAutocomplete.Root` | nothing | Groups the parts, holds the input's value and filters `items` |
 | `.Input` | `<input>` | The text input. Takes `size` (`"lg" \| "md" \| "sm" \| "xs"`, default `"md"`), the same sizes as `BaseInput` |
 | `.InputGroup` | `<div>` | Optional. Wraps the input with a trigger and a clear button (`relative flex items-center`). The popup is placed against it |
 | `.Trigger` | `<button>` | Opens the popup. `data-popup-open` while it's open |
@@ -46,7 +46,7 @@ The parts are reached with dot notation, which only works in client components. 
 
 Every part takes `className` and a `render` prop. Render functions get the part's state (`AutocompleteInputState`, `AutocompleteItemState`, `AutocompletePopupState`, …), which is also set as data attributes: `data-open`, `data-popup-side`, `data-list-empty`, `data-highlighted`, `data-side`, `data-align`, `data-starting-style`, … The input, input group and trigger also carry the field's state (`data-invalid`, `data-dirty`, `data-touched`, `data-filled`, `data-focused`).
 
-`BaseAutocomplete` props:
+`BaseAutocomplete.Root` props:
 
 | Prop | Type | Description |
 |------|------|-------------|
@@ -94,7 +94,7 @@ Every part takes `className` and a `render` prop. Render functions get the part'
 
 ```tsx
 const filter = useAutocompleteFilter();
-<BaseAutocomplete items={fruits} filter={filter.startsWith}>…</BaseAutocomplete>
+<BaseAutocomplete.Root items={fruits} filter={filter.startsWith}>…</BaseAutocomplete.Root>
 ```
 
 **In a form.** Put it in `BaseFormField`'s `children`. The field gives it its `name`, label, validation, server errors and `data-invalid`, and `onlyDirty` sees its value. Only `required` is checked in the browser; other schema rules are checked by the server:
@@ -102,9 +102,9 @@ const filter = useAutocompleteFilter();
 ```tsx
 <BaseFormField name="fruit" label="Fruit" schema={Schema.shape.fruit}>
   {constraints => (
-    <BaseAutocomplete items={fruits} required={constraints.required}>
+    <BaseAutocomplete.Root items={fruits} required={constraints.required}>
       …
-    </BaseAutocomplete>
+    </BaseAutocomplete.Root>
   )}
 </BaseFormField>
 ```

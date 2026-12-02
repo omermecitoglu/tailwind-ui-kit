@@ -5,12 +5,12 @@ Import from `@omer-x/tailwind-ui-kit/form`. See the [README](../../README.md) fo
 A Base UI [`Field`](https://base-ui.com/react/components/field) built from parts that you arrange in any order: a label, a description, the control, error messages, items of a group control and a validity readout. The Zod `schema` is set once on the root: `BaseField.Control` gets its native constraints (`required`, `minLength`, `max`, …) from it, and the form checks them in the browser before the action runs. For the common label → input → errors field, use [`BaseFormField`](BaseFormField.md), which is built on these parts.
 
 ```tsx
-<BaseField name="password" schema={AccountSchema.shape.password}>
+<BaseField.Root name="password" schema={AccountSchema.shape.password}>
   <BaseField.Label>Password</BaseField.Label>
   <BaseField.Control type="password" render={<Input />} />
   <BaseField.Description>At least 8 characters</BaseField.Description>
   <BaseField.Errors className="text-sm text-red-600" />
-</BaseField>
+</BaseField.Root>
 ```
 
 Use one Zod object schema per form as the single source of truth. See "One schema for the server and the client" in [`BaseFormField`](BaseFormField.md).
@@ -51,14 +51,14 @@ Controls that aren't a single `<input>` (`BaseSelect`, `BaseCombobox`, `BaseAuto
 ```tsx
 const VolumeSlider = () => {
   const { min, max } = useFieldConstraints();
-  return <BaseSlider min={Number(min)} max={Number(max)} />;
+  return <BaseSlider.Root min={Number(min)} max={Number(max)} />;
 };
 
-<BaseField name="volume" schema={AccountSchema.shape.volume}>
+<BaseField.Root name="volume" schema={AccountSchema.shape.volume}>
   <BaseField.Label nativeLabel={false} render={<div />}>Volume</BaseField.Label>
   <VolumeSlider />
   <BaseField.Errors />
-</BaseField>
+</BaseField.Root>
 ```
 
 ## `BaseField.Description`
@@ -74,7 +74,7 @@ The field's error messages: the browser's validity errors (`valueMissing`, `tooS
 Wraps one item of a group control, so the descriptions inside it describe that item only. Renders a `<div>`. Takes the `<div>`'s props, plus `render` and `disabled` (the field's own `disabled` wins). `BaseRadio` already renders its own item.
 
 ```tsx
-<BaseField name="topics" schema={AccountSchema.shape.topics}>
+<BaseField.Root name="topics" schema={AccountSchema.shape.topics}>
   <BaseField.Label nativeLabel={false} render={<div />}>Topics</BaseField.Label>
   <BaseCheckboxGroup>
     <BaseField.Item>
@@ -82,7 +82,7 @@ Wraps one item of a group control, so the descriptions inside it describe that i
       <BaseField.Description>Once a week</BaseField.Description>
     </BaseField.Item>
   </BaseCheckboxGroup>
-</BaseField>
+</BaseField.Root>
 ```
 
 ## `BaseField.Validity`

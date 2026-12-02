@@ -7,21 +7,21 @@ A Base UI [`Dialog`](https://base-ui.com/react/components/dialog) made of a few 
 ```tsx
 import { BaseDialog } from "@omer-x/tailwind-ui-kit/dialog";
 
-<BaseDialog>
+<BaseDialog.Root>
   <BaseDialog.Trigger render={<Button />}>Delete</BaseDialog.Trigger>
   <BaseDialog.Popup className="rounded-lg bg-white p-6 shadow-lg">
     <BaseDialog.Title>Delete item?</BaseDialog.Title>
     <BaseDialog.Description>This can't be undone.</BaseDialog.Description>
     <BaseDialog.Close render={<Button />}>Cancel</BaseDialog.Close>
   </BaseDialog.Popup>
-</BaseDialog>
+</BaseDialog.Root>
 ```
 
 The parts are reached with dot notation (`BaseDialog.Popup`), which only works in client components. Build dialogs in a `"use client"` file, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseDialog` | nothing | Groups the parts and holds the open state |
+| `BaseDialog.Root` | nothing | Groups the parts and holds the open state |
 | `BaseDialog.Trigger` | `<button>` | Opens the dialog. `data-popup-open` while its dialog is open |
 | `BaseDialog.Popup` | `<div>` | The dialog's window, portaled with a backdrop. Centered, with scale and fade transitions. Nested dialogs stack with an offset and scale down |
 | `BaseDialog.Title` | `<h2>` | The heading that names the dialog (`text-xl font-semibold`) |
@@ -30,7 +30,7 @@ The parts are reached with dot notation (`BaseDialog.Popup`), which only works i
 
 Every part takes `className` and `render`. `Trigger` and `Close` also take `nativeButton` (set it to `false` when `render` doesn't render a `<button>`).
 
-`BaseDialog` props:
+`BaseDialog.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

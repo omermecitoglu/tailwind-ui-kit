@@ -7,27 +7,27 @@ A Base UI [`Collapsible`](https://base-ui.com/react/components/collapsible): a p
 ```tsx
 import { BaseCollapsible } from "@omer-x/tailwind-ui-kit/disclosure";
 
-<BaseCollapsible>
+<BaseCollapsible.Root>
   <BaseCollapsible.Trigger className="rounded-md px-3 py-1.5" icon={<ChevronDown />} iconClassName="in-data-panel-open:rotate-180">
     Recovery keys
   </BaseCollapsible.Trigger>
   <BaseCollapsible.Panel>
     <div className="p-4">alien-bean-pasta</div>
   </BaseCollapsible.Panel>
-</BaseCollapsible>
+</BaseCollapsible.Root>
 ```
 
 Like `BaseAccordion`, the parts use dot notation, so build collapsibles in a `"use client"` file.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BaseCollapsible` | `<div>` | Groups the trigger with the panel and holds whether it is open |
+| `BaseCollapsible.Root` | `<div>` | Groups the trigger with the panel and holds whether it is open |
 | `BaseCollapsible.Trigger` | `<button>` | Opens and closes the panel. An inline flex row with a focus outline |
 | `BaseCollapsible.Panel` | `<div>` | The content, with a height transition (shared with Accordion). **Put padding on an element inside it**, so it can shrink to zero |
 
 Every part takes `className` and `render`.
 
-`BaseCollapsible` props:
+`BaseCollapsible.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

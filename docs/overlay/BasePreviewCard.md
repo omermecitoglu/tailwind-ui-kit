@@ -7,25 +7,25 @@ A Base UI [`Preview Card`](https://base-ui.com/react/components/preview-card): a
 ```tsx
 import { BasePreviewCard } from "@omer-x/tailwind-ui-kit/overlay";
 
-<BasePreviewCard>
+<BasePreviewCard.Root>
   <BasePreviewCard.Trigger render={<Link href="/wiki/typography" />}>typography</BasePreviewCard.Trigger>
   <BasePreviewCard.Popup className="w-64 rounded-md border bg-white p-4 shadow-lg" sideOffset={8}>
     The art of arranging type to make written language legible.
   </BasePreviewCard.Popup>
-</BasePreviewCard>
+</BasePreviewCard.Root>
 ```
 
 The parts use dot notation, so build preview cards in a `"use client"` file. The trigger is a real link: a click still navigates, so pass `href` or render your router's link through `render`. The popup is supplementary: it takes no focus and isn't announced, so keep the trigger's text meaningful on its own. Escape and a click outside close it.
 
 | Part | Renders | Description |
 |------|---------|-------------|
-| `BasePreviewCard` | nothing | Groups the parts and holds the open state |
+| `BasePreviewCard.Root` | nothing | Groups the parts and holds the open state |
 | `BasePreviewCard.Trigger` | `<a>` | Opens the preview card on hover or focus. `data-popup-open` while its preview card is open |
 | `BasePreviewCard.Popup` | `<div>` | The popup, portaled and placed against the trigger, with scale and fade transitions (skipped while `data-instant`) |
 | `BasePreviewCard.Arrow` | `<div>` | An arrow pointing at the trigger, inside `Popup`. `data-side`, `data-align`, `data-uncentered`. Draw it yourself |
 | `BasePreviewCard.Viewport` | `<div>` | Animates the content when one preview card is opened by several triggers and its content depends on the trigger. `data-activation-direction`, `data-transitioning` |
 
-`BasePreviewCard` props:
+`BasePreviewCard.Root` props:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|

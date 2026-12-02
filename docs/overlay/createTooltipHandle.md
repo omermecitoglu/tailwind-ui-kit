@@ -13,11 +13,11 @@ const shortcutTooltip = createTooltipHandle<{ id: string, keys: string }>();
 <BaseTooltip.Trigger id={`shortcut-${s.id}`} handle={shortcutTooltip} payload={s} render={<Button />}>{s.label}</BaseTooltip.Trigger>
 
 // one tooltip on the page
-<BaseTooltip handle={shortcutTooltip}>
+<BaseTooltip.Root handle={shortcutTooltip}>
   {({ payload }) => payload && (
     <BaseTooltip.Popup>{payload.keys}</BaseTooltip.Popup>
   )}
-</BaseTooltip>
+</BaseTooltip.Root>
 
 // from code
 shortcutTooltip.open("shortcut-copy");
