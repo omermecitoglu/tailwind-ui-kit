@@ -53,9 +53,16 @@ Every part takes `className` and `render`. `Trigger` and `Close` also take `nati
 | `container` | `HTMLElement \| ShadowRoot \| RefObject \| null` | `<body>` | Where the popup is portaled to |
 | `keepMounted` | `boolean` | `false` | Keeps the popup in the DOM while closed |
 | `backdrop` | `boolean` | `true` | Set to `false` for no backdrop. Nested dialogs never render one |
-| `renderBackdrop` | `RenderProp<"div", DialogBackdropState>` | | Style or replace the backdrop: a fixed full-screen black overlay (`opacity-20`, `dark:opacity-70`) with a fade transition. A `className` on the element wins over the kit's conflicting classes (`<div className="opacity-50" />`). A function gets the kit's classes in `props.className` |
+| `renderBackdrop` | `RenderProp<"div", DialogBackdropState>` | | Style or replace the backdrop: a fixed full-screen black overlay (`z-50`, `opacity-20`, `dark:opacity-70`) with a fade transition. A `className` on the element wins over the kit's conflicting classes (`<div className="opacity-50" />`). A function gets the kit's classes in `props.className` |
 | `render` | `RenderProp<"div", DialogPopupState>` | | The state is `{ open, nested, nestedDialogOpen }` |
 
 Data attributes: the popup and backdrop have `data-open` / `data-closed` and `data-starting-style` / `data-ending-style` during transitions. The popup also has `data-nested` (inside another dialog) and `data-nested-dialog-open` (a dialog inside it is open).
+
+**Default classes.** A `className` replaces the kit's conflicting classes (`cn` merges them), and keeps the rest:
+
+| Element | Kit classes | Notes |
+|---------|-------------|-------|
+| Popup | `fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -mt-8`, the `size` width, `max-w-[calc(100vw-3rem)]`, `transition-all duration-150`, `scale-90 opacity-0` while starting / ending | Sits 2rem above the center (`-mt-8`): add `mt-0` to center it exactly. Leave `translate-*`, `scale-*`, `top-*` / `left-*` and `transition-*` alone, they center it, stack nested dialogs and animate it. No colors, padding, border or radius: add your own |
+| Backdrop (`renderBackdrop`) | `fixed inset-0 z-50 min-h-dvh bg-black opacity-20 dark:opacity-70`, `transition-all duration-150`, `opacity-0` while starting / ending | The opacity is separate from the color. A `bg-slate-900` or `bg-black/50` stays at `opacity-20` (`dark:opacity-70`): set `opacity-*` and `dark:opacity-*` too, e.g. `<div className="bg-slate-900 opacity-50 dark:opacity-80" />` |
 
 **Nested dialogs:** put a `BaseDialog` inside another one's `Popup`. It stacks on top, and the outer popup gets a light overlay while the inner one is open.

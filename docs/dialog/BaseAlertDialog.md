@@ -6,7 +6,7 @@ A Base UI [`Alert Dialog`](https://base-ui.com/react/components/alert-dialog): a
 
 - The popup has `role="alertdialog"`.
 - It is always modal, and outside presses don't close it. Escape and `Close` buttons still do. There are no `modal` or `disablePointerDismissal` props.
-- `Popup`, `Title`, `Description` and `Close` are `BaseDialog`'s parts, so they look the same and take the same props (`size`, `initialFocus`, `renderBackdrop`, …).
+- `Popup`, `Title`, `Description` and `Close` are `BaseDialog`'s parts, so they look the same and take the same props (`size`, `initialFocus`, `renderBackdrop`, …). See [`BaseDialog`'s default classes](BaseDialog.md) for what a `className` overrides.
 
 ```tsx
 import { BaseAlertDialog } from "@omer-x/tailwind-ui-kit/dialog";

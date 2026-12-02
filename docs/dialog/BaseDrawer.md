@@ -64,7 +64,7 @@ Every part (but `Provider`) takes `className` and `render`. `Trigger` and `Close
 | `keepMounted` | `boolean` | `false` | Keeps the popup in the DOM while closed |
 | `backdrop` | `boolean` | `true` | Set to `false` for no backdrop. Nested drawers never render one |
 | `renderBackdrop` | `RenderProp<"div", DrawerBackdropState>` | | Style or replace the backdrop: `BaseDialog`'s black overlay, which also fades as the drawer is swiped away. A `className` on the element wins over the kit's conflicting classes |
-| `renderViewport` | `RenderProp<"div", DrawerViewportState>` | | Style or replace the viewport: a `fixed` full-screen flex box (`pointer-events-none`) that places the popup against its edge and handles the swipes. State: `{ open, nested }` |
+| `renderViewport` | `RenderProp<"div", DrawerViewportState>` | | Style or replace the viewport: a `fixed` full-screen flex box (`z-50`, `pointer-events-none`) that places the popup against its edge and handles the swipes. State: `{ open, nested }` |
 | `virtualKeyboard` | `boolean` | `false` | Keeps focused fields above the on-screen keyboard on mobile and sets `--drawer-keyboard-inset` on the viewport. For bottom drawers with form fields |
 | `render` | `RenderProp<"div", DrawerPopupState>` | | The state is `{ open, nested, expanded, nestedDrawerOpen, nestedDrawerSwiping, swipeDirection, swiping }` |
 
@@ -79,6 +79,14 @@ Data attributes:
 - Indent and indent background: `data-active` / `data-inactive`.
 
 CSS variables: the popup has `--drawer-swipe-movement-x` / `-y`, `--drawer-snap-point-offset`, `--drawer-height`, `--drawer-frontmost-height`, `--nested-drawers` and `--drawer-swipe-strength`. The backdrop and the indent have `--drawer-swipe-progress` (`0` open, `1` swiped away).
+
+**Default classes.** A `className` replaces the kit's conflicting classes (`cn` merges them), and keeps the rest:
+
+| Element | Kit classes | Notes |
+|---------|-------------|-------|
+| Viewport (`renderViewport`) | `pointer-events-none fixed inset-0 z-50 flex`, plus `items-*` / `justify-*` for the edge | Changing `items-*` / `justify-*` moves the popup off its edge |
+| Popup | `pointer-events-auto relative overflow-y-auto overscroll-contain`, the `size` width (`left` / `right`) or `w-full max-h-[calc(100dvh-3rem)]` (`up` / `down`), `h-full max-w-[calc(100vw-3rem)]` (`left` / `right`), a `transform` that follows the swipe and the snap point, `transition-transform duration-450` with an ease-out curve, `select-none` while swiping | Leave `transform`, `translate-*` and `transition-*` alone, they slide it in and make it follow swipes. No colors, padding, border or radius: add your own |
+| Backdrop (`renderBackdrop`) | `BaseDialog`'s backdrop (`fixed inset-0 z-50 bg-black`, …) with `opacity-[calc(0.2*(1-var(--drawer-swipe-progress)))]` and `dark:opacity-[calc(0.7*…)]` | A plain `opacity-50` replaces the calc, so the backdrop stops fading while the drawer is swiped. Keep the swipe progress in your value: `opacity-[calc(0.5*(1-var(--drawer-swipe-progress)))]` |
 
 **Indent effect:** wrap the app in `BaseDrawer.Provider`, put `BaseDrawer.IndentBackground` and then `BaseDrawer.Indent` (around the main UI) inside it, and give both a color:
 
