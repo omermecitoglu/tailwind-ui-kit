@@ -182,6 +182,42 @@ const createItem = (
 );
 
 // `onCreate` offers a "create" option while the text matches no item. The app adds the item and selects it.
+const ScannedFruit = (args: Story["args"]) => {
+  const [value, setValue] = useState<Fruit | null>(null);
+  return (
+    <div className="flex w-64 flex-col gap-2">
+      <BaseCombobox.Root {...args} {...fruitProps} items={fruits} value={value} onValueChange={setValue}>
+        {inputGroup("Fruit")}
+        <BaseCombobox.Popup className={popupStyles} sideOffset={4} renderPositioner={positioner}>
+          <BaseCombobox.List>{renderFruit}</BaseCombobox.List>
+        </BaseCombobox.Popup>
+      </BaseCombobox.Root>
+      {/* Stands in for a barcode scanner: sets the value from code */}
+      <BaseButton onClick={() => setValue(fruits[2])}>Scan a cherry</BaseButton>
+      <BaseButton onClick={() => setValue(null)}>Reset</BaseButton>
+    </div>
+  );
+};
+
+// A controlled `value` set from code updates the input's text, with no `inputValue` of your own
+export const ValueFromCode: Story = {
+  render: args => <ScannedFruit {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("combobox", { name: "Fruit" });
+    await userEvent.click(canvas.getByRole("button", { name: "Scan a cherry" }));
+    await waitFor(() => expect(input).toHaveValue("Cherry"));
+
+    await userEvent.click(canvas.getByRole("button", { name: "Reset" }));
+    await waitFor(() => expect(input).toHaveValue(""));
+
+    // A half-typed query is replaced too
+    await userEvent.type(input, "man");
+    // The open popup hides the rest of the page from the accessibility tree, so find the button by its text
+    await userEvent.click(canvas.getByText("Scan a cherry"));
+    await waitFor(() => expect(input).toHaveValue("Cherry"));
+  },
+};
+
 const CreatableFruits = (args: Story["args"]) => {
   const [items, setItems] = useState(fruits);
   const [value, setValue] = useState<Fruit | null>(null);
