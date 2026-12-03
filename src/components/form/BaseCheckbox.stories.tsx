@@ -126,3 +126,46 @@ export const InsideForm: Story = {
     await waitFor(() => expect(canvas.getByLabelText("submitted")).toHaveTextContent("newsletter=true&terms=false&plan=pro"));
   },
 };
+
+// The story args without `label`, for boxes named from elsewhere
+const { label: _label, ...unlabelledArgs } = meta.args;
+
+const PromoTable = () => (
+  <table>
+    <tbody>
+      {[{ id: "1", name: "Coffee" }, { id: "2", name: "Tea" }].map(item => (
+        <tr key={item.id}>
+          <td>
+            <BaseCheckbox {...unlabelledArgs} name={`promo-${item.id}`} aria-labelledby={`promo-${item.id}-name`} />
+          </td>
+          <td id={`promo-${item.id}-name`}>{item.name}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
+// Without `label`, the box is named from elsewhere (e.g. a table cell) and no `<label>` wraps it (#161)
+export const LabelledByElsewhere: Story = {
+  render: () => <PromoTable />,
+  play: async ({ canvas, userEvent }) => {
+    const box = canvas.getByRole("checkbox", { name: "Tea" });
+    await expect(box.closest("label")).toBeNull();
+    await userEvent.click(box);
+    await expect(box).toHaveAttribute("data-checked");
+  },
+};
+
+export const AriaLabel: Story = {
+  render: () => (
+    <div>
+      <BaseCheckbox {...unlabelledArgs} aria-label="Select all rows" />
+      {/* @ts-expect-error -- a checkbox without `label` needs an `aria-label` or `aria-labelledby` */}
+      <BaseCheckbox {...unlabelledArgs} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByRole("checkbox", { name: "Select all rows" });
+    await expect(box.closest("label")).toBeNull();
+  },
+};

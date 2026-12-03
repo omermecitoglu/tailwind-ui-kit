@@ -12,7 +12,7 @@ export { default as useFormMessages } from "./useFormMessages";
 export { default as useFormSubmission } from "./useFormSubmission";
 export type { FieldConstraintSource, FieldConstraints, FieldState, FieldValidityState } from "./fieldTypes";
 export type { SwitchSize, SwitchState } from "./BaseSwitch";
-export type { CheckboxState } from "./BaseCheckbox";
+export type { BaseCheckboxProps, CheckboxState } from "./BaseCheckbox";
 export type { CheckboxGroupState } from "./BaseCheckboxGroup";
 export type { DisplayedFormMessage, MessageContext, MessageFormatter } from "./FormContext";
 export * as BaseAutocomplete from "./BaseAutocomplete";
