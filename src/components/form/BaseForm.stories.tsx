@@ -85,19 +85,23 @@ const SubmissionStatus = () => {
 };
 
 type ProfileFormProps = {
+  /**
+   * Pass the story's `formatMessage`. Turn it off to see BaseForm's default formatter.
+   */
+  translated?: boolean,
   resetOnSuccess?: boolean,
   onlyDirty?: boolean,
 };
 
 const defaultValues = { name: "alice", role: "viewer" };
 
-const ProfileForm = ({ resetOnSuccess = false, onlyDirty = false }: ProfileFormProps) => {
+const ProfileForm = ({ translated = true, resetOnSuccess = false, onlyDirty = false }: ProfileFormProps) => {
   const [log, setLog] = useState<string[]>([]);
   return (
     <div className="flex w-80 flex-col gap-4">
       <BaseForm
         action={saveProfile}
-        formatMessage={formatMessage}
+        formatMessage={translated ? formatMessage : undefined}
         resetOnSuccess={resetOnSuccess}
         onlyDirty={onlyDirty}
         defaultValues={onlyDirty ? defaultValues : undefined}
@@ -109,7 +113,7 @@ const ProfileForm = ({ resetOnSuccess = false, onlyDirty = false }: ProfileFormP
         <FormAlerts />
         <BaseFormField
           name="name"
-          label="Name (try: taken, down, orphan)"
+          label="Name (try: taken, down, orphan, no kind)"
           schema={z.string().min(2)}
           control={<input className={inputStyles} defaultValue={onlyDirty ? defaultValues.name : undefined} />}
           renderErrors={errorStyles}
@@ -207,6 +211,27 @@ export const FormMessages: Story = {
     await userEvent.type(name, "no kind");
     await userEvent.click(save);
     await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent("Type: Invalid value"));
+  },
+};
+
+// Without `formatMessage`, codes are shown as they are. An error of a field the form doesn't
+// render is prefixed with the field's name.
+export const DefaultFormatter: Story = {
+  args: { translated: false },
+  play: async ({ canvas, userEvent }) => {
+    const { name, save } = getParts(canvas);
+    await userEvent.type(name, "ab");
+    await userEvent.click(save);
+    await expect(await canvas.findByText("too_small")).toBeVisible();
+    await userEvent.clear(name);
+    await userEvent.type(name, "no kind");
+    await userEvent.click(save);
+    await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent("kind: invalid_value"));
+    // The "" key belongs to no field, so there is no name to add
+    await userEvent.clear(name);
+    await userEvent.type(name, "orphan");
+    await userEvent.click(save);
+    await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent(/^passwords_mismatch$/));
   },
 };
 
