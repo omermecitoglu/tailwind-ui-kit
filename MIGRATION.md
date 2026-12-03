@@ -2,6 +2,8 @@
 
 Each breaking change has its own section with before / after code and the reason for it.
 
+**This upgrade comes with a second migration.** `BaseForm` now takes actions of [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) v2, whose result shape changed. Migrate your server actions with [its own guide](https://github.com/omermecitoglu/next-form-actions/blob/main/MIGRATION.md), including code that uses them without `BaseForm` (e.g. `useActionState` in your own components).
+
 - **Mechanical:** a rename or a type change. The compiler points you to every place to fix.
 - **Check manually:** behavior changed. Code still compiles, but may act differently.
 
