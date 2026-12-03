@@ -72,7 +72,7 @@ export const Default: Story = {
     await expect(popup.querySelector("[data-side]")).toHaveAttribute("data-side", "bottom");
     await expect(trigger).toHaveAttribute("data-popup-open");
     // `onOpenChange` gets the DOM event, not Base UI's event details (#55)
-    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event), expect.any(Element));
     // Focus moves to the first tabbable element inside the popup
     await waitFor(() => expect(screen.getByRole("button", { name: "Dismiss" })).toHaveFocus());
 

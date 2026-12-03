@@ -5,8 +5,11 @@ import { type MenuRootSharedProps, splitFilterProps } from "./menuTypes";
 import type { ComponentProps, ReactNode } from "react";
 
 type BaseMenuProps<Payload = unknown> = MenuRootSharedProps & {
-  /** Called with the new state and the DOM event that changed it (none when it was changed from code). */
-  onOpenChange?: (open: boolean, event: Event | undefined) => void,
+  /**
+   * Called with the new state, the DOM event that changed it (none when it was changed from code)
+   * and the trigger that opened or closed it (none when no trigger did).
+   */
+  onOpenChange?: (open: boolean, event: Event | undefined, trigger: Element | undefined) => void,
   /**
    * - `true`: page scroll is locked and the rest of the page ignores the pointer.
    * - `false`: the rest of the page stays usable.
@@ -32,7 +35,7 @@ const BaseMenuRoot = <Payload,>(props: BaseMenuProps<Payload>) => {
     <Menu.Root
       {...otherProps as ComponentProps<typeof Menu.Root<Payload>>}
       handle={handle && toBaseUIHandle(handle) as Menu.Handle<Payload>}
-      onOpenChange={onOpenChange && ((open, details) => onOpenChange(open, details.event))}
+      onOpenChange={onOpenChange && ((open, details) => onOpenChange(open, details.event, details.trigger))}
       onItemHighlighted={onItemHighlighted && ((item, details) => (
         onItemHighlighted(item, { reason: details.reason, label: details.label })
       ))}

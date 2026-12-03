@@ -52,11 +52,11 @@ export const Default: Story = {
     await expect(dialog).toHaveAccessibleDescription("This can't be undone.");
     await expect(screen.getByTestId("backdrop")).toBeInTheDocument();
     // `onOpenChange` gets the DOM event, not Base UI's event details (#55)
-    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event), expect.any(Element));
 
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await closeDialog();
-    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.any(Event), expect.any(Element));
   },
 };
 
@@ -163,6 +163,41 @@ export const Controlled: Story = {
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     await closeDialog();
     await expect(canvas.getByTestId("state")).toHaveTextContent("closed");
+  },
+};
+
+// Several triggers on a controlled dialog: `onOpenChange` tells which one opened it (#141)
+const ControlledTriggersDemo = () => {
+  const [open, setOpen] = useState(false);
+  const [triggerId, setTriggerId] = useState<string | null>(null);
+  return (
+    <BaseDialog.Root
+      open={open}
+      triggerId={triggerId}
+      onOpenChange={(nextOpen, _event, trigger) => {
+        setOpen(nextOpen);
+        setTriggerId(trigger?.id ?? null);
+      }}
+    >
+      <BaseDialog.Trigger id="edit-alpha" render={<Button />}>Edit Alpha</BaseDialog.Trigger>
+      <BaseDialog.Trigger id="edit-beta" render={<Button />}>Edit Beta</BaseDialog.Trigger>
+      <BaseDialog.Popup className={popupStyles}>
+        <BaseDialog.Title>{`Editing ${triggerId === "edit-beta" ? "Beta" : "Alpha"}`}</BaseDialog.Title>
+        <BaseDialog.Close render={<Button />}>Close</BaseDialog.Close>
+      </BaseDialog.Popup>
+    </BaseDialog.Root>
+  );
+};
+
+export const ControlledTriggers: Story = {
+  render: () => <ControlledTriggersDemo />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Edit Beta" }));
+    await screen.findByRole("dialog", { name: "Editing Beta" });
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await closeDialog();
+    await userEvent.click(canvas.getByRole("button", { name: "Edit Alpha" }));
+    await screen.findByRole("dialog", { name: "Editing Alpha" });
   },
 };
 

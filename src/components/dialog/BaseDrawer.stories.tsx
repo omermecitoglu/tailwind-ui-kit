@@ -58,11 +58,11 @@ export const Default: Story = {
     await expect(drawer).toHaveClass("w-full");
     await expect(screen.getByTestId("backdrop")).toBeInTheDocument();
     // `onOpenChange` gets the DOM event, not Base UI's event details (#55)
-    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event), expect.any(Element));
 
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     await closeDrawer();
-    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.any(Event), expect.any(Element));
   },
 };
 

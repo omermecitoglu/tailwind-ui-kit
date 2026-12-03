@@ -51,11 +51,11 @@ export const Default: Story = {
     const dialog = await screen.findByRole("alertdialog", { name: "Discard draft?" });
     await expect(dialog).toHaveAccessibleDescription("You can't undo this action.");
     await expect(dialog).toHaveClass("w-80");
-    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event), expect.any(Element));
 
     await userEvent.click(screen.getByRole("button", { name: "Discard" }));
     await closeAlertDialog();
-    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.any(Event), expect.any(Element));
   },
 };
 
