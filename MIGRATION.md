@@ -253,7 +253,7 @@ The dialog entry point now wraps every part, so apps no longer import `@base-ui/
 ```
 
 - `Dialog.createHandle()` becomes `createDialogHandle()`. Its `open()` no longer needs an argument.
-- `onOpenChange` gets the DOM event instead of Base UI's event details.
+- `onOpenChange` gets the DOM event instead of Base UI's event details, and the trigger element as a third argument (`eventDetails.trigger` before). A controlled dialog with several triggers reads `trigger.id` from it.
 - Portal props (`container`, `keepMounted`) move to `BaseDialog.Popup`. Style the backdrop with its `renderBackdrop` prop, or turn it off with `backdrop={false}`.
 
 **Why:** apps had to import Base UI to build a dialog, which tied them to it.

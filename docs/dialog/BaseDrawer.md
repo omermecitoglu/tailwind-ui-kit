@@ -41,7 +41,7 @@ Every part (but `Provider`) takes `className` and `render`. `Trigger` and `Close
 |------|------|---------|-------------|
 | `swipeDirection` | `"down" \| "up" \| "left" \| "right"` | `"down"` | The swipe that dismisses the drawer. It also picks the edge the drawer sits on (`"down"` is a bottom sheet) |
 | `open` / `defaultOpen` | `boolean` | `false` | Controlled / initial open state |
-| `onOpenChange` | `(open, event) => void` | | Called with the new state and the DOM event that changed it (`undefined` when changed from code) |
+| `onOpenChange` | `(open, event, trigger) => void` | | Called with the new state, the DOM event that changed it (`undefined` when changed from code) and the trigger element it was opened from (`undefined` when no trigger opened it). Use `trigger.id` to set a controlled `triggerId` |
 | `onOpenChangeComplete` | `(open) => void` | | Called after the open or close transition ends |
 | `modal` | `boolean \| "trap-focus"` | `true` | `true` traps focus, locks page scroll and blocks outside pointer input. `"trap-focus"` only traps focus. `false` leaves the page usable |
 | `disablePointerDismissal` | `boolean` | `false` | Keeps the drawer open on outside presses (and, when not modal, when focus leaves it) |

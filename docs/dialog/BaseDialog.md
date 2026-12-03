@@ -35,13 +35,35 @@ Every part takes `className` and `render`. `Trigger` and `Close` also take `nati
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `open` / `defaultOpen` | `boolean` | `false` | Controlled / initial open state |
-| `onOpenChange` | `(open, event) => void` | | Called with the new state and the DOM event that changed it (`undefined` when changed from code) |
+| `onOpenChange` | `(open, event, trigger) => void` | | Called with the new state, the DOM event that changed it (`undefined` when changed from code) and the trigger element it was opened from (`undefined` when no trigger opened it). Use `trigger.id` to set a controlled `triggerId` |
 | `onOpenChangeComplete` | `(open) => void` | | Called after the open or close transition ends |
 | `modal` | `boolean \| "trap-focus"` | `true` | `true` traps focus, locks page scroll and blocks outside pointer input. `"trap-focus"` only traps focus. `false` leaves the page usable |
 | `disablePointerDismissal` | `boolean` | `false` | Keeps the dialog open on outside presses |
 | `handle` | `DialogHandle<Payload>` | | Connects triggers outside the dialog and opens it from code (see below) |
 | `triggerId` / `defaultTriggerId` | `string \| null` | | The trigger a controlled / initially open dialog belongs to |
 | `children` | `ReactNode \| ({ payload }) => ReactNode` | | The parts, or a function that gets the payload of the trigger that opened the dialog |
+
+**Several triggers on a controlled dialog.** Keep the trigger's id with the open state, from `onOpenChange`'s third argument:
+
+```tsx
+const [open, setOpen] = useState(false);
+const [triggerId, setTriggerId] = useState<string | null>(null);
+
+<BaseDialog.Root
+  open={open}
+  triggerId={triggerId}
+  onOpenChange={(open, event, trigger) => {
+    setOpen(open);
+    setTriggerId(trigger?.id ?? null);
+  }}
+>
+  <BaseDialog.Trigger id="edit-alpha">Edit Alpha</BaseDialog.Trigger>
+  <BaseDialog.Trigger id="edit-beta">Edit Beta</BaseDialog.Trigger>
+  …
+</BaseDialog.Root>
+```
+
+For triggers elsewhere on the page, or to pass each one's data to the dialog, use a `handle` and `payload` instead.
 
 `BaseDialog.Popup` props:
 
