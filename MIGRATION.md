@@ -10,6 +10,7 @@ Each breaking change has its own section with before / after code and the reason
 **The "check manually" changes**, all in one list, since the compiler won't point you to them:
 
 - [ ] [Submit buttons get the full pending state while their form submits](#submit-buttons-get-the-full-pending-state-while-their-form-submits-check-manually-5)
+- [ ] [`sm` and `xs` buttons are smaller](#sm-and-xs-buttons-are-smaller-check-manually-181)
 - [ ] [`Pagination`: new markup](#pagination-new-markup-check-manually-16)
 - [ ] [Dialogs and drawers stack at `z-50`, toasts at `z-60`](#dialogs-and-drawers-stack-at-z-50-toasts-at-z-60-check-manually-130)
 - [ ] [Toasts stack by themselves: drop your own animation classes](#toasts-stack-by-themselves-drop-your-own-animation-classes-check-manually-132)
@@ -309,6 +310,19 @@ The props are now a union (text button / `iconOnly` button), so a wrapper typed 
 - type Props = Omit<ComponentProps<typeof Button>, "variant">;
 + type Props = DistributiveOmit<ComponentProps<typeof Button>, "variant">;
 ```
+
+### `sm` and `xs` buttons are smaller (check manually, #181)
+
+The two small sizes of `BaseButton` and `BaseToggle` shrink. `lg`, `md` and the font sizes stay the same:
+
+| size | before | after |
+|---|---|---|
+| `sm` | `h-9 gap-2 px-3` (36px) | `h-8 gap-1.5 px-3` (32px) |
+| `xs` | `h-8 gap-2 px-2.5` (32px) | `h-6 gap-1 px-2` (24px) |
+
+Check places where a `sm` or `xs` button has to line up with something of a fixed height, such as an input next to it in a toolbar. Check icons inside `xs` buttons too: the button stays 24px tall, so an icon taller than that sticks out of it. To keep the old look in one place, give the button its old height in `className` (e.g. `h-9` for `sm`).
+
+**Why:** `sm` and `xs` were too big for dense tables and toolbars. Icon-only `xs` buttons in table rows made those rows taller than the others.
 
 ## Page
 
