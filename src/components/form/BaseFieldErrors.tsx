@@ -22,7 +22,7 @@ const BaseFieldErrors = ({ render, className }: BaseFieldErrorsProps) => {
   if (!field) return null;
   return (
     <>
-      <ClientSideError schema={field.schema} render={render} className={className} />
+      <ClientSideError constraints={field.constraints} render={render} className={className} />
       <ServerSideError name={field.name} render={render} className={className} />
     </>
   );

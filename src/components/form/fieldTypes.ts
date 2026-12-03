@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import type { ZodType } from "zod";
 
 export type FieldState = {
   disabled: boolean,
@@ -14,6 +15,20 @@ export type FieldState = {
 
 /** The native constraints read from the field's schema. */
 export type FieldConstraints = Pick<ComponentProps<"input">, "type" | "required" | "minLength" | "maxLength" | "min" | "max">;
+
+/**
+ * Where a field gets its constraints: a Zod `schema`, or `constraints` already read from one with
+ * `getFieldConstraints`. A schema can't be passed from a server component, plain constraints can.
+ */
+export type FieldConstraintSource = {
+  /** Source of the field's HTML constraints. */
+  schema: ZodType,
+  constraints?: never,
+} | {
+  schema?: never,
+  /** The field's HTML constraints, e.g. `getFieldConstraints(schema)` run in a server component. */
+  constraints: FieldConstraints,
+};
 
 /** What `BaseField.Validity` passes to its `children`. */
 export type FieldValidityState = {

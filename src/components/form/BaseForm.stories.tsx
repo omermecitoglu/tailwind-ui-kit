@@ -5,6 +5,7 @@ import { z } from "zod";
 import BaseButton from "../button/BaseButton";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
+import getFieldConstraints from "./getFieldConstraints";
 import useFormMessages from "./useFormMessages";
 import useFormSubmission from "./useFormSubmission";
 import type { MessageFormatter } from "./FormContext";
@@ -295,5 +296,31 @@ export const Nested: Story = {
     await waitFor(() => expect(canvas.getByLabelText("submitted")).toHaveTextContent("inner"));
     await userEvent.click(canvas.getByRole("button", { name: "Outer" }));
     await waitFor(() => expect(canvas.getByLabelText("submitted")).toHaveTextContent(/^inner,outer onSubmit,outer$/));
+  },
+};
+
+// What a server component passes: plain constraints read from the schema there, since a Zod schema
+// can't be serialized to a client component (#146)
+const serverConstraints = getFieldConstraints(z.string().min(2));
+
+export const PlainConstraints: Story = {
+  render: () => (
+    <BaseForm action={saveProfile} formatMessage={formatMessage} className="flex w-80 flex-col gap-3">
+      <BaseFormField
+        name="name"
+        label="Name"
+        constraints={serverConstraints}
+        control={<input className={inputStyles} />}
+        renderErrors={errorStyles}
+      />
+      <BaseButton type="submit">Save</BaseButton>
+    </BaseForm>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const name = canvas.getByRole("textbox");
+    await expect(name).toHaveAttribute("minlength", "2");
+    await expect(name).toBeRequired();
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await expect(await canvas.findByText("This field is required")).toBeVisible();
   },
 };
