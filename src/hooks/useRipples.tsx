@@ -13,6 +13,9 @@ export function useRipples() {
     const pending = timeouts.current;
     return () => {
       pending.forEach(clearTimeout);
+      pending.clear();
+      // Their removal was just cancelled: drop them too, or a page hidden by <Activity> shows them again
+      setRipples([]);
     };
   }, []);
 
