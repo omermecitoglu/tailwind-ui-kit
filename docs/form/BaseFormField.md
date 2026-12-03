@@ -76,4 +76,36 @@ const constraints = getFieldConstraints(ProductSchema.shape.stock);
 
 Function props of the control itself (`itemToStringLabel`, an `onValueChange`, …) can't cross either: put that field in your own `"use client"` component.
 
+**A themed field that works on both sides.** Your app's field wrapper can keep taking `schema` and a `children` function. Leave out `"use client"`, and read the constraints and call the function inside it: neither crosses into a client component, so the same wrapper works in server and client components.
+
+```tsx
+// src/components/FormField.tsx (no "use client")
+import { BaseFormField, type FieldConstraints, getFieldConstraints } from "@omer-x/tailwind-ui-kit/form";
+import type { ComponentProps, ReactNode } from "react";
+import type { ZodType } from "zod";
+
+type FormFieldProps = Omit<ComponentProps<typeof BaseFormField>, "schema" | "constraints" | "children"> & {
+  schema: ZodType,
+  children?: ReactNode | ((constraints: FieldConstraints) => ReactNode),
+};
+
+const FormField = ({ schema, children, ...props }: FormFieldProps) => {
+  const constraints = getFieldConstraints(schema);
+  return (
+    <BaseFormField {...props} constraints={constraints} renderErrors={<p className="text-sm text-red-600" />}>
+      {typeof children === "function" ? children(constraints) : children}
+    </BaseFormField>
+  );
+};
+
+export default FormField;
+```
+
+```tsx
+// in a server or a client component
+<FormField name="stock" label="Stock" schema={ProductSchema.shape.stock}>
+  {constraints => <NumberField min={Number(constraints.min)} required={constraints.required} />}
+</FormField>
+```
+
 The browser can check only the rules that map to HTML attributes (`required`, `minLength`, `maxLength`, `min`, `max`, …). Refinements, transforms, cross-field rules and async checks such as "username taken" only run on the server, and come back as `fieldErrors`. Users can also bypass browser checks, so **the server action must always validate the full schema**. The client constraints only give earlier feedback.

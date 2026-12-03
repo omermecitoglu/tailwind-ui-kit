@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { expect, screen, waitFor } from "storybook/test";
-import { z } from "zod";
+import { type ZodType, z } from "zod";
 import BaseButton from "../button/BaseButton";
 import BaseForm, { type BaseFormProps } from "./BaseForm";
 import BaseFormField from "./BaseFormField";
@@ -9,6 +9,7 @@ import getFieldConstraints from "./getFieldConstraints";
 import useFormMessages from "./useFormMessages";
 import useFormSubmission from "./useFormSubmission";
 import type { MessageFormatter } from "./FormContext";
+import type { FieldConstraints } from "./fieldTypes";
 import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -351,5 +352,42 @@ export const ThemedWrapper: Story = {
     await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "alice");
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(canvas.getByRole("status", { name: "sent" })).toHaveTextContent("name"));
+  },
+};
+
+// An app's themed field with no directive: it reads the constraints and calls a `children` function itself,
+// so neither the schema nor the function crosses into a client component (#153)
+type SchemaFieldProps = Omit<ComponentProps<typeof BaseFormField>, "schema" | "constraints" | "children"> & {
+  schema: ZodType,
+  children?: ReactNode | ((constraints: FieldConstraints) => ReactNode),
+};
+
+const SchemaField = ({ schema, children, ...props }: SchemaFieldProps) => {
+  const constraints = getFieldConstraints(schema);
+  return (
+    <BaseFormField {...props} constraints={constraints} renderErrors={errorStyles}>
+      {typeof children === "function" ? children(constraints) : children}
+    </BaseFormField>
+  );
+};
+
+export const SchemaWrapper: Story = {
+  render: () => (
+    <BaseForm action={saveProfile} formatMessage={formatMessage} className="flex w-80 flex-col gap-3">
+      <SchemaField name="name" label="Name" schema={z.string().min(2)} control={<input className={inputStyles} />} />
+      <SchemaField name="role" label="Role" schema={z.string().min(1)}>
+        {constraints => (
+          <select name="role" required={constraints.required} className={inputStyles}>
+            <option value="">Pick one</option>
+            <option value="viewer">Viewer</option>
+          </select>
+        )}
+      </SchemaField>
+      <BaseButton type="submit">Save</BaseButton>
+    </BaseForm>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveAttribute("minlength", "2");
+    await expect(canvas.getByRole("combobox")).toBeRequired();
   },
 };
