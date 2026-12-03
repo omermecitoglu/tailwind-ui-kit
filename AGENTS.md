@@ -2,7 +2,7 @@
 
 > **Responsibility Notice:** The responsibility of this file belongs to the agent. The agent should update this file with every new piece of information it learns in the development process by incrementing the "Revision" number. Keep in mind that project-specific instructions cannot take any place in this file because it is portable and may be copied directly to other projects. Always put project-specific rules in `./ai/*.md`.
 
-**Revision:** 9
+**Revision:** 10
 
 ## Token Budget & Collaboration
 
@@ -106,12 +106,17 @@ All commits made or assisted by AI agents must include a co-author trailer match
 - **Gemini**: `Co-authored-by: Gemini <gemini@google.com>`
 - **ChatGPT / OpenAI**: `Co-authored-by: ChatGPT <chatgpt@openai.com>`
 
+If the agent works through a GitHub bot account with `gh`, the commit must also include a co-author trailer for that bot account, using its GitHub noreply address (`<user-id>+<login>@users.noreply.github.com`). For the Lord Pullington bot:
+
+- **lord-pullington[bot]**: `Co-authored-by: lord-pullington[bot] <352667126+lord-pullington[bot]@users.noreply.github.com>`
+
 Example:
 
 ```
 feat: add product name suggestion page
 
 Co-authored-by: Claude <noreply@anthropic.com>
+Co-authored-by: lord-pullington[bot] <352667126+lord-pullington[bot]@users.noreply.github.com>
 ```
 
 ### Issue Linking
