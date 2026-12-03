@@ -203,7 +203,7 @@ export const Submenu: Story = {
     await waitFor(() => expect(screen.getByRole("menuitem", { name: "New" })).toHaveAttribute("data-highlighted"));
     await userEvent.keyboard("{ArrowDown}");
     const share = screen.getByRole("menuitem", { name: "Share" });
-    await expect(share).toHaveAttribute("data-highlighted");
+    await waitFor(() => expect(share).toHaveAttribute("data-highlighted"));
 
     // The arrow key towards the submenu opens it and highlights its first item
     await userEvent.keyboard("{ArrowRight}");
@@ -213,7 +213,7 @@ export const Submenu: Story = {
 
     // Choosing an item in the submenu closes the whole menu
     await userEvent.keyboard("{ArrowDown}");
-    await expect(screen.getByRole("menuitem", { name: "Copy link" })).toHaveAttribute("data-highlighted");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Copy link" })).toHaveAttribute("data-highlighted"));
     await userEvent.keyboard("{Enter}");
     await closeMenu();
   },
