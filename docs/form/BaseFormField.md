@@ -17,6 +17,8 @@ A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label,
 | `renderErrors` | `RenderProp<"div", FieldState>` | Style client-side and server-side error messages. Each error is its own element |
 | `className` | `string` | Classes for the field root (a flex column by default) |
 
+`control` must be a single `<input>`. Every JSX element has the same type, so TypeScript can't reject a select or a switch there; it breaks at runtime. Put other controls in `children`.
+
 Error texts come from `BaseForm`'s `formatMessage`. Render functions get `FieldState`: `{ disabled, touched, dirty, valid, filled, focused }` (`valid` is `null` until the field is validated).
 
 ```tsx

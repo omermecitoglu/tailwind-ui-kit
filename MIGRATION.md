@@ -315,6 +315,26 @@ The `control` you pass is rendered as Base UI's field control, so it now gets `a
 
 **Why:** the control was a plain `<input>` that Base UI's form didn't know about, and the form turns off the browser's own validation.
 
+### `control` is a single `<input>`: other controls move to `children` (check manually, #139)
+
+`BaseFormField`'s `control` used to take any component. Now it is rendered as `BaseField.Control`, a single `<input>`. A select, combobox, autocomplete, switch, radio group, slider or custom control still type-checks in `control`, because every JSX element has the same type, but it breaks at runtime. Move it to `children`:
+
+```diff
+- <BaseFormField name="status" label="Status" schema={ProductSchema.shape.status} control={<StatusSelect />} />
++ <BaseFormField name="status" label="Status" schema={ProductSchema.shape.status}>
++   {constraints => <StatusSelect required={constraints.required} />}
++ </BaseFormField>
+```
+
+A themed `<input>` stays in `control`. If you wrapped it in Base UI's `Field.Control`, drop the wrapper: `control` is rendered as the field control already.
+
+```diff
+- control={<Field.Control defaultValue={product.name} render={<Input />} />}
++ control={<Input defaultValue={product.name} />}
+```
+
+**Why:** `control` is rendered as Base UI's `Field.Control`, an `<input>`, so the form can validate it (#65). Other controls register with the field on their own.
+
 ### Fields in server components take `constraints`, not `schema` (check manually, #146)
 
 `BaseFormField` and `BaseField.Root` are client components now, and they used to read the schema on the server. A Zod schema can't be passed from a server component to a client component, so a form rendered in a server component fails at runtime with "Only plain objects, and a few built-ins, can be passed to Client Components". It still type-checks. In a server component, read the constraints there and pass the plain object:
