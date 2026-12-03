@@ -36,7 +36,7 @@ The popup is placed below the trigger and centered by default (`side="bottom"`, 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `open` / `defaultOpen` | `boolean` | `false` | Controlled / initial open state |
-| `onOpenChange` | `(open, event) => void` | | Called with the new state and the DOM event that changed it (`undefined` when changed from code) |
+| `onOpenChange` | `(open, event, trigger) => void` | | Called with the new state, the DOM event that changed it (`undefined` when changed from code) and the trigger element it was opened from (`undefined` when no trigger opened it). Use `trigger.id` to set a controlled `triggerId` |
 | `onOpenChangeComplete` | `(open) => void` | | Called after the open or close transition ends |
 | `modal` | `boolean` | `true` | Locks page scroll and blocks outside pointer input while open. Menus opened by hover never are |
 | `disabled` | `boolean` | `false` | |

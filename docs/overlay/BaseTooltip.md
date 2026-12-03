@@ -32,7 +32,7 @@ The parts use dot notation, which works in server components too. Function props
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `open` / `defaultOpen` | `boolean` | `false` | Controlled / initial open state |
-| `onOpenChange` | `(open, event) => void` | | Called with the new state and the DOM event that changed it (`undefined` when changed from code) |
+| `onOpenChange` | `(open, event, trigger) => void` | | Called with the new state, the DOM event that changed it (`undefined` when changed from code) and the trigger element it was opened from (`undefined` when no trigger opened it). Use `trigger.id` to set a controlled `triggerId` |
 | `onOpenChangeComplete` | `(open) => void` | | Called after the open or close transition ends |
 | `disableHoverablePopup` | `boolean` | `false` | Closes the tooltip as soon as the pointer leaves the trigger, even onto the popup |
 | `trackCursorAxis` | `"none" \| "x" \| "y" \| "both"` | `"none"` | Makes the popup follow the pointer along this axis |
