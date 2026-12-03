@@ -40,8 +40,8 @@ The third argument, `context`, is `{ field }` only for a server field error whos
 
 ```tsx
 formatMessage={(code, params, context) => {
-  const text = t(code, params as Record<string, string>);
-  return context?.field ? `${t(`fields.${context.field}`)}: ${text}` : text;
+  const text = t(code as Parameters<typeof t>[0], params as Record<string, string>);
+  return context?.field ? `${t(`fields.${context.field}` as Parameters<typeof t>[0])}: ${text}` : text;
 }}
 ```
 
@@ -55,11 +55,22 @@ import { useTranslations } from "next-intl";
 
 const Form = <Data,>(props: BaseFormProps<Data>) => {
   const t = useTranslations("Form");
-  return <BaseForm {...props} formatMessage={(code, params) => t(code, params as Record<string, string>)} />;
+  return (
+    <BaseForm
+      {...props}
+      formatMessage={(code, params) => {
+        // Codes come from the server at runtime, so they are plain strings
+        const key = code as Parameters<typeof t>[0];
+        return t.has(key) ? t(key, params as Record<string, string>) : code;
+      }}
+    />
+  );
 };
 
 export default Form;
 ```
+
+The cast is needed when your app types its messages (next-intl's `AppConfig`): `t` and `t.has` then accept only known keys, and a `string` code fails with TS2345. `t.has` shows the code itself when no message exists, instead of letting next-intl log an error for a code you haven't translated yet.
 
 ```json
 {
@@ -99,7 +110,11 @@ const Form = <Data,>({ messages, ...props }: FormProps<Data>) => {
   return (
     <BaseForm
       {...props}
-      formatMessage={(code, params) => messages?.[code] ?? (t.has(code) ? t(code, params as Record<string, string>) : code)}
+      formatMessage={(code, params) => {
+        if (messages?.[code]) return messages[code];
+        const key = code as Parameters<typeof t>[0];
+        return t.has(key) ? t(key, params as Record<string, string>) : code;
+      }}
     />
   );
 };

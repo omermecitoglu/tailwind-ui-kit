@@ -382,8 +382,10 @@ npm install @omer-x/next-form-actions@^2.0.0-alpha.2
   "use client";
 + const t = useTranslations("Form");
 - <BaseForm {...props} messages={messages} />
-+ <BaseForm {...props} formatMessage={(code, params) => t(code, params)} />
++ <BaseForm {...props} formatMessage={(code, params) => t(code as Parameters<typeof t>[0], params as Record<string, string>)} />
 ```
+
+The cast is needed when your app types its next-intl messages (`AppConfig`): `t` then accepts only known keys, not a `string` code. See [BaseForm](docs/form/BaseForm.md) for a version that falls back to the code when no message exists.
 
 ```diff
   <BaseFormField
