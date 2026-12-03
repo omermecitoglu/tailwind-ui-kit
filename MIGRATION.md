@@ -2,10 +2,24 @@
 
 Each breaking change has its own section with before / after code and the reason for it.
 
-**This upgrade comes with a second migration.** `BaseForm` now takes actions of [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) v2, whose result shape changed. Migrate your server actions with [its own guide](https://github.com/omermecitoglu/next-form-actions/blob/main/MIGRATION.md), including code that uses them without `BaseForm` (e.g. `useActionState` in your own components).
-
 - **Mechanical:** a rename or a type change. The compiler points you to every place to fix.
 - **Check manually:** behavior changed. Code still compiles, but may act differently.
+
+**This upgrade comes with a second migration.** `BaseForm` now takes actions of [`@omer-x/next-form-actions`](https://github.com/omermecitoglu/next-form-actions) v2, whose result shape changed. Migrate your server actions with [its own guide](https://github.com/omermecitoglu/next-form-actions/blob/main/MIGRATION.md), including code that uses them without `BaseForm` (e.g. `useActionState` in your own components).
+
+**The "check manually" changes**, all in one list, since the compiler won't point you to them:
+
+- [ ] [Submit buttons get the full pending state while their form submits](#submit-buttons-get-the-full-pending-state-while-their-form-submits-check-manually-5)
+- [ ] [`Pagination`: new markup](#pagination-new-markup-check-manually-16)
+- [ ] [Dialogs and drawers stack at `z-50`, toasts at `z-60`](#dialogs-and-drawers-stack-at-z-50-toasts-at-z-60-check-manually-130)
+- [ ] [Toasts stack by themselves: drop your own animation classes](#toasts-stack-by-themselves-drop-your-own-animation-classes-check-manually-132)
+- [ ] [Fields are validated in the browser](#fields-are-validated-in-the-browser-check-manually-65)
+- [ ] [`control` is a single `<input>`: other controls move to `children`](#control-is-a-single-input-other-controls-move-to-children-check-manually-139)
+- [ ] [Fields in server components take `constraints`, not `schema`](#fields-in-server-components-take-constraints-not-schema-check-manually-146)
+- [ ] [`onStateChange` is replaced by `onResult`](#onstatechange-is-replaced-by-onresult-check-manually-62)
+- [ ] [Forms no longer reset after submit](#forms-no-longer-reset-after-submit-check-manually-4)
+- [ ] [`onlyDirty` sends cleared fields as empty values](#onlydirty-sends-cleared-fields-as-empty-values-check-manually-17)
+- [ ] [String format schemas make a field required](#string-format-schemas-make-a-field-required-check-manually-119)
 
 ## Setup
 
