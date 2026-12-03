@@ -315,6 +315,21 @@ The `control` you pass is rendered as Base UI's field control, so it now gets `a
 
 **Why:** the control was a plain `<input>` that Base UI's form didn't know about, and the form turns off the browser's own validation.
 
+### Fields in server components take `constraints`, not `schema` (check manually, #146)
+
+`BaseFormField` and `BaseField.Root` are client components now, and they used to read the schema on the server. A Zod schema can't be passed from a server component to a client component, so a form rendered in a server component fails at runtime with "Only plain objects, and a few built-ins, can be passed to Client Components". It still type-checks. In a server component, read the constraints there and pass the plain object:
+
+```diff
++ import { getFieldConstraints } from "@omer-x/tailwind-ui-kit/form";
+
+- <BaseFormField name="name" label="Name" schema={ProductSchema.shape.name} control={<Input />} />
++ <BaseFormField name="name" label="Name" constraints={getFieldConstraints(ProductSchema.shape.name)} control={<Input />} />
+```
+
+In client components, `schema` keeps working.
+
+**Why:** every kit component is a client component, and only plain data can cross into one.
+
 ### `BaseForm` takes a `@omer-x/next-form-actions` v2 action (mechanical, #10)
 
 The action now returns the typed `FormActionState` of `@omer-x/next-form-actions` v2 instead of a flat `Record<string, string>`. Install it, and migrate your actions with [its own guide](https://github.com/omermecitoglu/next-form-actions/blob/main/MIGRATION.md).
