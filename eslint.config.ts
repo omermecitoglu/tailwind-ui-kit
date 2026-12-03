@@ -1,4 +1,5 @@
 import omer from "@omer-x/eslint-config";
+import storybook from "eslint-plugin-storybook";
 
 export default [
   ...omer,
@@ -22,4 +23,5 @@ export default [
   {
     ignores: ["dist", "storybook-static"],
   },
+  ...storybook.configs["flat/recommended"],
 ];
