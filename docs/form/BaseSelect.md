@@ -49,7 +49,7 @@ The parts are reached with dot notation, which works in server components too. F
 
 Every part takes `className` and a `render` prop. Render functions get the part's state (`SelectTriggerState`, `SelectItemState`, `SelectPopupState`, …), which is also set as data attributes: `data-open`, `data-popup-side`, `data-placeholder`, `data-selected`, `data-highlighted`, `data-side`, `data-align`, `data-starting-style`, … The trigger and `.Label` also carry the field's state (`data-invalid`, `data-dirty`, `data-touched`, `data-filled`, `data-focused`).
 
-`BaseSelect.Root` props:
+`BaseSelect.Root` props. Their type is exported as `BaseSelectProps<Value, Multiple>`, for your themed wrapper's props:
 
 | Prop | Type | Description |
 |------|------|-------------|

@@ -41,11 +41,10 @@ It is a function, so it can't be passed from a server component. Set it once in 
 ```tsx
 // src/components/Form.tsx
 "use client";
-import { BaseForm } from "@omer-x/tailwind-ui-kit/form";
+import { BaseForm, type BaseFormProps } from "@omer-x/tailwind-ui-kit/form";
 import { useTranslations } from "next-intl";
-import type { ComponentProps } from "react";
 
-const Form = <Data,>(props: ComponentProps<typeof BaseForm<Data>>) => {
+const Form = <Data,>(props: BaseFormProps<Data>) => {
   const t = useTranslations("Form");
   return <BaseForm {...props} formatMessage={(code, params) => t(code, params as Record<string, string>)} />;
 };
@@ -65,16 +64,23 @@ export default Form;
 }
 ```
 
+**Typing a wrapper.** Use `BaseFormProps<Data>`, not `ComponentProps<typeof BaseForm<Data>>`: TypeScript can't infer `Data` from `action` through `ComponentProps`, so `onResult`'s `result.data` would be `unknown`. A bound action has the same problem when it's written inline: `action={createProduct.bind(null, locale)}` on a generic wrapper infers `Data = unknown`, because `bind` is a generic call itself. Assign it to a `const` first:
+
+```tsx
+const createProductInLocale = createProduct.bind(null, locale);
+
+<Form action={createProductInLocale} onResult={result => result.status === "success" && router.push(`/products/${result.data.id}`)}>
+```
+
 **Per-form texts.** When the same code needs a different text in each form (`update_failed` on the profile form vs. the billing form), have your wrapper take a `messages` map instead, optionally falling back to the global namespace. A plain object, unlike `formatMessage`, can be passed from a server component, so each page can load its own texts:
 
 ```tsx
 // src/components/Form.tsx
 "use client";
-import { BaseForm } from "@omer-x/tailwind-ui-kit/form";
+import { BaseForm, type BaseFormProps } from "@omer-x/tailwind-ui-kit/form";
 import { useTranslations } from "next-intl";
-import type { ComponentProps } from "react";
 
-type FormProps<Data> = Omit<ComponentProps<typeof BaseForm<Data>>, "formatMessage"> & {
+type FormProps<Data> = Omit<BaseFormProps<Data>, "formatMessage"> & {
   /** Texts for this form only, by code. Codes it doesn't list fall back to the "Form" namespace. */
   messages?: Record<string, string>,
 };
