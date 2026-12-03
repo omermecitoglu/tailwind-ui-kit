@@ -5,6 +5,7 @@ import BaseButton from "../button/BaseButton";
 import BaseForm from "./BaseForm";
 import BaseFormField from "./BaseFormField";
 import * as BaseNumberField from "./BaseNumberField";
+import getFieldConstraints from "./getFieldConstraints";
 import type { FormAction, FormActionState } from "@omer-x/next-form-actions";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -289,5 +290,45 @@ export const InForm: Story = {
     await expect(input).toHaveValue("12");
     await userEvent.click(save);
     await waitFor(() => expect(sent).toHaveTextContent("guests=12"));
+  },
+};
+
+// What a server component renders: the constraints are read up front, so `children` is a plain element (#140)
+const guestsConstraints = getFieldConstraints(guestsSchema);
+
+const ServerStyleGuestsForm = () => {
+  const [sent, setSent] = useState<string>();
+  return (
+    <BaseForm
+      action={saveGuests}
+      onResult={result => setSent(result.status === "success" ? result.data.sent : result.status)}
+      className="flex w-72 flex-col gap-3"
+    >
+      <BaseFormField name="guests" label="Guests" constraints={guestsConstraints}>
+        <BaseNumberField.Root
+          defaultValue={1}
+          min={Number(guestsConstraints.min)}
+          max={Number(guestsConstraints.max)}
+          required={guestsConstraints.required}
+          className={rootStyles}
+          groupClassName={groupStyles}
+          inputClassName={inputStyles}
+        />
+      </BaseFormField>
+      <BaseButton type="submit" className="bg-neutral-200">Save</BaseButton>
+      <output aria-label="sent">{sent}</output>
+    </BaseForm>
+  );
+};
+
+export const InFormWithConstraints: Story = {
+  render: () => <ServerStyleGuestsForm />,
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("textbox", { name: "Guests" });
+    input.focus();
+    await userEvent.keyboard("{End}");
+    await expect(input).toHaveValue("12");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(canvas.getByRole("status", { name: "sent" })).toHaveTextContent("guests=12"));
   },
 };

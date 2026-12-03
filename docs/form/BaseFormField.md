@@ -11,7 +11,7 @@ A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label,
 | `constraints` | `FieldConstraints` | The HTML constraints, read from a schema with `getFieldConstraints`. Pass either `schema` or `constraints` |
 | `label` | `string` | Label text. No label is rendered when omitted |
 | `control` | `RenderProp<"input", FieldState>` | The input to render, as Base UI's `Field.Control` (so it gets `aria-invalid`, `data-invalid`, … and is validated). Defaults to a plain `<input>`. Pass your themed input here |
-| `children` | `(constraints: FieldConstraints) => ReactNode` | Renders a control that isn't a single `<input>` (e.g. [`BaseAutocomplete`](../form/BaseAutocomplete.md)) instead of `control`. Gets the constraints read from `schema` (`required`, `minLength`, …); pass on the ones the control supports. The control takes the field's `name` by itself |
+| `children` | `ReactNode \| ((constraints: FieldConstraints) => ReactNode)` | Renders a control that isn't a single `<input>` (e.g. [`BaseAutocomplete`](../form/BaseAutocomplete.md)) instead of `control`. As a function, it gets the field's constraints (`required`, `minLength`, …); pass on the ones the control supports. In a server component, pass the element instead (see below). The control takes the field's `name` by itself |
 | `renderLabel` | `RenderProp<"label", FieldState>` | Style the label |
 | `nativeLabel` | `boolean` | Whether `renderLabel` renders a native `<label>`. Set to `false` when it renders another element, e.g. a `<div>` for a control a `<label>` can't point at (`BaseSlider`, `BaseRadioGroup`). Defaults to `true` |
 | `renderErrors` | `RenderProp<"div", FieldState>` | Style client-side and server-side error messages. Each error is its own element |
@@ -61,5 +61,17 @@ import { BaseForm, BaseFormField, getFieldConstraints } from "@omer-x/tailwind-u
   />
 </BaseForm>
 ```
+
+`children` as a function can't be passed from a server component either. There, you already have the constraints, so pass the control as an element and give it the ones it supports:
+
+```tsx
+const constraints = getFieldConstraints(ProductSchema.shape.stock);
+
+<BaseFormField name="stock" label="Stock" constraints={constraints}>
+  <NumberField min={Number(constraints.min)} required={constraints.required} />
+</BaseFormField>
+```
+
+Function props of the control itself (`itemToStringLabel`, an `onValueChange`, …) can't cross either: put that field in your own `"use client"` component.
 
 The browser can check only the rules that map to HTML attributes (`required`, `minLength`, `maxLength`, `min`, `max`, …). Refinements, transforms, cross-field rules and async checks such as "username taken" only run on the server, and come back as `fieldErrors`. Users can also bypass browser checks, so **the server action must always validate the full schema**. The client constraints only give earlier feedback.

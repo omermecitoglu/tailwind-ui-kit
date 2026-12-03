@@ -13,10 +13,11 @@ type BaseFormFieldProps = FieldConstraintSource & {
   control?: RenderProp<"input", FieldState>,
   /**
    * Renders a control that isn't a single `<input>` (e.g. `BaseAutocomplete`) instead of `control`.
-   * Gets the field's constraints; pass on the ones the control supports.
+   * As a function, it gets the field's constraints; pass on the ones the control supports.
+   * A function can't be passed from a server component: pass the element there, with the constraints you have.
    * The control takes the field's `name` by itself.
    */
-  children?: (constraints: FieldConstraints) => ReactNode,
+  children?: ReactNode | ((constraints: FieldConstraints) => ReactNode),
   renderLabel?: RenderProp<"label", FieldState>,
   /**
    * Whether `renderLabel` renders a native `<label>`. Set to `false` when it renders another element
@@ -53,9 +54,9 @@ const BaseFormField = ({
         {label}
       </BaseField.Label>
     )}
-    {children
+    {typeof children === "function"
       ? <ConstrainedChildren>{children}</ConstrainedChildren>
-      : <BaseField.Control render={control} />}
+      : children ?? <BaseField.Control render={control} />}
     <BaseField.Errors render={renderErrors} />
   </BaseField.Root>
 );
