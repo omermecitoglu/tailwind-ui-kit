@@ -7,7 +7,8 @@ A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label,
 | Prop | Type | Description |
 |------|------|-------------|
 | `name` | `string` | Field name. It also links the server errors in `fieldErrors[name]` |
-| `schema` | `ZodType` | Source of the HTML constraints applied to the control |
+| `schema` | `ZodType` | Source of the HTML constraints applied to the control. Can't be passed from a server component: use `constraints` there |
+| `constraints` | `FieldConstraints` | The HTML constraints, read from a schema with `getFieldConstraints`. Pass either `schema` or `constraints` |
 | `label` | `string` | Label text. No label is rendered when omitted |
 | `control` | `RenderProp<"input", FieldState>` | The input to render, as Base UI's `Field.Control` (so it gets `aria-invalid`, `data-invalid`, … and is validated). Defaults to a plain `<input>`. Pass your themed input here |
 | `children` | `(constraints: FieldConstraints) => ReactNode` | Renders a control that isn't a single `<input>` (e.g. [`BaseAutocomplete`](../form/BaseAutocomplete.md)) instead of `control`. Gets the constraints read from `schema` (`required`, `minLength`, …); pass on the ones the control supports. The control takes the field's `name` by itself |
@@ -43,6 +44,22 @@ export const UserSchema = z.object({
 ```tsx
 <BaseFormField name="username" label="Username" schema={UserSchema.shape.username} control={<Input />} />
 <BaseFormField name="email" label="Email" schema={UserSchema.shape.email} control={<Input type="email" />} />
+```
+
+**In a server component.** A Zod schema is a class instance, and React can't pass one to a client component. Read its constraints with `getFieldConstraints` on the server and pass the plain object as `constraints`:
+
+```tsx
+// app/users/new/page.tsx (a server component)
+import { BaseForm, BaseFormField, getFieldConstraints } from "@omer-x/tailwind-ui-kit/form";
+
+<BaseForm action={createUser}>
+  <BaseFormField
+    name="username"
+    label="Username"
+    constraints={getFieldConstraints(UserSchema.shape.username)}
+    control={<Input />}
+  />
+</BaseForm>
 ```
 
 The browser can check only the rules that map to HTML attributes (`required`, `minLength`, `maxLength`, `min`, `max`, …). Refinements, transforms, cross-field rules and async checks such as "username taken" only run on the server, and come back as `fieldErrors`. Users can also bypass browser checks, so **the server action must always validate the full schema**. The client constraints only give earlier feedback.

@@ -24,7 +24,8 @@ Renders a `<div>`, a flex column by default. It takes the `<div>`'s props, plus:
 | Prop | Type | Description |
 |------|------|-------------|
 | `name` | `string` | Field name. It also links the server errors in `fieldErrors[name]` |
-| `schema` | `ZodType` | Source of the HTML constraints for `BaseField.Control` and `useFieldConstraints` |
+| `schema` | `ZodType` | Source of the HTML constraints for `BaseField.Control` and `useFieldConstraints`. Can't be passed from a server component: use `constraints` there |
+| `constraints` | `FieldConstraints` | The HTML constraints, read from a schema with `getFieldConstraints`. Pass either `schema` or `constraints`. See "In a server component" in [`BaseFormField`](BaseFormField.md) |
 | `disabled` | `boolean` | Disables the control |
 | `validationMode` | `"onSubmit" \| "onBlur" \| "onChange"` | When the field validates itself. It is always validated on submit. Defaults to `"onSubmit"` |
 | `validationDebounceTime` | `number` | With `"onChange"`, waits this many milliseconds after the last change |

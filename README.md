@@ -113,7 +113,7 @@ There is no root entry point. Import from the subpaths below. Each component has
 - [`useFormMessages`](docs/form/useFormMessages.md) — Returns the form-level messages of the latest result of the surrounding `BaseForm`, already passed through `formatMessage`
 - [`useFormSubmission`](docs/form/useFormSubmission.md) — Returns the pending state and the latest result of the surrounding `BaseForm`
 - [`BaseField`](docs/form/BaseField.md) — A Base UI [`Field`](https://base-ui.com/react/components/field) built from parts (label, description, control, errors, items, validity) in any order
-- [`useFieldConstraints`](docs/form/useFieldConstraints.md) — Returns the native constraints read from the surrounding `BaseField`'s schema, for controls that aren't a single `<input>`
+- [`useFieldConstraints`](docs/form/useFieldConstraints.md) — Returns the native constraints read from the surrounding `BaseField`'s schema, for controls that aren't a single `<input>`; `getFieldConstraints(schema)` reads them in a server component
 - [`BaseFormField`](docs/form/BaseFormField.md) — A Base UI [`Field`](https://base-ui.com/react/components/field) made of a label, a control and error messages, built on `BaseField`
 - [`BaseAutocomplete`](docs/form/BaseAutocomplete.md) — A Base UI [`Autocomplete`](https://base-ui.com/react/components/autocomplete)
 - [`BaseCombobox`](docs/form/BaseCombobox.md) — A Base UI [`Combobox`](https://base-ui.com/react/components/combobox), grouped or not, single or multiple, with an optional "create" option
