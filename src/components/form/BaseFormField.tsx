@@ -1,21 +1,19 @@
 "use client";
 import * as BaseField from "./BaseField";
 import useFieldConstraints from "./useFieldConstraints";
-import type { FieldConstraints, FieldState } from "./fieldTypes";
+import type { FieldConstraintSource, FieldConstraints, FieldState } from "./fieldTypes";
 import type { RenderProp } from "../../utils/render";
 import type { ReactNode } from "react";
-import type { ZodType } from "zod";
 
 export type { FieldConstraints, FieldState } from "./fieldTypes";
 
-type BaseFormFieldProps = {
-  schema: ZodType,
+type BaseFormFieldProps = FieldConstraintSource & {
   name: string,
   label?: string,
   control?: RenderProp<"input", FieldState>,
   /**
    * Renders a control that isn't a single `<input>` (e.g. `BaseAutocomplete`) instead of `control`.
-   * Gets the constraints read from `schema`; pass on the ones the control supports.
+   * Gets the field's constraints; pass on the ones the control supports.
    * The control takes the field's `name` by itself.
    */
   children?: (constraints: FieldConstraints) => ReactNode,
@@ -39,6 +37,7 @@ const ConstrainedChildren = ({ children }: ConstrainedChildrenProps) => children
 /** The common field in one component: a label, a control and its errors, built from `BaseField`'s parts. */
 const BaseFormField = ({
   schema,
+  constraints,
   name,
   label,
   control,
@@ -48,7 +47,7 @@ const BaseFormField = ({
   renderErrors,
   className,
 }: BaseFormFieldProps) => (
-  <BaseField.Root name={name} schema={schema} className={className}>
+  <BaseField.Root {...(schema ? { schema } : { constraints })} name={name} className={className}>
     {typeof label !== "undefined" && (
       <BaseField.Label render={renderLabel} nativeLabel={nativeLabel}>
         {label}
