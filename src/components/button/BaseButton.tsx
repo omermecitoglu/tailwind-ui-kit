@@ -45,7 +45,7 @@ type IconOnlyButtonProps = {
   "aria-label": string,
 };
 
-type BaseButtonProps = CommonProps & (TextButtonProps | IconOnlyButtonProps);
+export type BaseButtonProps = CommonProps & (TextButtonProps | IconOnlyButtonProps);
 
 const BaseButton = ({
   size = "md",

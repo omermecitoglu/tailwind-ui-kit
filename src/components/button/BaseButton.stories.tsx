@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { expect, fn, waitFor } from "storybook/test";
 import BaseForm from "../form/BaseForm";
-import BaseButton from "./BaseButton";
+import BaseButton, { type BaseButtonProps } from "./BaseButton";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // Apps pass their own icons, e.g. from their icon library
@@ -248,4 +248,27 @@ export const AllVariants: Story = {
       ))}
     </div>
   ),
+};
+
+// An app's themed wrapper. `Omit` is applied to each half of the props union (text / icon-only),
+// so an icon-only button still needs its `aria-label` (#142)
+type WithoutSpinner<Props> = Props extends unknown ? Omit<Props, "spinner"> : never;
+
+const ThemedButton = ({ className, ...props }: WithoutSpinner<BaseButtonProps>) => (
+  <BaseButton {...props} spinner={<Spinner />} className={cn(buttonStyles, className)} />
+);
+
+export const ThemedWrapper: Story = {
+  render: () => (
+    <div className="flex gap-2">
+      <ThemedButton pending>Save</ThemedButton>
+      <ThemedButton iconOnly aria-label="Like"><ThumbsUp /></ThemedButton>
+      {/* @ts-expect-error -- an icon-only button needs an `aria-label` */}
+      <ThemedButton iconOnly><ThumbsUp /></ThemedButton>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Save" })).toContainElement(canvas.getByTestId("spinner"));
+    await expect(canvas.getByRole("button", { name: "Like" })).toBeInTheDocument();
+  },
 };

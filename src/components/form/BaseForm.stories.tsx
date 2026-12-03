@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { expect, screen, waitFor } from "storybook/test";
 import { z } from "zod";
 import BaseButton from "../button/BaseButton";
-import BaseForm from "./BaseForm";
+import BaseForm, { type BaseFormProps } from "./BaseForm";
 import BaseFormField from "./BaseFormField";
 import getFieldConstraints from "./getFieldConstraints";
 import useFormMessages from "./useFormMessages";
@@ -322,5 +322,34 @@ export const PlainConstraints: Story = {
     await expect(name).toBeRequired();
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(await canvas.findByText("This field is required")).toBeVisible();
+  },
+};
+
+// An app's themed wrapper. With `BaseFormProps<Data>`, `Data` is still inferred from `action`,
+// so `onResult` gets a typed `result.data` (#142)
+const ThemedForm = <Data,>(props: Omit<BaseFormProps<Data>, "formatMessage">) => (
+  <BaseForm {...props} formatMessage={formatMessage} className="flex w-80 flex-col gap-3" />
+);
+
+const ThemedProfileForm = () => {
+  const [sent, setSent] = useState<string>();
+  return (
+    <ThemedForm
+      action={saveProfile}
+      onResult={result => setSent(result.status === "success" ? result.data.sent : result.status)}
+    >
+      <BaseFormField name="name" label="Name" schema={z.string()} control={<input className={inputStyles} />} />
+      <BaseButton type="submit">Save</BaseButton>
+      <output aria-label="sent">{sent}</output>
+    </ThemedForm>
+  );
+};
+
+export const ThemedWrapper: Story = {
+  render: () => <ThemedProfileForm />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "alice");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(canvas.getByRole("status", { name: "sent" })).toHaveTextContent("name"));
   },
 };

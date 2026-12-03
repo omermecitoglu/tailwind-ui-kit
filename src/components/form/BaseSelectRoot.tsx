@@ -22,7 +22,7 @@ export type SelectActions = {
 type SelectInputValue<Value, Multiple extends boolean | undefined> = Multiple extends true ? readonly Value[] : Value;
 type SelectOutputValue<Value, Multiple extends boolean | undefined> = Multiple extends true ? Value[] : Value | null;
 
-type BaseSelectProps<Value, Multiple extends boolean | undefined = false> = {
+export type BaseSelectProps<Value, Multiple extends boolean | undefined = false> = {
   /** Lets the user select several items. The value is then an array. */
   multiple?: Multiple,
   /** The selected value, controlled. `null` selects nothing. */
