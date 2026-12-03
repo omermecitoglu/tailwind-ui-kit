@@ -12,11 +12,8 @@ export type CheckboxState = {
   indeterminate: boolean,
 };
 
-type BaseCheckboxProps = Omit<ComponentProps<"span">, "onChange" | "defaultChecked" | "defaultValue"> & {
-  label: ReactNode,
+type CommonProps = Omit<ComponentProps<"span">, "onChange" | "defaultChecked" | "defaultValue"> & {
   render?: RenderProp<"span", CheckboxState>,
-  /** Classes for the `<label>` around the checkbox and its text. */
-  labelClassName?: string,
   /** Shown inside the box when checked. */
   icon?: ReactNode,
   /** Shown inside the box when indeterminate. Falls back to `icon`. */
@@ -51,6 +48,21 @@ type BaseCheckboxProps = Omit<ComponentProps<"span">, "onChange" | "defaultCheck
   nativeButton?: boolean,
 };
 
+type LabelledCheckboxProps = {
+  /** Text next to the box. A `<label>` wraps both. */
+  label: ReactNode,
+  /** Classes for the `<label>` around the checkbox and its text. */
+  labelClassName?: string,
+};
+
+/** No `<label>` is rendered: the box is named by an `aria-label`, or by an element elsewhere through `aria-labelledby`. */
+type UnlabelledCheckboxProps = {
+  label?: never,
+  labelClassName?: never,
+} & ({ "aria-label": string } | { "aria-labelledby": string });
+
+export type BaseCheckboxProps = CommonProps & (LabelledCheckboxProps | UnlabelledCheckboxProps);
+
 const BaseCheckbox = ({
   label,
   labelClassName,
@@ -65,8 +77,8 @@ const BaseCheckbox = ({
   parent,
   className,
   ...otherProps
-}: BaseCheckboxProps) => (
-  <label className={cn("flex items-center gap-2 text-sm font-normal", labelClassName)}>
+}: BaseCheckboxProps) => {
+  const box = (
     <Checkbox.Root
       {...otherProps}
       value={value}
@@ -102,8 +114,14 @@ const BaseCheckbox = ({
         ) : (indeterminate ? (indeterminateIcon ?? icon) : icon)}
       </Checkbox.Indicator>
     </Checkbox.Root>
-    {label}
-  </label>
-);
+  );
+  if (label === undefined) return box;
+  return (
+    <label className={cn("flex items-center gap-2 text-sm font-normal", labelClassName)}>
+      {box}
+      {label}
+    </label>
+  );
+};
 
 export default BaseCheckbox;

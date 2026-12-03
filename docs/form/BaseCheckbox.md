@@ -6,8 +6,8 @@ A Base UI [`Checkbox`](https://base-ui.com/react/components/checkbox) with its l
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `label` | `ReactNode` | | Text next to the checkbox (required) |
-| `labelClassName` | `string` | | Classes for the `<label>` around the checkbox and its text (default `flex items-center gap-2 text-sm font-normal`) |
+| `label` | `ReactNode` | | Text next to the checkbox, inside a `<label>` that wraps both. Without it, `aria-label` or `aria-labelledby` is required |
+| `labelClassName` | `string` | | Classes for the `<label>` around the checkbox and its text (default `flex items-center gap-2 text-sm font-normal`). Only with `label` |
 | `icon` | `ReactNode` | | Shown inside the box when checked. The kit bundles none |
 | `indeterminateIcon` | `ReactNode` | `icon` | Shown inside the box when indeterminate |
 | `renderIndicator` | `RenderProp<"span", CheckboxState>` | | Style the indicator that holds the icon |
@@ -30,4 +30,21 @@ Render functions get `CheckboxState`: `{ checked, disabled, readOnly, required, 
   renderIndicator={<span className="text-white" />}
   icon={<CheckIcon />}
 />
+```
+
+**Labelled from elsewhere.** When the visible name lives in another element, e.g. a table cell next to the box, leave out `label` and point at it with `aria-labelledby` (or give an `aria-label`). Then the box renders alone, with no `<label>` around it:
+
+```tsx
+<td><Checkbox aria-labelledby={`promo-${item.id}`} /></td>
+<td id={`promo-${item.id}`}>{item.name}</td>
+```
+
+**Typing a wrapper.** The props type is exported as `BaseCheckboxProps`. It is a union (with `label` / with `aria-label` or `aria-labelledby`), so omit props with [`DistributiveOmit`](../utils/DistributiveOmit.md), not `Omit`:
+
+```tsx
+"use client";
+import { BaseCheckbox, type BaseCheckboxProps } from "@omer-x/tailwind-ui-kit/form";
+import { type DistributiveOmit } from "@omer-x/tailwind-ui-kit/utils";
+
+const Checkbox = (props: DistributiveOmit<BaseCheckboxProps, "icon">) => <BaseCheckbox {...props} icon={<CheckIcon />} />;
 ```
