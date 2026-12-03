@@ -91,6 +91,85 @@ Every Base UI component and helper has a kit replacement, so remove `@base-ui/re
 
 The exceptions are `DirectionProvider` and `CSPProvider`: keep importing them from Base UI at your app's root (#54).
 
+The kit folds parts that always go together into one, so the markup gets shorter. The form controls apps use most:
+
+**Checkbox.** The `<label>` and its text are part of `BaseCheckbox`, and the indicator is a prop: it only renders while checked, so drop any `data-unchecked:hidden`. See [`BaseCheckbox`](docs/form/BaseCheckbox.md).
+
+```diff
+- <label className="flex items-center gap-2">
+-   <Checkbox.Root name="terms" className="size-4 rounded border">
+-     <Checkbox.Indicator className="data-unchecked:hidden"><CheckIcon /></Checkbox.Indicator>
+-   </Checkbox.Root>
+-   I accept the terms
+- </label>
++ <BaseCheckbox
++   name="terms"
++   label="I accept the terms"
++   labelClassName="flex items-center gap-2"
++   className="size-4 rounded border"
++   icon={<CheckIcon />}
++ />
+```
+
+Style the indicator with `renderIndicator={<span className="…" />}`.
+
+**Combobox.** `BaseCombobox.Popup` brings its portal and positioner, and takes the positioner's props (`sideOffset`, `align`, …). A field label goes to `BaseFormField`'s `label`: `BaseCombobox.Label` names the trigger, not the input. See [`BaseCombobox`](docs/form/BaseCombobox.md).
+
+```diff
+- <Field.Root name="fruit">
+-   <Field.Label>Fruit</Field.Label>
+-   <Combobox.Root items={fruits}>
+-     <Combobox.Input />
+-     <Combobox.Portal>
+-       <Combobox.Positioner sideOffset={4}>
+-         <Combobox.Popup className="rounded-md bg-white shadow-lg">
+-           <Combobox.List>{fruit => <Combobox.Item key={fruit.id} value={fruit}>{fruit.name}</Combobox.Item>}</Combobox.List>
+-         </Combobox.Popup>
+-       </Combobox.Positioner>
+-     </Combobox.Portal>
+-   </Combobox.Root>
+- </Field.Root>
++ <BaseFormField name="fruit" label="Fruit" schema={Schema.shape.fruit}>
++   <BaseCombobox.Root items={fruits}>
++     <BaseCombobox.Input />
++     <BaseCombobox.Popup sideOffset={4} className="rounded-md bg-white shadow-lg">
++       <BaseCombobox.List>{fruit => <BaseCombobox.Item key={fruit.id} value={fruit}>{fruit.name}</BaseCombobox.Item>}</BaseCombobox.List>
++     </BaseCombobox.Popup>
++   </BaseCombobox.Root>
++ </BaseFormField>
+```
+
+The combobox goes in `BaseFormField`'s `children`, not `control` (see [below](#control-is-a-single-input-other-controls-move-to-children-check-manually-139)). Autocomplete follows the same pattern.
+
+**Select.** The same: `BaseSelect.Popup` brings the portal and positioner, and the kit draws no scroll arrow glyphs (bring your own icon). See [`BaseSelect`](docs/form/BaseSelect.md).
+
+```diff
+- <Select.Root items={fruits}>
+-   <Select.Trigger>
+-     <Select.Value />
+-     <Select.Icon><ChevronIcon /></Select.Icon>
+-   </Select.Trigger>
+-   <Select.Portal>
+-     <Select.Positioner>
+-       <Select.Popup className="rounded-md bg-white shadow-lg">
+-         <Select.List>…</Select.List>
+-       </Select.Popup>
+-     </Select.Positioner>
+-   </Select.Portal>
+- </Select.Root>
++ <BaseSelect.Root items={fruits}>
++   <BaseSelect.Trigger>
++     <BaseSelect.Value />
++     <BaseSelect.Icon><ChevronIcon /></BaseSelect.Icon>
++   </BaseSelect.Trigger>
++   <BaseSelect.Popup className="rounded-md bg-white shadow-lg">
++     <BaseSelect.List>…</BaseSelect.List>
++   </BaseSelect.Popup>
++ </BaseSelect.Root>
+```
+
+Items keep their anatomy (`Item`, `ItemText`, `ItemIndicator`). For dialogs, see [Dialog](#animatedpopup-dialogbackdrop-and-dialogtitle-are-replaced-by-basedialog-mechanical-52).
+
 **Why:** Base UI is an implementation detail that may be replaced someday, and that must not touch the apps.
 
 ## Types
