@@ -2,10 +2,21 @@ import { createContext } from "react";
 import type { FieldError, FormActionState, FormMessage } from "@omer-x/next-form-actions";
 
 /**
+ * Extra details about where a message is shown.
+ */
+export type MessageContext = {
+  /**
+   * The field a server error belongs to, given only when the form has no field with that name,
+   * so the error is shown as a form-level message.
+   */
+  field?: string,
+};
+
+/**
  * Turns an error code (a server error code, a browser validity state or a form message text)
  * and its params into display text.
  */
-export type MessageFormatter = (code: string, params?: Record<string, unknown>) => string;
+export type MessageFormatter = (code: string, params?: Record<string, unknown>, context?: MessageContext) => string;
 
 /**
  * A form-level message of the latest result, already formatted.

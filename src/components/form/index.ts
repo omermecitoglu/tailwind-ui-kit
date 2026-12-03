@@ -14,7 +14,7 @@ export type { FieldConstraintSource, FieldConstraints, FieldState, FieldValidity
 export type { SwitchSize, SwitchState } from "./BaseSwitch";
 export type { CheckboxState } from "./BaseCheckbox";
 export type { CheckboxGroupState } from "./BaseCheckboxGroup";
-export type { DisplayedFormMessage, MessageFormatter } from "./FormContext";
+export type { DisplayedFormMessage, MessageContext, MessageFormatter } from "./FormContext";
 export * as BaseAutocomplete from "./BaseAutocomplete";
 export { default as useAutocompleteFilter } from "./useAutocompleteFilter";
 export type {

@@ -24,7 +24,7 @@ const INITIAL_STATE: SubmissionState<never> = { result: { status: "idle" }, subm
 
 const NO_FIELD_ERRORS: Record<string, FieldError[]> = {};
 
-const formatAsIs: MessageFormatter = code => code;
+const formatAsIs: MessageFormatter = (code, _params, context) => (context?.field ? `${context.field}: ${code}` : code);
 
 const BaseForm = <Data,>({
   action,
@@ -72,11 +72,13 @@ const BaseForm = <Data,>({
   }
 
   for (const [fieldName, errors] of Object.entries(fieldErrors)) {
-    const texts = errors.map(error => formatMessage(error.code, error.params));
     if (fieldsRef.current.has(fieldName)) {
-      mountedFieldErrors[fieldName] = texts;
+      mountedFieldErrors[fieldName] = errors.map(error => formatMessage(error.code, error.params));
     } else {
-      texts.forEach((text, index) => {
+      // Name the field, so the message says which one failed. The "" key has no field to name.
+      const context = fieldName ? { field: fieldName } : undefined;
+      errors.forEach((error, index) => {
+        const text = formatMessage(error.code, error.params, context);
         messages.push({ key: `field:${fieldName}:${index}`, type: "error", text });
       });
     }

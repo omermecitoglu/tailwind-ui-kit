@@ -20,12 +20,21 @@ const texts: Record<string, string> = {
   tooShort: "At least {minimum} characters",
   taken: "This name is taken",
   passwords_mismatch: "Passwords don't match",
+  invalid_value: "Invalid value",
   SERVER_DOWN: "The server is down, try again later",
 };
 
+const fieldLabels: Record<string, string> = {
+  kind: "Type",
+};
+
 // Apps would call their i18n library here, e.g. next-intl's `t(code, params)`
-const formatMessage: MessageFormatter = (code, params = {}) => (texts[code] ?? code)
-  .replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
+const formatMessage: MessageFormatter = (code, params = {}, context = {}) => {
+  const text = (texts[code] ?? code)
+    .replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
+  // An error of a field the form doesn't render: say which field it is
+  return context.field ? `${fieldLabels[context.field] ?? context.field}: ${text}` : text;
+};
 
 const wait = (ms: number) => new Promise(resolve => {
   setTimeout(resolve, ms);
@@ -44,6 +53,7 @@ const saveProfile: FormAction<Saved> = async (_state, formData): Promise<FormAct
   if (name === "taken") return { status: "failure", fieldErrors: { name: [{ code: "taken" }] } };
   if (name === "down") return { status: "failure", fieldErrors: {}, message: { type: "error", text: "SERVER_DOWN" } };
   if (name === "orphan") return { status: "failure", fieldErrors: { "": [{ code: "passwords_mismatch" }] } };
+  if (name === "no kind") return { status: "failure", fieldErrors: { kind: [{ code: "invalid_value" }] } };
   return { status: "success", data: { sent: [...formData.keys()].join(",") } };
 };
 
@@ -192,6 +202,11 @@ export const FormMessages: Story = {
     await userEvent.type(name, "orphan");
     await userEvent.click(save);
     await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent("Passwords don't match"));
+    // formatMessage gets the name of a field the form doesn't render
+    await userEvent.clear(name);
+    await userEvent.type(name, "no kind");
+    await userEvent.click(save);
+    await waitFor(() => expect(canvas.getByRole("alert")).toHaveTextContent("Type: Invalid value"));
   },
 };
 
