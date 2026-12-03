@@ -63,7 +63,7 @@ export const Default: Story = {
     await expect(popup).toHaveAttribute("data-open");
     await expect(trigger).toHaveAttribute("data-popup-open");
     // `onOpenChange` gets the DOM event, not Base UI's event details (#55)
-    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event), expect.any(Element));
 
     await userEvent.unhover(trigger);
     await closeTooltip("Saves your changes");

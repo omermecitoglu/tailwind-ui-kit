@@ -8,8 +8,11 @@ import type { ReactNode } from "react";
 type BaseDrawerProps<Payload = unknown> = {
   open?: boolean,
   defaultOpen?: boolean,
-  /** Called with the new state and the DOM event that changed it (none when it was changed from code). */
-  onOpenChange?: (open: boolean, event: Event | undefined) => void,
+  /**
+   * Called with the new state, the DOM event that changed it (none when it was changed from code)
+   * and the trigger that opened or closed it (none when no trigger did).
+   */
+  onOpenChange?: (open: boolean, event: Event | undefined, trigger: Element | undefined) => void,
   /** Called after the open or close transition ends. */
   onOpenChangeComplete?: (open: boolean) => void,
   /**
@@ -59,7 +62,7 @@ const BaseDrawerRoot = <Payload,>({
       {...otherProps}
       swipeDirection={swipeDirection}
       handle={handle && toBaseUIHandle(handle) as Drawer.Handle<Payload>}
-      onOpenChange={onOpenChange && ((open, details) => onOpenChange(open, details.event))}
+      onOpenChange={onOpenChange && ((open, details) => onOpenChange(open, details.event, details.trigger))}
       onSnapPointChange={onSnapPointChange && ((snapPoint, details) => onSnapPointChange(snapPoint, details.event))}
     />
   </DrawerSwipeDirectionContext>

@@ -68,12 +68,12 @@ export const Default: Story = {
     await expect(screen.getByRole("menuitem", { name: "Archive" })).toHaveAttribute("data-disabled");
     await expect(screen.getByRole("separator")).toBeInTheDocument();
     // `onOpenChange` gets the DOM event, not Base UI's event details (#55)
-    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenCalledWith(true, expect.any(Event), expect.any(Element));
 
     await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
     await expect(onEdit).toHaveBeenCalledOnce();
     await closeMenu();
-    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.any(Event));
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false, expect.any(Event), expect.any(Element));
   },
 };
 
