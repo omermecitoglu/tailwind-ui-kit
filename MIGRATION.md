@@ -180,6 +180,23 @@ A submit button inside a submitting form now behaves exactly like `pending`: it 
 
 Remove any `pending={isSubmitting}` you wired up by hand for submit buttons of `BaseForm`.
 
+This also covers plain forms with a native action (`<form action={…}>`): the button reads `useFormStatus()` itself. A submit button that showed its own pending state now shows the kit's spinner as well. Drop your own indicator, or make it the button's `spinner` and hide the idle icon while pending:
+
+```diff
+  <form action={refresh}>
+-   <Button type="submit">
+-     <RefreshIcon className={pending ? "animate-spin" : ""} /> {/* pending from useFormStatus() */}
+-     Refresh
+-   </Button>
++   <Button type="submit" className="group" spinner={<RefreshIcon className="animate-spin" />}>
++     <RefreshIcon className="group-data-pending:hidden" />
++     Refresh
++   </Button>
+  </form>
+```
+
+An `iconOnly` button needs no `group-data-pending:hidden`: its spinner already replaces the icon.
+
 **Why:** "submitting" and "pending" were two states that looked and behaved differently: a submitting button was disabled with no spinner and lost focus.
 
 ### Icon-only buttons: use `iconOnly` (mechanical, #5)
