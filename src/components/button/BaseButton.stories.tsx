@@ -2,7 +2,9 @@ import { cn } from "cn";
 import { expect, fn, waitFor } from "storybook/test";
 import BaseForm from "../form/BaseForm";
 import BaseButton, { type BaseButtonProps } from "./BaseButton";
+import type { DistributiveOmit } from "../../utils/types";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ComponentProps } from "react";
 
 // Apps pass their own icons, e.g. from their icon library
 const ThumbsUp = () => (
@@ -250,12 +252,15 @@ export const AllVariants: Story = {
   ),
 };
 
-// An app's themed wrapper. `Omit` is applied to each half of the props union (text / icon-only),
+// An app's themed wrapper. `DistributiveOmit` omits from each half of the props union (text / icon-only),
 // so an icon-only button still needs its `aria-label` (#142)
-type WithoutSpinner<Props> = Props extends unknown ? Omit<Props, "spinner"> : never;
-
-const ThemedButton = ({ className, ...props }: WithoutSpinner<BaseButtonProps>) => (
+const ThemedButton = ({ className, ...props }: DistributiveOmit<BaseButtonProps, "spinner">) => (
   <BaseButton {...props} spinner={<Spinner />} className={cn(buttonStyles, className)} />
+);
+
+// A wrapper of the app's wrapper keeps the union too (#164)
+const SaveButton = (props: DistributiveOmit<ComponentProps<typeof ThemedButton>, "type">) => (
+  <ThemedButton {...props} type="submit" />
 );
 
 export const ThemedWrapper: Story = {
@@ -265,10 +270,14 @@ export const ThemedWrapper: Story = {
       <ThemedButton iconOnly aria-label="Like"><ThumbsUp /></ThemedButton>
       {/* @ts-expect-error -- an icon-only button needs an `aria-label` */}
       <ThemedButton iconOnly><ThumbsUp /></ThemedButton>
+      <SaveButton iconOnly aria-label="Save draft"><ThumbsUp /></SaveButton>
+      {/* @ts-expect-error -- a wrapper of the wrapper still needs an `aria-label` */}
+      <SaveButton iconOnly><ThumbsUp /></SaveButton>
     </div>
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "Save" })).toContainElement(canvas.getByTestId("spinner"));
     await expect(canvas.getByRole("button", { name: "Like" })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Save draft" })).toHaveAttribute("type", "submit");
   },
 };

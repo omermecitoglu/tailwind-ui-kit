@@ -210,6 +210,7 @@ Helpers for building your own components on the kit, so you never import Base UI
 - [`RenderProp`](docs/utils/RenderProp.md) — The type of every `render` and `render*` prop
 - [`useRender`](docs/utils/useRender.md) — Renders an element that can be replaced through a `render` prop, with your props merged into it
 - [`mergeProps`](docs/utils/mergeProps.md) — Merges props for one element, later ones winning
+- [`DistributiveOmit`](docs/utils/DistributiveOmit.md) — `Omit` for union props types such as `BaseButtonProps`, for typing wrappers
 - [`cn` (deprecated)](docs/utils/cn.md) — Kept for backward compatibility
 
 ## Development

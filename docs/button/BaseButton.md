@@ -26,15 +26,14 @@ A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a 
 <Button iconOnly aria-label="Delete"><TrashIcon /></Button>
 ```
 
-**Typing a wrapper.** The props type is exported as `BaseButtonProps`. It is a union (text button / `iconOnly` button), and a plain `Omit` merges its halves, so `iconOnly` would no longer require `aria-label` and `<BaseButton {...props} />` fails to type-check. Omit from each half instead:
+**Typing a wrapper.** The props type is exported as `BaseButtonProps`. It is a union (text button / `iconOnly` button), and a plain `Omit` merges its halves, so `iconOnly` would no longer require `aria-label` and `<BaseButton {...props} />` fails to type-check. Use the kit's [`DistributiveOmit`](../utils/DistributiveOmit.md), which omits from each half. The same goes for wrappers of your own wrapper (`DistributiveOmit<ComponentProps<typeof Button>, "variant">`):
 
 ```tsx
 "use client";
 import { BaseButton, type BaseButtonProps } from "@omer-x/tailwind-ui-kit/button";
+import { type DistributiveOmit } from "@omer-x/tailwind-ui-kit/utils";
 
-type WithoutSpinner<Props> = Props extends unknown ? Omit<Props, "spinner"> : never;
-
-const Button = (props: WithoutSpinner<BaseButtonProps>) => <BaseButton {...props} spinner={<Spinner />} />;
+const Button = (props: DistributiveOmit<BaseButtonProps, "spinner">) => <BaseButton {...props} spinner={<Spinner />} />;
 ```
 
 **Default classes.** A `className` replaces the kit's conflicting classes (`cn` merges them), and keeps the rest:
