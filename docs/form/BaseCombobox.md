@@ -28,7 +28,7 @@ The parts are reached with dot notation, which works in server components too. F
 | Part | Renders | Description |
 |------|---------|-------------|
 | `BaseCombobox.Root` | nothing | Groups the parts, holds the value and filters `items`. Renders a hidden input for the form |
-| `.Label` | `<div>` | Names the combobox. Not needed inside `BaseFormField` |
+| `.Label` | `<div>` | Names the `.Trigger`, for a combobox whose control is the trigger (e.g. a filter input inside the popup). When `.Input` is the control, it can't name it: Base UI warns in the console. Use `BaseFormField`'s `label`, `BaseField.Label` or a native `<label>` instead |
 | `.Input` | `<input>` | The text input. Takes `size` (`"lg" \| "md" \| "sm" \| "xs"`, default `"md"`), the same sizes as `BaseInput` |
 | `.InputGroup` | `<div>` | Optional. Wraps the input with a trigger and a clear button (`relative flex items-center`). The popup is placed against it |
 | `.Trigger` | `<button>` | Opens the popup. `data-popup-open` while it's open, `data-placeholder` while nothing is selected |

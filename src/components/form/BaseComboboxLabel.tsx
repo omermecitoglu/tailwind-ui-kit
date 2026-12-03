@@ -9,8 +9,8 @@ type BaseComboboxLabelProps = Omit<ComponentProps<"div">, "id"> & {
 };
 
 /**
- * Names the combobox for assistive technology. Clicking it focuses the input. Renders a `<div>`.
- * Not needed inside `BaseFormField`, whose `label` already names it.
+ * Names the combobox's `Trigger` for assistive technology. Renders a `<div>`.
+ * It can't name the `Input`: when the input is the control, use `BaseField.Label` or a native `<label>`.
  */
 const BaseComboboxLabel = (props: BaseComboboxLabelProps) => (
   <Combobox.Label {...props} />
