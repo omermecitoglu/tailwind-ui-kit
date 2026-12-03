@@ -21,7 +21,7 @@ type ComboboxInputValue<Item, Multiple extends boolean | undefined> = Multiple e
 type ComboboxOutputValue<Item, Multiple extends boolean | undefined> = Multiple extends true ? Item[] : Item | null;
 type ComboboxItems<Item> = readonly Item[] | readonly ComboboxItemGroup<Item>[];
 
-type BaseComboboxProps<Item, Multiple extends boolean | undefined = false> = {
+export type BaseComboboxProps<Item, Multiple extends boolean | undefined = false> = {
   /**
    * The items, flat or in groups. They're filtered by the input's value and passed to the
    * function children of `List` (and of `Collection` in groups).

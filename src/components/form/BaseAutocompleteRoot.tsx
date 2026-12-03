@@ -16,7 +16,7 @@ export type AutocompleteActions = {
 /** Why the highlighted item changed: arrow keys, the pointer, or anything else (typing, `autoHighlight`, …). */
 export type AutocompleteHighlightReason = "keyboard" | "pointer" | "none";
 
-type BaseAutocompleteProps<Item> = {
+export type BaseAutocompleteProps<Item> = {
   /**
    * The items, flat or in groups. They're filtered by the input's value and passed to the
    * function children of `List` (and of `Collection` in groups).

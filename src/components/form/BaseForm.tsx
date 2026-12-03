@@ -5,7 +5,7 @@ import { getDirtyFormData } from "../../utils/dirty-form";
 import { type DisplayedFormMessage, FormContext, type MessageFormatter } from "./FormContext";
 import type { FieldError, FormAction, FormActionState } from "@omer-x/next-form-actions";
 
-type BaseFormProps<Data> = Omit<ComponentPropsWithoutRef<"form">, "action"> & {
+export type BaseFormProps<Data> = Omit<ComponentPropsWithoutRef<"form">, "action"> & {
   action: FormAction<Data>,
   formatMessage?: MessageFormatter,
   defaultValues?: Record<string, unknown>,

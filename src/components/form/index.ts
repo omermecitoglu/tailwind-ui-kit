@@ -3,6 +3,7 @@ export { default as BaseSwitch } from "./BaseSwitch";
 export { default as BaseCheckbox } from "./BaseCheckbox";
 export { default as BaseCheckboxGroup } from "./BaseCheckboxGroup";
 export { default as BaseForm } from "./BaseForm";
+export type { BaseFormProps } from "./BaseForm";
 export * as BaseField from "./BaseField";
 export { default as BaseFormField } from "./BaseFormField";
 export { default as useFieldConstraints } from "./useFieldConstraints";
@@ -16,7 +17,12 @@ export type { CheckboxGroupState } from "./BaseCheckboxGroup";
 export type { DisplayedFormMessage, MessageFormatter } from "./FormContext";
 export * as BaseAutocomplete from "./BaseAutocomplete";
 export { default as useAutocompleteFilter } from "./useAutocompleteFilter";
-export type { AutocompleteActions, AutocompleteHighlightReason, AutocompleteItemGroup } from "./BaseAutocompleteRoot";
+export type {
+  AutocompleteActions,
+  AutocompleteHighlightReason,
+  AutocompleteItemGroup,
+  BaseAutocompleteProps,
+} from "./BaseAutocompleteRoot";
 export type {
   AutocompleteAlign,
   AutocompleteInputState,
@@ -41,7 +47,7 @@ export type { InputSize } from "./inputSizes";
 export { default as BaseFieldset } from "./BaseFieldset";
 export type { FieldsetState } from "./BaseFieldset";
 export * as BaseSelect from "./BaseSelect";
-export type { SelectActions, SelectItemGroup, SelectLabeledItem } from "./BaseSelectRoot";
+export type { BaseSelectProps, SelectActions, SelectItemGroup, SelectLabeledItem } from "./BaseSelectRoot";
 export type { SelectAlign, SelectInteractionType, SelectScrollArrowState, SelectSide, SelectTriggerState } from "./selectTypes";
 export type { SelectIconState } from "./BaseSelectIcon";
 export type { SelectItemState } from "./BaseSelectItem";
@@ -64,7 +70,7 @@ export type { RadioState } from "./BaseRadio";
 export * as BaseSlider from "./BaseSlider";
 export type { SliderOrientation, SliderSize, SliderState } from "./BaseSliderRoot";
 export * as BaseCombobox from "./BaseCombobox";
-export type { ComboboxActions, ComboboxHighlightReason, ComboboxItemGroup } from "./BaseComboboxRoot";
+export type { BaseComboboxProps, ComboboxActions, ComboboxHighlightReason, ComboboxItemGroup } from "./BaseComboboxRoot";
 export type { ComboboxInputState, ComboboxItemState, ComboboxTriggerState } from "./comboboxTypes";
 export type { ComboboxChipState } from "./BaseComboboxChip";
 export type { ComboboxClearState } from "./BaseComboboxClear";
