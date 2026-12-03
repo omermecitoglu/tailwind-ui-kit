@@ -17,7 +17,7 @@ import { BaseCollapsible } from "@omer-x/tailwind-ui-kit/disclosure";
 </BaseCollapsible.Root>
 ```
 
-Like `BaseAccordion`, the parts use dot notation, so build collapsibles in a `"use client"` file.
+Like `BaseAccordion`, the parts use dot notation, which works in server components too. Function props still need a client component.
 
 | Part | Renders | Description |
 |------|---------|-------------|

@@ -17,7 +17,7 @@ import { BasePopover } from "@omer-x/tailwind-ui-kit/overlay";
 </BasePopover.Root>
 ```
 
-The parts use dot notation, so build popovers in a `"use client"` file. The popup has `role="dialog"`, named by `Title` and described by `Description`. When it opens, focus moves to its first tabbable element. When it closes, focus goes back to the trigger. Escape and a click outside close it.
+The parts use dot notation, which works in server components too. Function props still need a client component. The popup has `role="dialog"`, named by `Title` and described by `Description`. When it opens, focus moves to its first tabbable element. When it closes, focus goes back to the trigger. Escape and a click outside close it.
 
 | Part | Renders | Description |
 |------|---------|-------------|

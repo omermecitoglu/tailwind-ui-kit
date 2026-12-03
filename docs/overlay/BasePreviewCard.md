@@ -15,7 +15,7 @@ import { BasePreviewCard } from "@omer-x/tailwind-ui-kit/overlay";
 </BasePreviewCard.Root>
 ```
 
-The parts use dot notation, so build preview cards in a `"use client"` file. The trigger is a real link: a click still navigates, so pass `href` or render your router's link through `render`. The popup is supplementary: it takes no focus and isn't announced, so keep the trigger's text meaningful on its own. Escape and a click outside close it.
+The parts use dot notation, which works in server components too. Function props still need a client component. The trigger is a real link: a click still navigates, so pass `href` or render your router's link through `render`. The popup is supplementary: it takes no focus and isn't announced, so keep the trigger's text meaningful on its own. Escape and a click outside close it.
 
 | Part | Renders | Description |
 |------|---------|-------------|

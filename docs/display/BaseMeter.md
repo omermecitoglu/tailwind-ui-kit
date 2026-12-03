@@ -40,7 +40,7 @@ import { BaseMeter } from "@omer-x/tailwind-ui-kit/display";
 | `render` | `RenderProp<"div", MeterState>` | | Render another element for the root |
 | …rest | | | `<div>` props |
 
-To place the parts yourself, e.g. the value inside the track, pass them as children. Dot notation only works in client components.
+To place the parts yourself, e.g. the value inside the track, pass them as children. Dot notation works in server components too; function props still need a client component.
 
 ```tsx
 <BaseMeter.Root value={24}>

@@ -28,7 +28,7 @@ const fruits = { apple: "Apple", banana: "Banana", cherry: "Cherry" };
 </BaseSelect.Root>
 ```
 
-The parts are reached with dot notation, which only works in client components. Build selects in a `"use client"` file, e.g. your app's themed wrapper.
+The parts are reached with dot notation, which works in server components too. Function props (render functions, handlers such as `onValueChange`) can only be passed from a client component, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|

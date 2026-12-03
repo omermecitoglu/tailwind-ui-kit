@@ -49,7 +49,7 @@ import { BaseOTPField } from "@omer-x/tailwind-ui-kit/form";
 | `render` | `RenderProp<"div", OTPFieldState>` | | Render another element for the root |
 | …rest | | | `<div>` props |
 
-To place the parts yourself, pass them as children. Every `BaseOTPField.Input` is a slot, in order. Name the first one with a `<label>` (Base UI ignores `aria-label` on it) and the others with `aria-label`. Dot notation only works in client components.
+To place the parts yourself, pass them as children. Every `BaseOTPField.Input` is a slot, in order. Name the first one with a `<label>` (Base UI ignores `aria-label` on it) and the others with `aria-label`. Dot notation works in server components too; function props still need a client component.
 
 ```tsx
 <BaseOTPField.Root length={4} className="flex-row items-center gap-1.5">
