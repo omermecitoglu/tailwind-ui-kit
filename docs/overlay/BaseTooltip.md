@@ -16,7 +16,7 @@ import { BaseTooltip } from "@omer-x/tailwind-ui-kit/overlay";
 </BaseTooltip.Root>
 ```
 
-The parts use dot notation, so build tooltips in a `"use client"` file. A tooltip is only a visual hint: it isn't announced to screen readers, so keep the trigger's accessible name (text or `aria-label`) meaningful without it.
+The parts use dot notation, which works in server components too. Function props still need a client component. A tooltip is only a visual hint: it isn't announced to screen readers, so keep the trigger's accessible name (text or `aria-label`) meaningful without it.
 
 | Part | Renders | Description |
 |------|---------|-------------|

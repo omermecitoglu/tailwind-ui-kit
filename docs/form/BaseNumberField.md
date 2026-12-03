@@ -61,7 +61,7 @@ import { BaseNumberField } from "@omer-x/tailwind-ui-kit/form";
 | `render` | `RenderProp<"div", NumberFieldState>` | | Render another element for the root |
 | …rest | | | `<div>` props |
 
-To place the parts yourself, pass them as children. Dot notation only works in client components.
+To place the parts yourself, pass them as children. Dot notation works in server components too; function props still need a client component.
 
 ```tsx
 <BaseNumberField.Root defaultValue={5}>

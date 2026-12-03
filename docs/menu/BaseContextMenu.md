@@ -17,7 +17,7 @@ import { BaseContextMenu } from "@omer-x/tailwind-ui-kit/menu";
 </BaseContextMenu.Root>
 ```
 
-Like `BaseDialog`, the parts use dot notation, so build menus in a `"use client"` file. Every part except the root and `Trigger` is shared with `BaseMenu`, so one set of popup and item styles themes both.
+Like `BaseDialog`, the parts use dot notation, which works in server components too. Function props still need a client component. Every part except the root and `Trigger` is shared with `BaseMenu`, so one set of popup and item styles themes both.
 
 | Part | Renders | Description |
 |------|---------|-------------|

@@ -29,7 +29,7 @@ import { BaseNavigationMenu } from "@omer-x/tailwind-ui-kit/navigation";
 </BaseNavigationMenu.Root>
 ```
 
-The parts are reached with dot notation (`BaseNavigationMenu.Item`), which only works in client components. Build the menu in a `"use client"` file, e.g. your app's themed wrapper.
+The parts are reached with dot notation (`BaseNavigationMenu.Item`), which works in server components too. Function props (render functions, handlers such as `onValueChange`) can only be passed from a client component, e.g. your app's themed wrapper.
 
 | Part | Renders | Description |
 |------|---------|-------------|

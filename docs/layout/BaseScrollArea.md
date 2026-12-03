@@ -64,7 +64,7 @@ The root knows which edges have hidden content, so it can fade them:
 
 ## Parts
 
-For a layout the props don't cover, e.g. a different thumb per scrollbar or a thin thumb in a wider scrollbar, build it from the parts. Dot notation only works in client components.
+For a layout the props don't cover, e.g. a different thumb per scrollbar or a thin thumb in a wider scrollbar, build it from the parts. Dot notation works in server components too; function props still need a client component.
 
 ```tsx
 <BaseScrollArea.Root className="h-64">
