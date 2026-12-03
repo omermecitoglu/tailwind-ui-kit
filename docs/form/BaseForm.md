@@ -11,7 +11,7 @@ npm install @omer-x/next-form-actions@^2.0.0-alpha.2
 | Prop | Type | Description |
 |------|------|-------------|
 | `action` | `FormAction<Data>` | The action, e.g. `saveProduct` or `completeSale.bind(null, saleId)`. `Data` is what it returns on success |
-| `formatMessage` | `(code: string, params?: Record<string, unknown>) => string` | Turns error codes and message texts into display text (see below). Without it, codes are shown as they are |
+| `formatMessage` | `(code: string, params?: Record<string, unknown>, context?: { field?: string }) => string` | Turns error codes and message texts into display text (see below). Without it, codes are shown as they are, prefixed with the field name for errors of fields the form doesn't render (`kind: invalid_value`) |
 | `onResult` | `(result: FormActionState<Data>) => void` | Called once per completed submission, when the action returns. Never on mount |
 | `resetOnSuccess` | `boolean` | After a successful result, reset every field inside the form to its default (see below) |
 | `defaultValues` | `Record<string, unknown>` | Initial values, used by `onlyDirty` |
@@ -35,6 +35,15 @@ The form never resets after a submission, so after a failure the user keeps what
 | Server field error | Zod issue code or your custom code: `required`, `too_small`, `invalid_email`, `taken`, … | From the error, e.g. `{ minimum: 3, origin: "string" }` |
 | Browser validity state | `valueMissing`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`, `badInput` | `{ minimum }` for `tooShort` / `rangeUnderflow`, `{ maximum }` for `tooLong` / `rangeOverflow` (taken from the field's schema) |
 | Form message | The message's `text`, e.g. `SALE_ALREADY_COMPLETED` | none |
+
+The third argument, `context`, is `{ field }` only for a server field error whose field the form doesn't render, so the error is shown as a form-level message. Use it to say which field failed. It is left out for errors under the `""` key, which belong to no field:
+
+```tsx
+formatMessage={(code, params, context) => {
+  const text = t(code, params as Record<string, string>);
+  return context?.field ? `${t(`fields.${context.field}`)}: ${text}` : text;
+}}
+```
 
 It is a function, so it can't be passed from a server component. Set it once in your themed form wrapper, and every form in the app gets translated messages:
 
