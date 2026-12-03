@@ -64,7 +64,7 @@ Every part takes `className` and a `render` prop. Render functions get the part'
 | `multiple` | `boolean` | Selects several items. The value is then an array |
 | `value` / `defaultValue` | `Item \| Item[] \| null` | The selected item(s), controlled / uncontrolled |
 | `onValueChange` | `(value, event) => void` | Called with the new value and the DOM event (none when changed from code) |
-| `inputValue` / `defaultInputValue` | `string` | The input's text, controlled / uncontrolled |
+| `inputValue` / `defaultInputValue` | `string` | The input's text, controlled / uncontrolled. You rarely need it: with a single value, the text follows `value` even when your code sets it (e.g. a barcode scan), replacing a half-typed query |
 | `onInputValueChange` | `(text, event) => void` | Called with the input's new text |
 | `onCreate` | `(query) => void` | Offers a "create" option while the text matches no item (see below) |
 | `itemToStringLabel` | `(item) => string` | Text shown in the input. `{ value, label }` objects use `label` without it |
