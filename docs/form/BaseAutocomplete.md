@@ -46,7 +46,7 @@ The parts are reached with dot notation, which works in server components too. F
 
 Every part takes `className` and a `render` prop. Render functions get the part's state (`AutocompleteInputState`, `AutocompleteItemState`, `AutocompletePopupState`, …), which is also set as data attributes: `data-open`, `data-popup-side`, `data-list-empty`, `data-highlighted`, `data-side`, `data-align`, `data-starting-style`, … The input, input group and trigger also carry the field's state (`data-invalid`, `data-dirty`, `data-touched`, `data-filled`, `data-focused`).
 
-`BaseAutocomplete.Root` props:
+`BaseAutocomplete.Root` props. Their type is exported as `BaseAutocompleteProps<Item>`, for your themed wrapper's props:
 
 | Prop | Type | Description |
 |------|------|-------------|

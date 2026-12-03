@@ -26,6 +26,17 @@ A Base UI [`Button`](https://base-ui.com/react/components/button) with sizes, a 
 <Button iconOnly aria-label="Delete"><TrashIcon /></Button>
 ```
 
+**Typing a wrapper.** The props type is exported as `BaseButtonProps`. It is a union (text button / `iconOnly` button), and a plain `Omit` merges its halves, so `iconOnly` would no longer require `aria-label` and `<BaseButton {...props} />` fails to type-check. Omit from each half instead:
+
+```tsx
+"use client";
+import { BaseButton, type BaseButtonProps } from "@omer-x/tailwind-ui-kit/button";
+
+type WithoutSpinner<Props> = Props extends unknown ? Omit<Props, "spinner"> : never;
+
+const Button = (props: WithoutSpinner<BaseButtonProps>) => <BaseButton {...props} spinner={<Spinner />} />;
+```
+
 **Default classes.** A `className` replaces the kit's conflicting classes (`cn` merges them), and keeps the rest:
 
 - **Size:** `h-*`, `text-*`, `leading-*`, `gap-*` and `px-*` from `size` (`md`: `h-10 text-sm leading-6 gap-3 px-4`). `iconOnly` sets `aspect-square px-0` instead of `px-*`.
