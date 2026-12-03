@@ -303,6 +303,13 @@ An `iconOnly` button needs no `group-data-pending:hidden`: its spinner already r
 
 `iconOnly` makes the button square at every size, and the types require an `aria-label`. While pending, the spinner replaces the icon.
 
+The props are now a union (text button / `iconOnly` button), so a wrapper typed with a plain `Omit` fails to type-check when it spreads its props (`Type 'boolean | undefined' is not assignable to type 'true'`). This hits every level: your themed wrapper of `BaseButton`, and wrappers of that wrapper. Use [`DistributiveOmit`](docs/utils/DistributiveOmit.md) from `@omer-x/tailwind-ui-kit/utils` instead:
+
+```diff
+- type Props = Omit<ComponentProps<typeof Button>, "variant">;
++ type Props = DistributiveOmit<ComponentProps<typeof Button>, "variant">;
+```
+
 ## Page
 
 ### `Pagination`: the app builds the links (mechanical, #16)
