@@ -35,3 +35,32 @@ import { Link } from "@/i18n/navigation";
   renderEllipsis={<span className="px-3 py-1" />}
 />
 ```
+
+**From a server page.** `Pagination` is a client component, and a server component can't pass it a function such as `renderLink`. Define `renderLink` in your own `"use client"` component, so the page passes only plain props:
+
+```tsx
+// src/components/ProductPagination.tsx
+"use client";
+import { Pagination } from "@omer-x/tailwind-ui-kit/page";
+import { Link } from "@/i18n/navigation";
+
+type ProductPaginationProps = { total: number, page: number, search?: string };
+
+const ProductPagination = ({ total, page, search }: ProductPaginationProps) => (
+  <Pagination
+    totalItems={total}
+    itemsPerPage={20}
+    currentPage={page}
+    renderLink={(page, props) => <Link {...props} href={{ pathname: "/products", query: { q: search, page } }} />}
+  />
+);
+
+export default ProductPagination;
+```
+
+```tsx
+// app/products/page.tsx (a server component)
+<ProductPagination total={total} page={page} search={search} />
+```
+
+To render the pagination entirely on the server, build it from [`usePagination`](usePagination.md). It is plain logic with no directive, so it runs in server components.
