@@ -209,6 +209,8 @@ Remove any `pending={isSubmitting}` you wired up by hand for submit buttons of `
   />
 ```
 
+`renderLink` is a function, so a server page can't pass it to `Pagination` (a client component): you get "Functions cannot be passed directly to Client Components". Move it into your own `"use client"` component. See "From a server page" in [`Pagination`](docs/page/Pagination.md).
+
 **Why:** typed hrefs (e.g. next-intl's typed pathnames) can't be built from a string, and the kit put `undefined` and joined arrays into links.
 
 ### `Pagination`: new markup (check manually, #16)
