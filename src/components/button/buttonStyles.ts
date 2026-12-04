@@ -9,7 +9,7 @@ export function buttonClassName(size: ButtonSize, iconOnly: boolean, className?:
     "h-12 text-base leading-7 gap-3": size === "lg",
     "h-10 text-sm leading-6 gap-3": size === "md",
     "h-8 text-sm leading-5 gap-1.5": size === "sm",
-    "h-6 text-xs leading-4 gap-1": size === "xs",
+    "h-7 text-xs leading-4 gap-1": size === "xs",
     // Side padding, or a square for icon-only buttons
     "px-5": size === "lg" && !iconOnly,
     "px-4": size === "md" && !iconOnly,
