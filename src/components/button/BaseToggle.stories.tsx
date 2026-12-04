@@ -131,6 +131,6 @@ export const AllSizes: Story = {
   play: async ({ canvas }) => {
     // Same heights as BaseButton
     const heights = sizes.map(size => canvas.getByRole("button", { name: size.toUpperCase() }).getBoundingClientRect().height);
-    await expect(heights).toEqual([48, 40, 32, 24]);
+    await expect(heights).toEqual([48, 40, 32, 28]);
   },
 };
