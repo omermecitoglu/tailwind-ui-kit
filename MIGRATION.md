@@ -318,9 +318,11 @@ The two small sizes of `BaseButton` and `BaseToggle` shrink. `lg`, `md` and the 
 | size | before | after |
 |---|---|---|
 | `sm` | `h-9 gap-2 px-3` (36px) | `h-8 gap-1.5 px-3` (32px) |
-| `xs` | `h-8 gap-2 px-2.5` (32px) | `h-6 gap-1 px-2` (24px) |
+| `xs` | `h-8 gap-2 px-2.5` (32px) | `h-7 gap-1 px-2` (28px) |
 
-Check places where a `sm` or `xs` button has to line up with something of a fixed height, such as an input next to it in a toolbar. Check icons inside `xs` buttons too: the button stays 24px tall, so an icon taller than that sticks out of it. To keep the old look in one place, give the button its old height in `className` (e.g. `h-9` for `sm`).
+`1.0.0-alpha.69` alone had `xs` at `h-6` (24px). It grew to `h-7` because a 20px icon was cramped at 24px (#183).
+
+Check places where a `sm` or `xs` button has to line up with something of a fixed height, such as an input next to it in a toolbar. Check icons inside `xs` buttons too: the button stays 28px tall, so an icon taller than that sticks out of it. Use 20px icons (`size-5`) or smaller. To keep the old look in one place, give the button its old height in `className` (e.g. `h-9` for `sm`).
 
 **Why:** `sm` and `xs` were too big for dense tables and toolbars. Icon-only `xs` buttons in table rows made those rows taller than the others.
 
