@@ -159,7 +159,7 @@ export const Pending: Story = {
   render: args => (
     <BaseToolbar.Root {...args}>
       <BaseToolbar.Button size="sm" className={buttonStyles} pending spinner={<span>…</span>}>Save</BaseToolbar.Button>
-      <BaseToolbar.Button size="sm" className={buttonStyles} iconOnly aria-label="Close">×</BaseToolbar.Button>
+      <BaseToolbar.Button size="sm" className={buttonStyles} icon="×" aria-label="Close" />
     </BaseToolbar.Root>
   ),
   play: async ({ canvasElement }) => {

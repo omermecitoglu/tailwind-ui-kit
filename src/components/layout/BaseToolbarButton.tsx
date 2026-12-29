@@ -19,7 +19,7 @@ const BaseToolbarButton = ({
     disabled={disabled}
     focusableWhenDisabled={focusableWhenDisabled}
     nativeButton={nativeButton}
-    render={props => (
+    render={({ children: _children, ...props }) => (
       <BaseButton
         {...props}
         {...buttonProps}

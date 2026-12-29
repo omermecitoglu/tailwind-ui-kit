@@ -11,7 +11,7 @@ export type ButtonState = {
   disabled: boolean,
 };
 
-type CommonProps = ComponentProps<"button"> & {
+type CommonProps = Omit<ComponentProps<"button">, "children"> & {
   render?: RenderProp<"button", ButtonState>,
   /**
    * Set to `false` when `render` doesn't render a `<button>` (e.g. a link),
@@ -33,25 +33,33 @@ type CommonProps = ComponentProps<"button"> & {
 };
 
 type TextButtonProps = {
-  iconOnly?: false,
+  icon?: never,
+  children?: ReactNode,
+};
+
+type IconTextButtonProps = {
+  /** Leading icon, replaced by `spinner` while pending. */
+  icon: ReactNode,
+  children: ReactNode,
 };
 
 type IconOnlyButtonProps = {
   /**
-   * A square button whose only content is an icon. It needs an `aria-label`,
-   * and the spinner replaces the icon while pending.
+   * Leading icon, replaced by `spinner` while pending.
+   * Without `children`, the button is square and needs an `aria-label`.
    */
-  "iconOnly": true,
+  "icon": ReactNode,
+  "children"?: never,
   "aria-label": string,
 };
 
-export type BaseButtonProps = CommonProps & (TextButtonProps | IconOnlyButtonProps);
+export type BaseButtonProps = CommonProps & (TextButtonProps | IconTextButtonProps | IconOnlyButtonProps);
 
 const BaseButton = ({
   size = "md",
   pending: pendingProp = false,
   spinner,
-  iconOnly = false,
+  icon,
   type,
   disabled = false,
   focusableWhenDisabled = false,
@@ -64,6 +72,8 @@ const BaseButton = ({
   const { pending: nativeFormPending } = useFormStatus();
   const { pending: baseFormPending } = use(FormContext);
   const pending = pendingProp || (type === "submit" && (nativeFormPending || baseFormPending));
+  const iconOnly = Boolean(icon) && (children === undefined || children === null || children === false || children === "");
+  const showSpinner = pending && Boolean(spinner);
   const [triggerRippleEffect, ripples] = useRipples();
 
   const handleClick: typeof onClick = e => {
@@ -87,8 +97,8 @@ const BaseButton = ({
       className={buttonClassName(size, iconOnly, className)}
     >
       {ripples}
-      {pending && spinner}
-      {!(pending && iconOnly && spinner) && children}
+      {showSpinner ? spinner : icon}
+      {children}
     </Button>
   );
 };

@@ -56,6 +56,7 @@ const meta = {
   argTypes: {
     size: { control: "inline-radio", options: sizes },
     spinner: { control: false },
+    icon: { control: false },
   },
 } satisfies Meta<typeof BaseButton>;
 
@@ -169,7 +170,7 @@ export const FocusableWhenDisabled: Story = {
 };
 
 export const IconOnly: Story = {
-  args: { "iconOnly": true, "aria-label": "Like", "children": <ThumbsUp /> },
+  args: { "icon": <ThumbsUp />, "aria-label": "Like", "children": undefined },
   play: async ({ canvas }) => {
     const { width, height } = canvas.getByRole("button", { name: "Like" }).getBoundingClientRect();
     await expect(width).toBe(height);
@@ -177,7 +178,7 @@ export const IconOnly: Story = {
 };
 
 export const IconOnlyPending: Story = {
-  args: { "iconOnly": true, "aria-label": "Like", "pending": true, "children": <ThumbsUp /> },
+  args: { "icon": <ThumbsUp />, "aria-label": "Like", "pending": true, "children": undefined },
   play: async ({ canvas }) => {
     const button = canvas.getByRole("button", { name: "Like" });
     // The spinner replaces the icon
@@ -188,12 +189,23 @@ export const IconOnlyPending: Story = {
 
 export const WithIcon: Story = {
   args: {
-    children: (
-      <>
-        <ThumbsUp />
-        With an Icon
-      </>
-    ),
+    icon: <ThumbsUp />,
+    children: "With an Icon",
+  },
+};
+
+export const WithIconPending: Story = {
+  args: {
+    icon: <ThumbsUp />,
+    pending: true,
+    children: "With an Icon",
+  },
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "With an Icon" });
+    // The spinner replaces the icon, keeping the label
+    await expect(button.querySelectorAll("svg")).toHaveLength(1);
+    await expect(canvas.getByTestId("spinner")).toBeInTheDocument();
+    await expect(button).toHaveTextContent("With an Icon");
   },
 };
 
@@ -231,18 +243,13 @@ export const AllVariants: Story = {
           <BaseButton {...args} size={size} pending>Pending</BaseButton>
           <BaseButton {...args} size={size} disabled>Disabled</BaseButton>
           <BaseButton {...args} size={size} disabled focusableWhenDisabled>Focusable When Disabled</BaseButton>
-          <BaseButton {...args} size={size} iconOnly aria-label="Like">
-            <ThumbsUp />
-          </BaseButton>
-          <BaseButton {...args} size={size} iconOnly aria-label="Like" pending>
-            <ThumbsUp />
-          </BaseButton>
+          <BaseButton {...args} size={size} icon={<ThumbsUp />} aria-label="Like">{undefined}</BaseButton>
+          <BaseButton {...args} size={size} icon={<ThumbsUp />} aria-label="Like" pending>{undefined}</BaseButton>
           <div className="grid w-60">
             <BaseButton {...args} size={size}>Wide</BaseButton>
           </div>
           <div className="grid w-60">
-            <BaseButton {...args} size={size}>
-              <ThumbsUp />
+            <BaseButton {...args} size={size} icon={<ThumbsUp />}>
               Wide with an Icon
             </BaseButton>
           </div>
@@ -267,12 +274,12 @@ export const ThemedWrapper: Story = {
   render: () => (
     <div className="flex gap-2">
       <ThemedButton pending>Save</ThemedButton>
-      <ThemedButton iconOnly aria-label="Like"><ThumbsUp /></ThemedButton>
+      <ThemedButton icon={<ThumbsUp />} aria-label="Like" />
       {/* @ts-expect-error -- an icon-only button needs an `aria-label` */}
-      <ThemedButton iconOnly><ThumbsUp /></ThemedButton>
-      <SaveButton iconOnly aria-label="Save draft"><ThumbsUp /></SaveButton>
+      <ThemedButton icon={<ThumbsUp />} />
+      <SaveButton icon={<ThumbsUp />} aria-label="Save draft" />
       {/* @ts-expect-error -- a wrapper of the wrapper still needs an `aria-label` */}
-      <SaveButton iconOnly><ThumbsUp /></SaveButton>
+      <SaveButton icon={<ThumbsUp />} />
     </div>
   ),
   play: async ({ canvas }) => {
