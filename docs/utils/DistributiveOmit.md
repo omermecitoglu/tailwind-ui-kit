@@ -4,7 +4,7 @@ Import from `@omer-x/tailwind-ui-kit/utils`. See the [README](../../README.md) f
 
 `DistributiveOmit<T, K>` is `Omit` for union types: it omits the keys `K` from each member of `T` separately.
 
-Some props types are unions, e.g. `BaseButtonProps` (a text button, or an `iconOnly` button that requires `aria-label`). A plain `Omit` merges the members first, so the link between them is lost: `iconOnly` no longer requires `aria-label`, and spreading the props back fails to type-check:
+Some props types are unions, e.g. `BaseButtonProps` (a text button, an icon + text button, or an icon-only button that requires `aria-label`). A plain `Omit` merges the members first, so the link between them is lost: an icon-only button no longer requires `aria-label`, and spreading the props back fails to type-check:
 
 ```tsx
 type Props = Omit<ComponentProps<typeof Button>, "variant">;

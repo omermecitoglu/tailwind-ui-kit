@@ -34,7 +34,7 @@ Data attributes: `data-orientation`, `data-disabled`.
 
 ## `BaseToolbar.Button`
 
-A [`BaseButton`](../button/BaseButton.md) that joins the toolbar's keyboard navigation. It takes every `BaseButton` prop (`size`, `pending`, `spinner`, `iconOnly`, `render`, `nativeButton`, …). Unlike `BaseButton`, `focusableWhenDisabled` defaults to `true`, so disabled buttons stay in the arrow-key order.
+A [`BaseButton`](../button/BaseButton.md) that joins the toolbar's keyboard navigation. It takes every `BaseButton` prop (`size`, `pending`, `spinner`, `icon`, `render`, `nativeButton`, …). Unlike `BaseButton`, `focusableWhenDisabled` defaults to `true`, so disabled buttons stay in the arrow-key order.
 
 Data attributes: `BaseButton`'s (`data-disabled`, `data-pending`, `data-icon-only`), plus `data-orientation` and `data-focusable`.
 
