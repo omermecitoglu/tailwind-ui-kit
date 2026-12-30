@@ -50,4 +50,6 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           TELEGRAM_BOT_ID: ${{ secrets.TELEGRAM_BOT_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          # The first connection to Telegram can take seconds. Node's default (500ms) gives up and stops the release
+          NODE_OPTIONS: --network-family-autoselection-attempt-timeout=10000
         run: npx semantic-release
