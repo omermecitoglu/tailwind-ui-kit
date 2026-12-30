@@ -39,7 +39,7 @@ const Button = (props: DistributiveOmit<BaseButtonProps, "spinner">) => <BaseBut
 
 **Default classes.** A `className` replaces the kit's conflicting classes (`cn` merges them), and keeps the rest:
 
-- **Size:** `h-*`, `text-*`, `leading-*`, `gap-*` and `px-*` from `size` (`md`: `h-10 text-sm leading-6 gap-3 px-4`). Icon-only buttons (`icon` without `children`) set `aspect-square px-0` instead of `px-*`.
+- **Size:** `h-*`, `text-*`, `leading-*`, `gap-*` and `px-*` from `size` (`md`: `h-9 text-sm leading-6 gap-3 px-4`). The heights are the same as `BaseInput`'s, so both line up in a row. Icon-only buttons (`icon` without `children`) set `aspect-square px-0` instead of `px-*`.
 - **Layout:** `relative flex items-center justify-center rounded-md font-medium select-none`. Keep `relative`: the ripple is placed against it.
 - **States:** `outline-0 transition-colors`, `focus-visible:outline-2 focus-visible:outline-offset-2`, `cursor-pointer` and `data-disabled:cursor-default`.
 - **No colors:** background, text, hover and focus outline colors are all yours (see the README's theming example).

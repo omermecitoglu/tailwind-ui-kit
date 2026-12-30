@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { expect, fn, waitFor } from "storybook/test";
 import BaseForm from "../form/BaseForm";
+import BaseInput from "../form/BaseInput";
 import BaseButton, { type BaseButtonProps } from "./BaseButton";
 import type { DistributiveOmit } from "../../utils/types";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -257,6 +258,27 @@ export const AllVariants: Story = {
       ))}
     </div>
   ),
+};
+
+export const BesideInput: Story = {
+  render: args => (
+    <div className="flex flex-col gap-4">
+      {sizes.map(size => (
+        <div key={size} className="flex items-center gap-2">
+          <BaseInput size={size} aria-label={`Amount ${size}`} placeholder="Amount" className="border border-neutral-300" />
+          <BaseButton {...args} size={size}>{`Add ${size}`}</BaseButton>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    // Buttons and inputs of the same size line up in a row (#190)
+    for (const size of sizes) {
+      const input = canvas.getByRole("textbox", { name: `Amount ${size}` });
+      const button = canvas.getByRole("button", { name: `Add ${size}` });
+      await expect(button.getBoundingClientRect().height).toBe(input.getBoundingClientRect().height);
+    }
+  },
 };
 
 // An app's themed wrapper. `DistributiveOmit` omits from each half of the props union (text / icon-only),
