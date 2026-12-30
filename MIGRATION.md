@@ -10,7 +10,7 @@ Each breaking change has its own section with before / after code and the reason
 **The "check manually" changes**, all in one list, since the compiler won't point you to them:
 
 - [ ] [Submit buttons get the full pending state while their form submits](#submit-buttons-get-the-full-pending-state-while-their-form-submits-check-manually-5)
-- [ ] [`sm` and `xs` buttons are smaller](#sm-and-xs-buttons-are-smaller-check-manually-181)
+- [ ] [`md`, `sm` and `xs` buttons are smaller](#md-sm-and-xs-buttons-are-smaller-check-manually-181-190)
 - [ ] [`Pagination`: new markup](#pagination-new-markup-check-manually-16)
 - [ ] [Dialogs and drawers stack at `z-50`, toasts at `z-60`](#dialogs-and-drawers-stack-at-z-50-toasts-at-z-60-check-manually-130)
 - [ ] [Toasts stack by themselves: drop your own animation classes](#toasts-stack-by-themselves-drop-your-own-animation-classes-check-manually-132)
@@ -311,20 +311,21 @@ The props are now a union (text button / `iconOnly` button), so a wrapper typed 
 + type Props = DistributiveOmit<ComponentProps<typeof Button>, "variant">;
 ```
 
-### `sm` and `xs` buttons are smaller (check manually, #181)
+### `md`, `sm` and `xs` buttons are smaller (check manually, #181, #190)
 
-The two small sizes of `BaseButton` and `BaseToggle` shrink. `lg`, `md` and the font sizes stay the same:
+`BaseButton` and `BaseToggle` shrink at every size but `lg`, including the default `md`. The font sizes stay the same:
 
 | size | before | after |
 |---|---|---|
+| `md` | `h-10` (40px) | `h-9` (36px) |
 | `sm` | `h-9 gap-2 px-3` (36px) | `h-8 gap-1.5 px-3` (32px) |
 | `xs` | `h-8 gap-2 px-2.5` (32px) | `h-7 gap-1 px-2` (28px) |
 
-`1.0.0-alpha.69` alone had `xs` at `h-6` (24px). It grew to `h-7` because a 20px icon was cramped at 24px (#183).
+`md` shrank later than the others: it was still `h-10` up to `1.0.0-alpha.71`. `1.0.0-alpha.69` alone had `xs` at `h-6` (24px). It grew to `h-7` because a 20px icon was cramped at 24px (#183).
 
-Check places where a `sm` or `xs` button has to line up with something of a fixed height, such as an input next to it in a toolbar. Check icons inside `xs` buttons too: the button stays 28px tall, so an icon taller than that sticks out of it. Use 20px icons (`size-5`) or smaller. To keep the old look in one place, give the button its old height in `className` (e.g. `h-9` for `sm`).
+Buttons are now as tall as `BaseInput` at every size, so remove any `className` height that made them line up. Check places where a `md`, `sm` or `xs` button has to line up with something else of a fixed height. Check icons inside `xs` buttons too: the button stays 28px tall, so an icon taller than that sticks out of it. Use 20px icons (`size-5`) or smaller. To keep the old look in one place, give the button its old height in `className` (e.g. `h-10` for `md`).
 
-**Why:** `sm` and `xs` were too big for dense tables and toolbars. Icon-only `xs` buttons in table rows made those rows taller than the others.
+**Why:** `sm` and `xs` were too big for dense tables and toolbars. Icon-only `xs` buttons in table rows made those rows taller than the others. A `md` button was 4px taller than a `md` input next to it.
 
 ## Page
 
