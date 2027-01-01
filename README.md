@@ -60,6 +60,10 @@ Within the same z-index, the part opened last paints on top, so a tooltip or men
 
 Keep your app's own positioned layers (sticky headers, sidebars, …) **below `z-50`**, or they cover open dialogs. To change a layer, pass a `z-*` class: `className` on a popup, `renderBackdrop` / `renderViewport` on a dialog or drawer, `positionerClassName` / `renderPositioner` on a positioned popup.
 
+### Reduced motion
+
+When the user asks for less motion (`prefers-reduced-motion`), popups, panels, toasts and indicators change at once instead of moving or fading, and buttons show no ripples. Only color transitions stay. To keep a transition, pass your own `motion-reduce:transition-*` class.
+
 ## Theming: wrap once, use everywhere
 
 Create your themed versions in your app and import those instead of the base components:
