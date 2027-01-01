@@ -15,7 +15,7 @@ A Base UI [`Checkbox`](https://base-ui.com/react/components/checkbox) with its l
 | `indeterminate` | `boolean` | `false` | Show the mixed state (`aria-checked="mixed"`). It doesn't change `checked` |
 | `parent` | `boolean` | `false` | Make it the "select all" checkbox of a `BaseCheckboxGroup` with `allValues`. It checks or clears the whole group, is indeterminate when only some are checked, and isn't submitted |
 | `value` | `string` | `"true"` | Submitted when checked |
-| `uncheckedValue` | `string` | `"false"` | Submitted when unchecked |
+| `uncheckedValue` | `string` | `"false"` | Submitted when unchecked. Not used inside a [`BaseCheckboxGroup`](./BaseCheckboxGroup.md): there, unchecked boxes submit nothing |
 | `onCheckedChange` | `(checked: boolean, event: Event) => void` | | Called with the new state and the DOM event that changed it |
 | `render` | `RenderProp<"span", CheckboxState>` | | Render another element for the box |
 | …rest | | | `name`, `checked`, `defaultChecked`, `disabled`, `readOnly`, `required`, `form`, `inputRef`, `nativeButton`, and `<span>` props |
