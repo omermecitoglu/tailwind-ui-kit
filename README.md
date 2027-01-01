@@ -18,8 +18,6 @@ Read these before using or changing any component.
 
 ## Installation
 
-> Upgrading from `1.0.0-alpha.18`? See [`MIGRATION.md`](./MIGRATION.md) (also in `node_modules/@omer-x/tailwind-ui-kit/MIGRATION.md`).
-
 ```sh
 npm install @omer-x/tailwind-ui-kit
 ```

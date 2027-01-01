@@ -57,7 +57,6 @@ Base UI's part-per-element API is too verbose for everyday use. A simple dialog 
 - **Client components.** Every exported component is a client component and its file starts with `"use client"`. `src/components/client-directive.test.ts` fails for any `.tsx` file under `src/components` (stories aside) without it, internal `Just*` elements included.
 - **One component per file**, exported as the default export, named after the file.
 - **Compound components are namespaces** (#104). A component made of parts has its root in `<Name>Root.tsx`, each part in its own file, and a `<Name>.ts` that only re-exports them: `export { default as Root } from "./BaseMenuRoot"`, `export { default as Popup } from "./BaseMenuPopup"`, …. The category's `index.ts` exports it with `export * as BaseMenu from "./BaseMenu"`, and apps write `<BaseMenu.Root>`, `<BaseMenu.Popup>`. Never attach parts with `Object.assign`: bundlers can't drop parts attached to a function, so using one part would ship all of them. (`BaseScrollArea` is the exception: it renders every part itself, so attaching them costs nothing.)
-- **Breaking changes update `MIGRATION.md` in the same PR**, with a before/after section and a short reason. The guide ships with the package (see #60).
 
 ## Structure
 
