@@ -7,7 +7,7 @@ A Base UI [`Checkbox`](https://base-ui.com/react/components/checkbox) with its l
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `label` | `ReactNode` | | Text next to the checkbox, inside a `<label>` that wraps both. Without it, `aria-label` or `aria-labelledby` is required |
-| `labelClassName` | `string` | | Classes for the `<label>` around the checkbox and its text (default `flex items-center gap-2 text-sm font-normal`). Only with `label` |
+| `labelClassName` | `string` | | Classes for the `<label>` around the checkbox and its text (default `flex items-center gap-2 text-sm font-normal` and a pointer cursor while enabled). Only with `label` |
 | `icon` | `ReactNode` | | Shown inside the box when checked. The kit bundles none |
 | `indeterminateIcon` | `ReactNode` | `icon` | Shown inside the box when indeterminate |
 | `renderIndicator` | `RenderProp<"span", CheckboxState>` | | Style the indicator that holds the icon |

@@ -24,6 +24,7 @@ export const Default: Story = {};
 export const ChangeHandler: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const toggle = canvas.getByRole("switch", { name: "Active" });
+    await expect(toggle).toHaveStyle({ cursor: "pointer" });
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute("data-checked");
     await expect(args.onCheckedChange).toHaveBeenCalledOnce();

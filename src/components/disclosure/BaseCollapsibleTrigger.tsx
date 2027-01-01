@@ -30,9 +30,10 @@ const BaseCollapsibleTrigger = ({
       "items-center",
       "gap-2",
       "text-left",
+      "cursor-pointer",
       "focus-visible:outline-2",
       "focus-visible:outline-offset-2",
-      "data-disabled:cursor-not-allowed",
+      "data-disabled:cursor-default",
       className,
     )}
   >

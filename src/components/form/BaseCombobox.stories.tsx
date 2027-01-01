@@ -109,7 +109,9 @@ export const Clear: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const input = canvas.getByRole("combobox", { name: "Fruit" });
     await expect(input).toHaveValue("Banana");
-    await userEvent.click(canvas.getByRole("button", { name: "Clear" }));
+    const clear = canvas.getByRole("button", { name: "Clear" });
+    await expect(clear).toHaveStyle({ cursor: "pointer" });
+    await userEvent.click(clear);
     await expect(input).toHaveValue("");
     await expect(args.onValueChange).toHaveBeenLastCalledWith(null, expect.any(Event));
   },

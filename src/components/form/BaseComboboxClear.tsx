@@ -1,5 +1,7 @@
 "use client";
 import { Combobox } from "@base-ui/react/combobox";
+import { cn } from "cn";
+import { clickableCursor } from "./cursorStyles";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 
@@ -19,8 +21,8 @@ type BaseComboboxClearProps = ComponentProps<"button"> & {
 };
 
 /** A button that clears the selected value and the input. Renders a `<button>`, only while there's something to clear. */
-const BaseComboboxClear = (props: BaseComboboxClearProps) => (
-  <Combobox.Clear {...props} />
+const BaseComboboxClear = ({ className, ...otherProps }: BaseComboboxClearProps) => (
+  <Combobox.Clear {...otherProps} className={cn(clickableCursor, className)} />
 );
 
 export default BaseComboboxClear;

@@ -20,7 +20,7 @@ export function numberFieldButtonClassName(size: InputSize) {
     "transition-colors",
     "select-none",
     "cursor-pointer",
-    "data-disabled:cursor-not-allowed",
+    "data-disabled:cursor-default",
     "data-readonly:cursor-default",
   ]);
 }

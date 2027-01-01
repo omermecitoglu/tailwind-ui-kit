@@ -61,6 +61,8 @@ export const Disabled: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const box = canvas.getByRole("checkbox", { name: "I accept the terms" });
     await expect(box).toHaveAttribute("data-disabled");
+    await expect(box).toHaveStyle({ cursor: "default" });
+    await expect(canvas.getByText("I accept the terms")).toHaveStyle({ cursor: "default" });
     await userEvent.click(box);
     await expect(box).toHaveAttribute("data-checked");
     await expect(args.onCheckedChange).not.toHaveBeenCalled();
@@ -72,6 +74,8 @@ export const ChangeHandler: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const box = canvas.getByRole("checkbox", { name: "I accept the terms" });
     await expect(box).toHaveAttribute("data-unchecked");
+    await expect(box).toHaveStyle({ cursor: "pointer" });
+    await expect(canvas.getByText("I accept the terms")).toHaveStyle({ cursor: "pointer" });
     await userEvent.click(canvas.getByText("I accept the terms"));
     await expect(box).toHaveAttribute("data-checked");
     await expect(args.onCheckedChange).toHaveBeenCalledOnce();

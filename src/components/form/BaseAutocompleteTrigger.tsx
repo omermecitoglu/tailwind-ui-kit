@@ -1,5 +1,7 @@
 "use client";
 import { Autocomplete } from "@base-ui/react/autocomplete";
+import { cn } from "cn";
+import { clickableCursor } from "./cursorStyles";
 import type { AutocompleteInputState } from "./autocompleteTypes";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
@@ -11,8 +13,8 @@ type BaseAutocompleteTriggerProps = ComponentProps<"button"> & {
 };
 
 /** A button that opens the popup. Renders a `<button>`, with `data-popup-open` while the popup is open. */
-const BaseAutocompleteTrigger = (props: BaseAutocompleteTriggerProps) => (
-  <Autocomplete.Trigger {...props} />
+const BaseAutocompleteTrigger = ({ className, ...otherProps }: BaseAutocompleteTriggerProps) => (
+  <Autocomplete.Trigger {...otherProps} className={cn(clickableCursor, className)} />
 );
 
 export default BaseAutocompleteTrigger;

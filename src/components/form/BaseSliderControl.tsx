@@ -21,7 +21,7 @@ const BaseSliderControl = ({ className, ...otherProps }: BaseSliderControlProps)
       "touch-none",
       "items-center",
       "select-none",
-      "data-disabled:cursor-not-allowed",
+      "data-disabled:cursor-default",
       "data-[orientation=horizontal]:w-full",
       "data-[orientation=horizontal]:py-2",
       "data-[orientation=vertical]:grow",

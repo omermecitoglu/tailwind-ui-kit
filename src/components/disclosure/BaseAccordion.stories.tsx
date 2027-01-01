@@ -110,6 +110,8 @@ export const DisabledItem: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: "Second item" });
     await expect(trigger).toHaveAttribute("data-disabled");
+    await expect(trigger).toHaveStyle({ cursor: "default" });
+    await expect(canvas.getByRole("button", { name: "First item" })).toHaveStyle({ cursor: "pointer" });
     await userEvent.click(trigger);
     await expect(args.onValueChange).not.toHaveBeenCalled();
     await expect(trigger).toHaveAttribute("aria-expanded", "false");

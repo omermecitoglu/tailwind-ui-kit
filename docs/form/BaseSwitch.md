@@ -8,7 +8,7 @@ A Base UI [`Switch`](https://base-ui.com/react/components/switch) with its label
 |------|------|---------|-------------|
 | `label` | `ReactNode` | | Text next to the switch (required) |
 | `size` | `"lg" \| "md" \| "sm" \| "xs"` | `"md"` | Track and thumb size (track 44×24, 36×20, 28×16, 24×14; thumb 18, 14, 12, 10) |
-| `labelClassName` | `string` | | Classes for the `<label>` around the switch and its text (default `flex items-center gap-2 text-sm font-normal`) |
+| `labelClassName` | `string` | | Classes for the `<label>` around the switch and its text (default `flex items-center gap-2 text-sm font-normal` and a pointer cursor while enabled) |
 | `renderThumb` | `RenderProp<"span", SwitchState>` | | Style the thumb |
 | `value` | `string` | `"true"` | Submitted when checked |
 | `uncheckedValue` | `string` | `"false"` | Submitted when unchecked |

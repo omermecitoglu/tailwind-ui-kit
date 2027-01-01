@@ -78,6 +78,7 @@ export const Default: Story = {
     const trigger = canvas.getByRole("combobox", { name: "Fruit" });
     await expect(trigger).toHaveTextContent("Pick a fruit");
     await expect(trigger).toHaveAttribute("data-placeholder");
+    await expect(trigger).toHaveStyle({ cursor: "pointer" });
 
     await userEvent.click(trigger);
     // The popup fades in from `opacity: 0`, so visibility is only reached after the transition
@@ -129,6 +130,7 @@ export const Disabled: Story = {
     const trigger = canvas.getByRole("combobox", { name: "Fruit" });
     await expect(trigger).toHaveTextContent("Banana");
     await expect(trigger).toHaveAttribute("data-disabled");
+    await expect(trigger).toHaveStyle({ cursor: "default" });
     await userEvent.click(trigger);
     await expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   },

@@ -8,7 +8,7 @@ A Base UI [`Radio`](https://base-ui.com/react/components/radio-group) with its l
 |------|------|---------|-------------|
 | `label` | `ReactNode` | | Text next to the radio (required) |
 | `value` | `string` | | Submitted under the group's `name` when selected (required) |
-| `labelClassName` | `string` | | Classes for the `<label>` around the radio and its text (default `flex items-center gap-2 text-sm font-normal`) |
+| `labelClassName` | `string` | | Classes for the `<label>` around the radio and its text (default `flex items-center gap-2 text-sm font-normal` and a pointer cursor while enabled) |
 | `icon` | `ReactNode` | | Shown inside the radio when selected, e.g. a dot (`<span className="size-1.5 rounded-full bg-white" />`). The kit bundles none |
 | `renderIndicator` | `RenderProp<"span", RadioState>` | | Style the indicator that holds the icon |
 | `keepIndicatorMounted` | `boolean` | `false` | Keep the indicator in the DOM when not selected (e.g. to animate it out) |

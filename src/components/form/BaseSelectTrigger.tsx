@@ -1,6 +1,7 @@
 "use client";
 import { Select } from "@base-ui/react/select";
 import { cn } from "cn";
+import { clickableCursor } from "./cursorStyles";
 import { type InputSize, inputBaseClasses, inputSizeClasses } from "./inputSizes";
 import type { SelectTriggerState } from "./selectTypes";
 import type { RenderProp } from "../../utils/render";
@@ -22,7 +23,8 @@ const BaseSelectTrigger = ({ size = "md", className, ...otherProps }: BaseSelect
   <Select.Trigger
     {...otherProps}
     className={cn(
-      "flex cursor-default items-center justify-between gap-2 text-left select-none",
+      "flex items-center justify-between gap-2 text-left select-none",
+      clickableCursor,
       inputSizeClasses(size),
       inputBaseClasses,
       className,

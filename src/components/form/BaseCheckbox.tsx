@@ -2,6 +2,7 @@
 import { Checkbox } from "@base-ui/react/checkbox";
 import { cn } from "cn";
 import { type ComponentProps, type ReactNode, type Ref } from "react";
+import { clickableCursor, clickableLabelCursor } from "./cursorStyles";
 import type { RenderProp } from "../../utils/render";
 
 export type CheckboxState = {
@@ -95,6 +96,7 @@ const BaseCheckbox = ({
         "transition-colors",
         "duration-150",
         "ease-[ease]",
+        clickableCursor,
         "focus-visible:outline-2",
         "focus-visible:outline-offset-2",
         className,
@@ -117,7 +119,7 @@ const BaseCheckbox = ({
   );
   if (label === undefined) return box;
   return (
-    <label className={cn("flex items-center gap-2 text-sm font-normal", labelClassName)}>
+    <label className={cn("flex items-center gap-2 text-sm font-normal", clickableLabelCursor, labelClassName)}>
       {box}
       {label}
     </label>

@@ -1,5 +1,7 @@
 "use client";
 import { Autocomplete } from "@base-ui/react/autocomplete";
+import { cn } from "cn";
+import { clickableCursor } from "./cursorStyles";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 
@@ -19,8 +21,8 @@ type BaseAutocompleteClearProps = ComponentProps<"button"> & {
 };
 
 /** A button that clears the input. Renders a `<button>`, only while the input has a value. */
-const BaseAutocompleteClear = (props: BaseAutocompleteClearProps) => (
-  <Autocomplete.Clear {...props} />
+const BaseAutocompleteClear = ({ className, ...otherProps }: BaseAutocompleteClearProps) => (
+  <Autocomplete.Clear {...otherProps} className={cn(clickableCursor, className)} />
 );
 
 export default BaseAutocompleteClear;

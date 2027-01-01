@@ -29,6 +29,6 @@ export function sliderThumbClassName(size: SliderSize) {
     "select-none",
     "outline-offset-2",
     "has-focus-visible:outline-2",
-    "data-disabled:cursor-not-allowed",
+    "data-disabled:cursor-default",
   ]);
 }

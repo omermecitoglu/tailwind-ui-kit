@@ -2,6 +2,7 @@
 import { Field } from "@base-ui/react/field";
 import { Radio } from "@base-ui/react/radio";
 import { cn } from "cn";
+import { clickableCursor, clickableLabelCursor } from "./cursorStyles";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps, ReactNode, Ref } from "react";
 
@@ -47,7 +48,7 @@ const BaseRadio = ({
     disabled={otherProps.disabled}
     // eslint-disable-next-line jsx-a11y/label-has-associated-control -- the label gets its text from the children below
     render={<label />}
-    className={cn("flex items-center gap-2 text-sm font-normal", labelClassName)}
+    className={cn("flex items-center gap-2 text-sm font-normal", clickableLabelCursor, labelClassName)}
   >
     <Radio.Root
       {...otherProps}
@@ -61,6 +62,7 @@ const BaseRadio = ({
         "transition-colors",
         "duration-150",
         "ease-[ease]",
+        clickableCursor,
         "focus-visible:outline-2",
         "focus-visible:outline-offset-2",
         className,

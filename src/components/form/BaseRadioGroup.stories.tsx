@@ -122,6 +122,11 @@ export const DisabledRadio: Story = {
     const team = canvas.getByRole("radio", { name: "Team" });
     await expect(team).toHaveAttribute("data-disabled");
     await expect(canvas.getByText("Team").closest("label")).toHaveAttribute("data-disabled");
+    await expect(team).toHaveStyle({ cursor: "default" });
+    await expect(canvas.getByText("Team")).toHaveStyle({ cursor: "default" });
+    const other = canvas.getAllByRole("radio").find(radio => radio !== team);
+    await expect(other).toHaveStyle({ cursor: "pointer" });
+    await expect(other?.closest("label")).toHaveStyle({ cursor: "pointer" });
     await userEvent.click(team);
     await expect(team).not.toHaveAttribute("data-checked");
   },

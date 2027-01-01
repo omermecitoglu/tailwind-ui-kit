@@ -34,7 +34,7 @@ const BaseNavigationMenuTrigger = ({ className, ...otherProps }: BaseNavigationM
       "cursor-pointer",
       "focus-visible:outline-2",
       "focus-visible:outline-offset-2",
-      "data-disabled:cursor-not-allowed",
+      "data-disabled:cursor-default",
       className,
     )}
   />

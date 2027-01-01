@@ -2,6 +2,7 @@
 import { Switch } from "@base-ui/react/switch";
 import { cn } from "cn";
 import { type ComponentProps, type ReactNode, type Ref } from "react";
+import { clickableCursor, clickableLabelCursor } from "./cursorStyles";
 import type { RenderProp } from "../../utils/render";
 
 export type SwitchSize = "lg" | "md" | "sm" | "xs";
@@ -52,7 +53,7 @@ const BaseSwitch = ({
   className,
   ...otherProps
 }: BaseSwitchProps) => (
-  <label className={cn("flex items-center gap-2 text-sm font-normal", labelClassName)}>
+  <label className={cn("flex items-center gap-2 text-sm font-normal", clickableLabelCursor, labelClassName)}>
     <Switch.Root
       {...otherProps}
       value={value}
@@ -73,6 +74,7 @@ const BaseSwitch = ({
         "transition-colors",
         "duration-150",
         "ease-[ease]",
+        clickableCursor,
         "focus-visible:outline-2",
         "focus-visible:outline-offset-2",
         className,
