@@ -29,6 +29,7 @@ export const stackedToastClassName = [
   "transition-[transform,opacity,height]",
   "duration-500",
   "ease-[cubic-bezier(0.22,1,0.36,1)]",
+  "motion-reduce:transition-none",
   "data-limited:opacity-0",
   "data-starting-style:[transform:translateY(150%)]",
   "data-ending-style:opacity-0",
@@ -48,4 +49,5 @@ export const anchoredToastClassName = [
   "data-ending-style:opacity-0",
   "data-starting-style:scale-90",
   "data-starting-style:opacity-0",
+  "motion-reduce:transition-none",
 ];

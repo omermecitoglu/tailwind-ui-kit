@@ -89,6 +89,7 @@ const BaseSwitch = ({
           "transition-[translate,background-color]",
           "duration-150",
           "ease-[ease]",
+          "motion-reduce:transition-none",
           // The track's inner width (its container) minus the thumb's own width
           "data-checked:translate-x-[calc(100cqw-100%)]",
           "rtl:data-checked:-translate-x-[calc(100cqw-100%)]",

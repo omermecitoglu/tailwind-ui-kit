@@ -11,5 +11,6 @@ export const backdropClassNames = [
   "data-ending-style:opacity-0",
   "data-starting-style:opacity-0",
   "dark:opacity-70",
+  "motion-reduce:transition-none",
   "supports-[-webkit-touch-callout:none]:absolute",
 ];

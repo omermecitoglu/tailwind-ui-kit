@@ -167,6 +167,7 @@ const BaseSelectPopup = ({
             "data-[side=none]:data-starting-style:scale-100",
             "data-[side=none]:data-starting-style:opacity-100",
             "data-[side=none]:data-starting-style:transition-none",
+            "motion-reduce:transition-none",
             className,
           )}
         >

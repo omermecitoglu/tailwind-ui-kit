@@ -12,4 +12,5 @@ export const popupTransitionClassNames = [
   "data-starting-style:scale-95",
   "data-starting-style:opacity-0",
   "data-instant:transition-none",
+  "motion-reduce:transition-none",
 ];

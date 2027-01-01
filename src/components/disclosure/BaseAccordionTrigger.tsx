@@ -57,6 +57,7 @@ const BaseAccordionTrigger = ({
             "shrink-0",
             "transition-transform",
             "duration-150",
+            "motion-reduce:transition-none",
             iconClassName,
           )}
         >

@@ -157,6 +157,7 @@ const BaseNavigationMenuPopup = ({
           "duration-300",
           "ease-out",
           "data-instant:transition-none",
+          "motion-reduce:transition-none",
           positionerClassName,
           positionerElement.className,
         )}
@@ -176,6 +177,7 @@ const BaseNavigationMenuPopup = ({
             "data-ending-style:duration-150",
             "data-starting-style:scale-95",
             "data-starting-style:opacity-0",
+            "motion-reduce:transition-none",
             className,
           )}
         />

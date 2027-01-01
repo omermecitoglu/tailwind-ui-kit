@@ -30,6 +30,7 @@ const BaseToastContent = ({ className, ...otherProps }: BaseToastContentProps) =
       "data-behind:opacity-0",
       "data-expanded:pointer-events-auto",
       "data-expanded:opacity-100",
+      "motion-reduce:transition-none",
       className,
     )}
   />

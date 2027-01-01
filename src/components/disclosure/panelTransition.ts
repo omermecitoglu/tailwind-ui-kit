@@ -13,6 +13,7 @@ const panelTransition = cn(
   "ease-out",
   "data-ending-style:h-0",
   "data-starting-style:h-0",
+  "motion-reduce:transition-none",
   // `hidden="until-found"` must stay findable by the browser's page search
   "[&[hidden]:not([hidden=until-found])]:hidden",
 );

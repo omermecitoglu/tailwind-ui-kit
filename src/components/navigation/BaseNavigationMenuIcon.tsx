@@ -21,7 +21,7 @@ type BaseNavigationMenuIconProps = ComponentProps<"span"> & {
 const BaseNavigationMenuIcon = ({ className, children = null, ...otherProps }: BaseNavigationMenuIconProps) => (
   <NavigationMenu.Icon
     {...otherProps}
-    className={cn("inline-flex", "transition-transform", "duration-200", "ease-out", className)}
+    className={cn("inline-flex", "transition-transform", "duration-200", "ease-out", "motion-reduce:transition-none", className)}
   >
     {children}
   </NavigationMenu.Icon>

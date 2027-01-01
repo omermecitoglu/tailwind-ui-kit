@@ -98,6 +98,7 @@ const BaseDialogPopup = ({
           "data-nested-dialog-open:after:bg-black/5",
           "data-starting-style:scale-90",
           "data-starting-style:opacity-0",
+          "motion-reduce:transition-none",
           className,
         )}
       />

@@ -176,6 +176,7 @@ const BaseAutocompletePopup = ({
             "data-ending-style:opacity-0",
             "data-starting-style:scale-95",
             "data-starting-style:opacity-0",
+            "motion-reduce:transition-none",
             className,
           )}
         >

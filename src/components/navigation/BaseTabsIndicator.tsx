@@ -37,6 +37,7 @@ const BaseTabsIndicator = ({ className, ...otherProps }: BaseTabsIndicatorProps)
       "transition-all",
       "duration-200",
       "ease-in-out",
+      "motion-reduce:transition-none",
       className,
     )}
   />

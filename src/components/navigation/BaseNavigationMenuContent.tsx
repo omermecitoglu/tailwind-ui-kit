@@ -38,6 +38,7 @@ const BaseNavigationMenuContent = ({ className, ...otherProps }: BaseNavigationM
       "data-starting-style:data-[activation-direction=right]:translate-x-1/2",
       "data-ending-style:data-[activation-direction=left]:translate-x-1/2",
       "data-ending-style:data-[activation-direction=right]:-translate-x-1/2",
+      "motion-reduce:transition-none",
       className,
     )}
   />
