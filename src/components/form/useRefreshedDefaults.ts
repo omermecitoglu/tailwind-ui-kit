@@ -3,13 +3,11 @@ import { type FormSnapshot, getFormSnapshot, hasUnsavedEdits, showsDefaults } fr
 
 type DefaultValues = Record<string, unknown>;
 
-/** What the fields were mounted with. */
-type MountedForm = {
+/** What the form's fields were mounted with. */
+type MountedFields = {
   resetCount: number,
   refreshCount: number,
   defaultValues: DefaultValues,
-  /** The values that count as saved: those at mount, or those of the last successful submission. */
-  saved: FormSnapshot,
 };
 
 // Server components send a new object on every render, so values are compared by content
@@ -20,7 +18,7 @@ function serialize(value: unknown) {
 /**
  * Fields keep the default value they were mounted with. When the form gets other `defaultValues`, e.g. because
  * React `<Activity>` shows it again after a save, its children have to be remounted to show them (#186).
- * `refreshCount` changes when that should happen: never while the user has unsaved edits.
+ * `mountKey` changes when that should happen: never while the user has unsaved edits.
  */
 export default function useRefreshedDefaults(
   formRef: RefObject<HTMLFormElement | null>,
@@ -28,37 +26,42 @@ export default function useRefreshedDefaults(
   resetCount: number,
   submissionId: number,
 ) {
-  const [refreshCount, setRefreshCount] = useState(0);
-  const mountedRef = useRef<MountedForm>(null);
+  // Kept while rendering, not in an effect: a hidden `<Activity>` renders the fields but runs no effects,
+  // and `defaultValues` can change before the form is shown for the first time.
+  const [mounted, setMounted] = useState<MountedFields>({ resetCount, refreshCount: 0, defaultValues });
+  // A reset remounts the fields in this same render, with the current values
+  if (mounted.resetCount !== resetCount) setMounted({ ...mounted, resetCount, defaultValues });
+
+  // The values that count as saved: those at mount, or those of the last successful submission
+  const savedRef = useRef<{ mountKey: string, snapshot: FormSnapshot }>(null);
+  const mountKey = `${mounted.resetCount}:${mounted.refreshCount}`;
   const serializedDefaults = serialize(defaultValues);
 
-  // `<Activity>` runs this again when it shows the form, so what was mounted is kept in a ref
+  // `<Activity>` runs this again each time it shows the form, so the snapshot is only taken once per mount
   useLayoutEffect(() => {
     const form = formRef.current;
     if (!form) return;
-    const mounted = mountedRef.current;
-    if (!mounted || mounted.resetCount !== resetCount || mounted.refreshCount !== refreshCount) {
-      mountedRef.current = { resetCount, refreshCount, defaultValues, saved: getFormSnapshot(form) };
-      return;
-    }
+    if (savedRef.current?.mountKey !== mountKey) savedRef.current = { mountKey, snapshot: getFormSnapshot(form) };
     const changed = Array.from(new Set([...Object.keys(mounted.defaultValues), ...Object.keys(defaultValues)]))
       .filter(name => serialize(mounted.defaultValues[name]) !== serialize(defaultValues[name]));
-    if (!changed.length || hasUnsavedEdits(form, mounted.saved, defaultValues)) return;
+    if (!changed.length || hasUnsavedEdits(form, savedRef.current.snapshot, defaultValues)) return;
     // After a save the fields usually show the new values already. Remounting them would only lose the focus.
     if (showsDefaults(form, changed, defaultValues)) {
-      mountedRef.current = { ...mounted, defaultValues, saved: getFormSnapshot(form) };
+      savedRef.current = { mountKey, snapshot: getFormSnapshot(form) };
+      setMounted({ ...mounted, defaultValues });
       return;
     }
-    setRefreshCount(count => count + 1);
+    setMounted({ ...mounted, refreshCount: mounted.refreshCount + 1, defaultValues });
     // `submissionId`: the new values can arrive just before the result that marks the edits as saved
-  }, [serializedDefaults, resetCount, refreshCount, submissionId]);
+  }, [serializedDefaults, mounted, submissionId]);
 
   return {
-    refreshCount,
+    /** Changes when the fields have to be remounted. */
+    mountKey,
     /** The default values the fields were mounted with, which may be older than the `defaultValues` prop. */
-    getMountedDefaults: () => mountedRef.current?.defaultValues ?? defaultValues,
-    markSaved: (saved: FormSnapshot) => {
-      if (mountedRef.current) mountedRef.current.saved = saved;
+    mountedDefaults: mounted.defaultValues,
+    markSaved: (snapshot: FormSnapshot) => {
+      if (savedRef.current) savedRef.current.snapshot = snapshot;
     },
   };
 }

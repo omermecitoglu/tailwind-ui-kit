@@ -317,9 +317,9 @@ const Picker = ({ defaultValue }: { defaultValue: string }) => {
   );
 };
 
-const EditPage = () => {
+const EditPage = ({ startHidden = false }: { startHidden?: boolean }) => {
   const [product, setProduct] = useState({ price: 5100, size: "small", note: "" });
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(!startHidden);
   const [sent, setSent] = useState("nothing yet");
   const save: FormAction = (_state, formData) => {
     const changes = Object.fromEntries(formData);
@@ -356,6 +356,24 @@ export const NewDefaultValuesInActivity: Story = {
     await waitFor(() => expect(canvas.getByLabelText("Price")).toHaveValue("200"));
     await expect(canvas.getByRole("button", { name: "Size: medium" })).toBeVisible();
     // Nothing was edited, so nothing is sent
+    await click("Save");
+    await waitFor(() => expect(canvas.getByLabelText("sent")).toHaveTextContent("{}"));
+  },
+};
+
+// After an action that redirects, Next.js mounts a new form while the page is hidden. React runs no effects there,
+// so the form first hears about its old values and the new ones at the same time: when it's shown.
+export const NewDefaultValuesBeforeFirstShown: Story = {
+  render: () => <EditPage startHidden />,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const click = (name: string | RegExp) => userEvent.click(canvas.getByRole("button", { name }));
+    await waitFor(() => expect(canvasElement.querySelector("[name=price]")).toHaveValue("5100"));
+    await click("Change product");
+    await click("Toggle page");
+    await waitFor(() => expect(canvas.getByLabelText("Price")).toBeVisible());
+    await waitFor(() => expect(canvas.getByLabelText("Price")).toHaveValue("200"));
+    await expect(canvas.getByRole("button", { name: "Size: medium" })).toBeVisible();
+    // Nothing was edited, so the old values aren't sent
     await click("Save");
     await waitFor(() => expect(canvas.getByLabelText("sent")).toHaveTextContent("{}"));
   },

@@ -62,8 +62,8 @@ const BaseForm = <Data,>({
   const [{ result: state, submissionId, resetCount }, formAction, pending] = useActionState(submit, INITIAL_STATE);
   const formRef = useRef<HTMLFormElement>(null);
   const {
-    refreshCount,
-    getMountedDefaults,
+    mountKey,
+    mountedDefaults,
     markSaved,
   } = useRefreshedDefaults(formRef, defaultValues, resetCount, submissionId);
   const fieldsRef = useRef<Set<string>>(new Set());
@@ -115,7 +115,7 @@ const BaseForm = <Data,>({
         e.preventDefault();
         const form = e.currentTarget;
         const formData = onlyDirty
-          ? getDirtyFormData(form, getMountedDefaults())
+          ? getDirtyFormData(form, mountedDefaults)
           : new FormData(form, (e.nativeEvent as SubmitEvent).submitter);
         const snapshot = getFormSnapshot(form);
         startTransition(() => formAction({ formData, snapshot }));
@@ -125,7 +125,7 @@ const BaseForm = <Data,>({
         value={{ result: state, fieldErrors, messages, submissionId, formatMessage, pending, registerField, unregisterField }}
       >
         {/* Remounting resets every field, including the state of controlled components inside the form */}
-        <Fragment key={`${resetCount}:${refreshCount}`}>
+        <Fragment key={mountKey}>
           {children}
         </Fragment>
       </FormContext>
