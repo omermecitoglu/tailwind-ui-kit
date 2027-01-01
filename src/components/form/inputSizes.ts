@@ -18,4 +18,6 @@ export const inputBaseClasses = [
   "outline-offset-2",
   "outline-transparent",
   "transition-colors",
+  // The browser's own clear button in `type="search"` (Chromium and Safari)
+  "[&::-webkit-search-cancel-button]:cursor-pointer",
 ];
