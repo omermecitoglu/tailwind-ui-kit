@@ -14,8 +14,8 @@ npm install @omer-x/next-form-actions@^2.0.0-alpha.2
 | `formatMessage` | `(code: string, params?: Record<string, unknown>, context?: { field?: string }) => string` | Turns error codes and message texts into display text (see below). Without it, codes are shown as they are, prefixed with the field name for errors of fields the form doesn't render (`kind: invalid_value`) |
 | `onResult` | `(result: FormActionState<Data>) => void` | Called once per completed submission, when the action returns. Never on mount |
 | `resetOnSuccess` | `boolean` | After a successful result, reset every field inside the form to its default (see below) |
-| `defaultValues` | `Record<string, unknown>` | Initial values, used by `onlyDirty` |
-| `onlyDirty` | `boolean` | Submit only the fields whose value differs from `defaultValues`. Fields are compared by name, so multi-selects and checkbox groups take an array default. A changed field with no value (an unchecked checkbox, a cleared multi-select) is sent as an empty value |
+| `defaultValues` | `Record<string, unknown>` | The values the fields start with. Used by `onlyDirty`, and to refresh the fields when they change (see below). Give each field its own `defaultValue` too |
+| `onlyDirty` | `boolean` | Submit only the fields whose value differs from the `defaultValues` it was rendered with. Fields are compared by name, so multi-selects and checkbox groups take an array default. A changed field with no value (an unchecked checkbox, a cleared multi-select) is sent as an empty value |
 | …rest | `<form>` props | Except `action` |
 
 **How the result is used.** The action resolves to `{ status: "idle" }`, `{ status: "success", data }` or `{ status: "failure", fieldErrors, message? }`:
@@ -27,6 +27,13 @@ npm install @omer-x/next-form-actions@^2.0.0-alpha.2
 - Read the pending state and the latest result (e.g. for a "Saving…" label or a success message) with [`useFormSubmission()`](useFormSubmission.md).
 
 The form never resets after a submission, so after a failure the user keeps what they typed. That includes controlled checkboxes and selects.
+
+**New `defaultValues`.** When their content changes, the form remounts its children so the fields show the new values. This happens when Next.js shows a visited page again from `<Activity>` after a save. A new object with the same content changes nothing.
+
+- **Unsaved edits are never lost.** While the user has some, the whole form stays as it is. With `onlyDirty`, the fields they didn't touch aren't sent, so an old value on screen can't undo a newer save. Without `onlyDirty`, every field is sent as shown.
+- **Saved in place:** fields that already show the new values are not remounted, so the focus stays where it is.
+- Components inside the form lose their state when it remounts, like with `resetOnSuccess`.
+- This needs `defaultValues` on the form. If only the fields have defaults, give the form a `key` that changes with the data (e.g. `updatedAt`).
 
 **`formatMessage`** receives every text the form shows:
 

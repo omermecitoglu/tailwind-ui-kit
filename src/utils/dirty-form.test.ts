@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getDirtyFormData } from "./dirty-form";
+import { getDirtyFormData, getFormSnapshot, hasUnsavedEdits, showsDefaults } from "./dirty-form";
 
 const createForm = (html: string) => {
   const form = document.createElement("form");
@@ -130,5 +130,55 @@ describe("getDirtyFormData", () => {
   it("ignores elements without a name", () => {
     const form = createForm("<input value=\"x\"><button>Save</button>");
     expect(entries(getDirtyFormData(form, {}))).toEqual([]);
+  });
+});
+
+describe("hasUnsavedEdits", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  const edit = (form: HTMLFormElement, name: string, value: string) => {
+    (form.elements.namedItem(name) as HTMLInputElement).value = value;
+  };
+
+  it("ignores fields that weren't edited, even when the new default differs", () => {
+    const form = createForm("<input name=\"price\" value=\"5100\"><input name=\"file\" type=\"file\">");
+    expect(hasUnsavedEdits(form, getFormSnapshot(form), { price: 200 })).toBe(false);
+  });
+
+  it("finds an edited field", () => {
+    const form = createForm("<input name=\"price\" value=\"5100\">");
+    const snapshot = getFormSnapshot(form);
+    edit(form, "price", "300");
+    expect(hasUnsavedEdits(form, snapshot, { price: 200 })).toBe(true);
+  });
+
+  it("ignores an edit that the new default already has", () => {
+    const form = createForm("<input name=\"price\" value=\"5100\">");
+    const snapshot = getFormSnapshot(form);
+    edit(form, "price", "200");
+    expect(hasUnsavedEdits(form, snapshot, { price: 200 })).toBe(false);
+  });
+
+  it("notices a picker that swaps its empty hidden input for one per item", () => {
+    const form = createForm("<input type=\"hidden\" name=\"products\" value=\"\">");
+    const snapshot = getFormSnapshot(form);
+    form.innerHTML = ["1", "2"].map(id => `<input type="hidden" name="products" value="${id}">`).join("");
+    expect(hasUnsavedEdits(form, snapshot, { products: [] })).toBe(true);
+    expect(hasUnsavedEdits(form, snapshot, { products: [1, 2] })).toBe(false);
+  });
+});
+
+describe("showsDefaults", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("is true only when every name has a field with that value", () => {
+    const form = createForm("<input name=\"price\" value=\"200\">");
+    expect(showsDefaults(form, ["price"], { price: 200 })).toBe(true);
+    expect(showsDefaults(form, ["price"], { price: 300 })).toBe(false);
+    expect(showsDefaults(form, ["image"], { image: "a.png" })).toBe(false);
   });
 });

@@ -1,10 +1,11 @@
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { Activity, type ComponentProps, type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
 import { expect, screen, waitFor } from "storybook/test";
 import { type ZodType, z } from "zod";
 import BaseButton from "../button/BaseButton";
 import BaseForm, { type BaseFormProps } from "./BaseForm";
 import BaseFormField from "./BaseFormField";
+import BaseInput from "./BaseInput";
 import getFieldConstraints from "./getFieldConstraints";
 import useFormMessages from "./useFormMessages";
 import useFormSubmission from "./useFormSubmission";
@@ -302,6 +303,106 @@ export const OnlyDirty: Story = {
     await userEvent.selectOptions(role, "editor");
     await userEvent.click(save);
     await waitFor(() => expect(log).toHaveTextContent("success: role"));
+  },
+};
+
+// An edit page that Next.js keeps mounted in <Activity>, with a picker that holds its own state (#186)
+const Picker = ({ defaultValue }: { defaultValue: string }) => {
+  const [value, setValue] = useState(defaultValue);
+  return (
+    <button type="button" onClick={() => setValue("large")} className="border px-2 py-1">
+      {`Size: ${value}`}
+      <input type="hidden" name="size" value={value} />
+    </button>
+  );
+};
+
+const EditPage = () => {
+  const [product, setProduct] = useState({ price: 5100, size: "small", note: "" });
+  const [visible, setVisible] = useState(true);
+  const [sent, setSent] = useState("nothing yet");
+  const save: FormAction = (_state, formData) => {
+    const changes = Object.fromEntries(formData);
+    setSent(JSON.stringify(changes));
+    setProduct(old => ({ ...old, ...changes }));
+    return Promise.resolve({ status: "success", data: undefined });
+  };
+  return (
+    <div className="flex w-80 flex-col gap-3">
+      <button type="button" onClick={() => setVisible(shown => !shown)}>Toggle page</button>
+      <button type="button" onClick={() => setProduct(old => ({ ...old, price: 200, size: "medium" }))}>Change product</button>
+      <button type="button" onClick={() => setProduct(old => ({ ...old }))}>Same product</button>
+      <Activity mode={visible ? "visible" : "hidden"}>
+        <BaseForm action={save} defaultValues={product} onlyDirty className="flex flex-col gap-3">
+          <BaseInput name="price" aria-label="Price" defaultValue={product.price} className="border" />
+          <BaseInput name="note" aria-label="Note" defaultValue={product.note} className="border" />
+          <Picker defaultValue={product.size} />
+          <BaseButton type="submit">Save</BaseButton>
+        </BaseForm>
+      </Activity>
+      <output aria-label="sent">{sent}</output>
+    </div>
+  );
+};
+
+export const NewDefaultValuesInActivity: Story = {
+  render: () => <EditPage />,
+  play: async ({ canvas, userEvent }) => {
+    const click = (name: string | RegExp) => userEvent.click(canvas.getByRole("button", { name }));
+    await click("Toggle page");
+    await waitFor(() => expect(canvas.getByLabelText("Price")).not.toBeVisible());
+    await click("Change product");
+    await click("Toggle page");
+    await waitFor(() => expect(canvas.getByLabelText("Price")).toHaveValue("200"));
+    await expect(canvas.getByRole("button", { name: "Size: medium" })).toBeVisible();
+    // Nothing was edited, so nothing is sent
+    await click("Save");
+    await waitFor(() => expect(canvas.getByLabelText("sent")).toHaveTextContent("{}"));
+  },
+};
+
+export const NewDefaultValuesKeepEdits: Story = {
+  render: () => <EditPage />,
+  play: async ({ canvas, userEvent }) => {
+    const click = (name: string | RegExp) => userEvent.click(canvas.getByRole("button", { name }));
+    const note = canvas.getByLabelText("Note");
+    await userEvent.type(note, "fragile");
+    await click("Toggle page");
+    await click("Change product");
+    await click("Toggle page");
+    await waitFor(() => expect(note).toBeVisible());
+    await expect(note).toHaveValue("fragile");
+    // The price on screen is old, but the user didn't touch it, so it isn't sent
+    await click("Save");
+    await waitFor(() => expect(canvas.getByLabelText("sent")).toHaveTextContent("{\"note\":\"fragile\"}"));
+    // The edits are saved now, so the fields take the new values
+    await waitFor(() => expect(canvas.getByLabelText("Price")).toHaveValue("200"));
+  },
+};
+
+// After a save without a redirect, the fields already show the new values: they stay, and so does the focus
+export const SavedInPlace: Story = {
+  render: () => <EditPage />,
+  play: async ({ canvas, userEvent }) => {
+    const save = canvas.getByRole("button", { name: "Save" });
+    await userEvent.type(canvas.getByLabelText("Note"), "fragile");
+    await userEvent.click(save);
+    await waitFor(() => expect(canvas.getByLabelText("sent")).toHaveTextContent("{\"note\":\"fragile\"}"));
+    await waitFor(() => expect(save).not.toHaveAttribute("data-pending"));
+    await expect(save).toHaveFocus();
+    // The next save compares with the new values
+    await userEvent.click(save);
+    await waitFor(() => expect(canvas.getByLabelText("sent")).toHaveTextContent("{}"));
+  },
+};
+
+// Server components send a new object on every render. The same content changes nothing.
+export const SameDefaultValues: Story = {
+  render: () => <EditPage />,
+  play: async ({ canvas, userEvent }) => {
+    const price = canvas.getByLabelText("Price");
+    await userEvent.click(canvas.getByRole("button", { name: "Same product" }));
+    await expect(canvas.getByLabelText("Price")).toBe(price);
   },
 };
 

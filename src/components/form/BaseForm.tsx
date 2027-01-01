@@ -1,8 +1,9 @@
 "use client";
 import { Form } from "@base-ui/react/form";
 import { type ComponentPropsWithoutRef, Fragment, startTransition, useActionState, useRef } from "react";
-import { getDirtyFormData } from "../../utils/dirty-form";
+import { type FormSnapshot, getDirtyFormData, getFormSnapshot } from "../../utils/dirty-form";
 import { type DisplayedFormMessage, FormContext, type MessageFormatter } from "./FormContext";
+import useRefreshedDefaults from "./useRefreshedDefaults";
 import type { FieldError, FormAction, FormActionState } from "@omer-x/next-form-actions";
 
 export type BaseFormProps<Data> = Omit<ComponentPropsWithoutRef<"form">, "action"> & {
@@ -12,6 +13,12 @@ export type BaseFormProps<Data> = Omit<ComponentPropsWithoutRef<"form">, "action
   onlyDirty?: boolean,
   resetOnSuccess?: boolean,
   onResult?: (result: FormActionState<Data>) => void,
+};
+
+type Submission = {
+  formData: FormData,
+  /** Every field as it was sent, to tell later edits apart from saved ones. */
+  snapshot: FormSnapshot,
 };
 
 type SubmissionState<Data> = {
@@ -39,8 +46,12 @@ const BaseForm = <Data,>({
 }: BaseFormProps<Data>) => {
   // `onResult` is called here, not from an effect, so it runs once per completed submission
   // (even when two results are identical) and never on mount.
-  const submit = async (previous: SubmissionState<Data>, formData: FormData): Promise<SubmissionState<Data>> => {
+  const submit = async (
+    previous: SubmissionState<Data>,
+    { formData, snapshot }: Submission,
+  ): Promise<SubmissionState<Data>> => {
     const result = await action(previous.result, formData);
+    if (result.status === "success") markSaved(snapshot);
     onResult?.(result);
     return {
       result,
@@ -49,6 +60,12 @@ const BaseForm = <Data,>({
     };
   };
   const [{ result: state, submissionId, resetCount }, formAction, pending] = useActionState(submit, INITIAL_STATE);
+  const formRef = useRef<HTMLFormElement>(null);
+  const {
+    refreshCount,
+    getMountedDefaults,
+    markSaved,
+  } = useRefreshedDefaults(formRef, defaultValues, resetCount, submissionId);
   const fieldsRef = useRef<Set<string>>(new Set());
 
   const registerField = (fieldName: string) => {
@@ -87,6 +104,7 @@ const BaseForm = <Data,>({
   return (
     <Form
       {...otherProps}
+      ref={formRef}
       errors={mountedFieldErrors}
       onSubmit={e => {
         e.stopPropagation(); // fixes nested forms
@@ -97,16 +115,17 @@ const BaseForm = <Data,>({
         e.preventDefault();
         const form = e.currentTarget;
         const formData = onlyDirty
-          ? getDirtyFormData(form, defaultValues)
+          ? getDirtyFormData(form, getMountedDefaults())
           : new FormData(form, (e.nativeEvent as SubmitEvent).submitter);
-        startTransition(() => formAction(formData));
+        const snapshot = getFormSnapshot(form);
+        startTransition(() => formAction({ formData, snapshot }));
       }}
     >
       <FormContext
         value={{ result: state, fieldErrors, messages, submissionId, formatMessage, pending, registerField, unregisterField }}
       >
         {/* Remounting resets every field, including the state of controlled components inside the form */}
-        <Fragment key={resetCount}>
+        <Fragment key={`${resetCount}:${refreshCount}`}>
           {children}
         </Fragment>
       </FormContext>
