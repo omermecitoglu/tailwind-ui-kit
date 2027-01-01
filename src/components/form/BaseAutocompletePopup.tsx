@@ -170,6 +170,7 @@ const BaseAutocompletePopup = ({
             "max-w-(--available-width)",
             "max-h-[min(var(--available-height),24rem)]",
             "origin-(--transform-origin)",
+            "outline-hidden",
             "transition-[opacity,scale]",
             "duration-150",
             "data-ending-style:scale-95",

@@ -1,6 +1,7 @@
 "use client";
 import { Select } from "@base-ui/react/select";
 import { cn } from "cn";
+import highlightOutline from "../../utils/highlightOutline";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 
@@ -29,7 +30,7 @@ type BaseSelectItemProps = Omit<ComponentProps<"div">, "id"> & {
 const BaseSelectItem = ({ className, ...otherProps }: BaseSelectItemProps) => (
   <Select.Item
     {...otherProps}
-    className={cn("flex cursor-default items-center gap-2 outline-none select-none", className)}
+    className={cn("flex cursor-default items-center gap-2 select-none", highlightOutline, className)}
   />
 );
 

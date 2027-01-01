@@ -1,3 +1,5 @@
+import { cn } from "cn";
+import highlightOutline from "../../utils/highlightOutline";
 import type { AutocompleteInputState } from "./autocompleteTypes";
 
 /** State of the input and the input group. The same as `BaseAutocomplete`'s: both share the input. */
@@ -19,4 +21,4 @@ export type ComboboxItemState = {
 };
 
 /** The layout of an item, shared by `Item` and `CreateItem`. */
-export const comboboxItemClassName = "flex cursor-default items-center gap-2 outline-none select-none";
+export const comboboxItemClassName = cn("flex cursor-default items-center gap-2 select-none", highlightOutline);

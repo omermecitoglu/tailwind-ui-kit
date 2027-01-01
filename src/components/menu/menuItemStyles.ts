@@ -1,3 +1,5 @@
+import highlightOutline from "../../utils/highlightOutline";
+
 /** Layout shared by every menu item (`Item`, `LinkItem`, `SubmenuTrigger`, `CheckboxItem`, `RadioItem`). */
 export const menuItemClassNames = [
   "flex",
@@ -7,7 +9,7 @@ export const menuItemClassNames = [
   "px-3",
   "py-1.5",
   "text-sm",
-  "outline-hidden",
+  ...highlightOutline,
   "select-none",
   "data-disabled:pointer-events-none",
   "data-disabled:opacity-50",

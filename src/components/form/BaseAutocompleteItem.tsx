@@ -1,6 +1,7 @@
 "use client";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { cn } from "cn";
+import highlightOutline from "../../utils/highlightOutline";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps } from "react";
 
@@ -25,7 +26,7 @@ type BaseAutocompleteItemProps = Omit<ComponentProps<"div">, "id"> & {
 const BaseAutocompleteItem = ({ className, ...otherProps }: BaseAutocompleteItemProps) => (
   <Autocomplete.Item
     {...otherProps}
-    className={cn("flex cursor-default items-center gap-2 outline-none select-none", className)}
+    className={cn("flex cursor-default items-center gap-2 select-none", highlightOutline, className)}
   />
 );
 

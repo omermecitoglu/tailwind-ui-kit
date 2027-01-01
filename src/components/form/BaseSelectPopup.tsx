@@ -156,7 +156,7 @@ const BaseSelectPopup = ({
             "min-w-(--anchor-width)",
             "max-w-(--available-width)",
             "origin-(--transform-origin)",
-            "outline-none",
+            "outline-hidden",
             "transition-[opacity,scale]",
             "duration-150",
             "data-ending-style:scale-95",

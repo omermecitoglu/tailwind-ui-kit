@@ -160,7 +160,7 @@ const BaseMenuPopup = ({
         sticky={sticky}
         positionMethod={positionMethod}
         render={positionerElement.render}
-        className={cn("z-50", "outline-hidden", positionerClassName, positionerElement.className)}
+        className={cn("z-50", "outline-none", positionerClassName, positionerElement.className)}
       >
         <Menu.Popup
           {...otherProps}
