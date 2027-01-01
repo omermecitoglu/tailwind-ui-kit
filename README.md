@@ -64,6 +64,10 @@ Keep your app's own positioned layers (sticky headers, sidebars, …) **below `z
 
 When the user asks for less motion (`prefers-reduced-motion`), popups, panels, toasts and indicators change at once instead of moving or fading, and buttons show no ripples. Only color transitions stay. To keep a transition, pass your own `motion-reduce:transition-*` class.
 
+### High contrast
+
+In forced-colors mode (e.g. Windows contrast themes) the browser overrides your colors, so a `data-highlighted:bg-*` class no longer shows which item is highlighted. Menu, select, combobox and autocomplete items get an outline while highlighted in that mode. You don't need to add anything.
+
 ## Theming: wrap once, use everywhere
 
 Create your themed versions in your app and import those instead of the base components:
