@@ -310,3 +310,17 @@ export const ThemedWrapper: Story = {
     await expect(canvas.getByRole("button", { name: "Save draft" })).toHaveAttribute("type", "submit");
   },
 };
+
+// The outline appears in its own color at once, instead of fading from the text color (#197)
+export const FocusOutline: Story = {
+  args: { className: "focus-visible:outline-amber-400" },
+  play: async ({ canvas }) => {
+    const element = canvas.getByRole("button");
+    await expect(getComputedStyle(element).outlineColor).toBe(getComputedStyle(element).color);
+    element.focus();
+    const { outlineWidth, outlineColor } = getComputedStyle(element);
+    await expect(outlineWidth).toBe("2px");
+    await expect(outlineColor).not.toBe(getComputedStyle(element).color);
+    await expect(element.getAnimations()).toHaveLength(0);
+  },
+};

@@ -2,6 +2,7 @@
 import { Switch } from "@base-ui/react/switch";
 import { cn } from "cn";
 import { type ComponentProps, type ReactNode, type Ref } from "react";
+import colorTransition from "../../utils/colorTransition";
 import { clickableCursor, clickableLabelCursor } from "./cursorStyles";
 import type { RenderProp } from "../../utils/render";
 
@@ -71,7 +72,7 @@ const BaseSwitch = ({
           "h-3.5 w-6": size === "xs",
         },
         "p-0.5",
-        "transition-colors",
+        colorTransition,
         "duration-150",
         "ease-[ease]",
         clickableCursor,

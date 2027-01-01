@@ -2,6 +2,7 @@
 import { Field } from "@base-ui/react/field";
 import { Radio } from "@base-ui/react/radio";
 import { cn } from "cn";
+import colorTransition from "../../utils/colorTransition";
 import { clickableCursor, clickableLabelCursor } from "./cursorStyles";
 import type { RenderProp } from "../../utils/render";
 import type { ComponentProps, ReactNode, Ref } from "react";
@@ -59,7 +60,7 @@ const BaseRadio = ({
         "items-center",
         "justify-center",
         "rounded-full",
-        "transition-colors",
+        colorTransition,
         "duration-150",
         "ease-[ease]",
         clickableCursor,

@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import colorTransition from "../../utils/colorTransition";
 
 export type ButtonSize = "lg" | "md" | "sm" | "xs";
 
@@ -24,7 +25,7 @@ export function buttonClassName(size: ButtonSize, iconOnly: boolean, className?:
     "font-medium",
     "select-none",
     "outline-0",
-    "transition-colors",
+    colorTransition,
 
     // Focus
     "focus-visible:outline-2",

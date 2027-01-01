@@ -173,3 +173,17 @@ export const AriaLabel: Story = {
     await expect(box.closest("label")).toBeNull();
   },
 };
+
+// The outline appears in its own color at once, instead of fading from the text color (#197)
+export const FocusOutline: Story = {
+  args: { className: "border border-neutral-400 focus-visible:outline-amber-400" },
+  play: async ({ canvas }) => {
+    const element = canvas.getByRole("checkbox");
+    await expect(getComputedStyle(element).outlineColor).toBe(getComputedStyle(element).color);
+    element.focus();
+    const { outlineWidth, outlineColor } = getComputedStyle(element);
+    await expect(outlineWidth).toBe("2px");
+    await expect(outlineColor).not.toBe(getComputedStyle(element).color);
+    await expect(element.getAnimations()).toHaveLength(0);
+  },
+};

@@ -108,3 +108,17 @@ export const RightToLeft: Story = {
     await expect(thumb.getBoundingClientRect().left).toBeCloseTo(innerLeft, 1);
   },
 };
+
+// The outline appears in its own color at once, instead of fading from the text color (#197)
+export const FocusOutline: Story = {
+  args: { className: "bg-neutral-300 focus-visible:outline-amber-400" },
+  play: async ({ canvas }) => {
+    const element = canvas.getByRole("switch");
+    await expect(getComputedStyle(element).outlineColor).toBe(getComputedStyle(element).color);
+    element.focus();
+    const { outlineWidth, outlineColor } = getComputedStyle(element);
+    await expect(outlineWidth).toBe("2px");
+    await expect(outlineColor).not.toBe(getComputedStyle(element).color);
+    await expect(element.getAnimations()).toHaveLength(0);
+  },
+};

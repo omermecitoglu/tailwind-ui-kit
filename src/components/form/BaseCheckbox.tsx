@@ -2,6 +2,7 @@
 import { Checkbox } from "@base-ui/react/checkbox";
 import { cn } from "cn";
 import { type ComponentProps, type ReactNode, type Ref } from "react";
+import colorTransition from "../../utils/colorTransition";
 import { clickableCursor, clickableLabelCursor } from "./cursorStyles";
 import type { RenderProp } from "../../utils/render";
 
@@ -93,7 +94,7 @@ const BaseCheckbox = ({
         "shrink-0",
         "items-center",
         "justify-center",
-        "transition-colors",
+        colorTransition,
         "duration-150",
         "ease-[ease]",
         clickableCursor,
